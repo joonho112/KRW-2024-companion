@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>17&nbsp; Log-Spline Deconvolution Theory – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./17-deconv-baseline.html" rel="next">
+<link href="./parts/part5-deconv.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part5-deconv.html">Deconvolution and Prior Estimation</a></li><li class="breadcrumb-item"><a href="./16-deconv-theory.html"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-deconv-theory" id="toc-sec-deconv-theory" class="nav-link active" data-scroll-target="#sec-deconv-theory"><span class="header-section-number">17.1</span> Overview</a></li>
+  <li><a href="#sec-deconv-problem" id="toc-sec-deconv-problem" class="nav-link" data-scroll-target="#sec-deconv-problem"><span class="header-section-number">17.2</span> The Deconvolution Problem</a>
+  <ul class="collapse">
+  <li><a href="#statistical-setup" id="toc-statistical-setup" class="nav-link" data-scroll-target="#statistical-setup"><span class="header-section-number">17.2.1</span> Statistical setup</a></li>
+  <li><a href="#the-convolution-equation" id="toc-the-convolution-equation" class="nav-link" data-scroll-target="#the-convolution-equation"><span class="header-section-number">17.2.2</span> The convolution equation</a></li>
+  <li><a href="#the-estimation-goal" id="toc-the-estimation-goal" class="nav-link" data-scroll-target="#the-estimation-goal"><span class="header-section-number">17.2.3</span> The estimation goal</a></li>
+  </ul></li>
+  <li><a href="#sec-log-spline" id="toc-sec-log-spline" class="nav-link" data-scroll-target="#sec-log-spline"><span class="header-section-number">17.3</span> Log-Spline Parameterization</a>
+  <ul class="collapse">
+  <li><a href="#exponential-family-form" id="toc-exponential-family-form" class="nav-link" data-scroll-target="#exponential-family-form"><span class="header-section-number">17.3.1</span> Exponential family form</a></li>
+  <li><a href="#discrete-approximation" id="toc-discrete-approximation" class="nav-link" data-scroll-target="#discrete-approximation"><span class="header-section-number">17.3.2</span> Discrete approximation</a></li>
+  </ul></li>
+  <li><a href="#sec-spline-basis" id="toc-sec-spline-basis" class="nav-link" data-scroll-target="#sec-spline-basis"><span class="header-section-number">17.4</span> Spline Basis Construction</a>
+  <ul class="collapse">
+  <li><a href="#natural-cubic-splines" id="toc-natural-cubic-splines" class="nav-link" data-scroll-target="#natural-cubic-splines"><span class="header-section-number">17.4.1</span> Natural cubic splines</a></li>
+  <li><a href="#degrees-of-freedom" id="toc-degrees-of-freedom" class="nav-link" data-scroll-target="#degrees-of-freedom"><span class="header-section-number">17.4.2</span> Degrees of freedom</a></li>
+  <li><a href="#standardization" id="toc-standardization" class="nav-link" data-scroll-target="#standardization"><span class="header-section-number">17.4.3</span> Standardization</a></li>
+  </ul></li>
+  <li><a href="#sec-penalized-ml" id="toc-sec-penalized-ml" class="nav-link" data-scroll-target="#sec-penalized-ml"><span class="header-section-number">17.5</span> Penalized Maximum Likelihood</a>
+  <ul class="collapse">
+  <li><a href="#the-convolution-matrix" id="toc-the-convolution-matrix" class="nav-link" data-scroll-target="#the-convolution-matrix"><span class="header-section-number">17.5.1</span> The convolution matrix</a></li>
+  <li><a href="#the-penalized-objective" id="toc-the-penalized-objective" class="nav-link" data-scroll-target="#the-penalized-objective"><span class="header-section-number">17.5.2</span> The penalized objective</a></li>
+  <li><a href="#optimization" id="toc-optimization" class="nav-link" data-scroll-target="#optimization"><span class="header-section-number">17.5.3</span> Optimization</a></li>
+  </ul></li>
+  <li><a href="#sec-minimgap" id="toc-sec-minimgap" class="nav-link" data-scroll-target="#sec-minimgap"><span class="header-section-number">17.6</span> Penalty Calibration via <code>minimgap()</code></a>
+  <ul class="collapse">
+  <li><a href="#the-moment-matching-criterion" id="toc-the-moment-matching-criterion" class="nav-link" data-scroll-target="#the-moment-matching-criterion"><span class="header-section-number">17.6.1</span> The moment-matching criterion</a></li>
+  <li><a href="#scalar-minimization" id="toc-scalar-minimization" class="nav-link" data-scroll-target="#scalar-minimization"><span class="header-section-number">17.6.2</span> Scalar minimization</a></li>
+  </ul></li>
+  <li><a href="#sec-two-level" id="toc-sec-two-level" class="nav-link" data-scroll-target="#sec-two-level"><span class="header-section-number">17.7</span> Two-Level Model: Industry Effects</a>
+  <ul class="collapse">
+  <li><a href="#hierarchical-structure" id="toc-hierarchical-structure" class="nav-link" data-scroll-target="#hierarchical-structure"><span class="header-section-number">17.7.1</span> Hierarchical structure</a></li>
+  <li><a href="#joint-density" id="toc-joint-density" class="nav-link" data-scroll-target="#joint-density"><span class="header-section-number">17.7.2</span> Joint density</a></li>
+  <li><a href="#two-level-penalty-selection" id="toc-two-level-penalty-selection" class="nav-link" data-scroll-target="#two-level-penalty-selection"><span class="header-section-number">17.7.3</span> Two-level penalty selection</a></li>
+  </ul></li>
+  <li><a href="#sec-implementations" id="toc-sec-implementations" class="nav-link" data-scroll-target="#sec-implementations"><span class="header-section-number">17.8</span> Python vs.&nbsp;Matlab Implementation Differences</a></li>
+  <li><a href="#sec-alternatives" id="toc-sec-alternatives" class="nav-link" data-scroll-target="#sec-alternatives"><span class="header-section-number">17.9</span> Connection to Alternative Approaches</a></li>
+  <li><a href="#sec-deconv-theory-summary" id="toc-sec-deconv-theory-summary" class="nav-link" data-scroll-target="#sec-deconv-theory-summary"><span class="header-section-number">17.10</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part5-deconv.html">Deconvolution and Prior Estimation</a></li><li class="breadcrumb-item"><a href="./16-deconv-theory.html"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-deconv-theory" class="level2" data-number="17.1">
+<h2 data-number="17.1" class="anchored" data-anchor-id="sec-deconv-theory"><span class="header-section-number">17.1</span> Overview</h2>
+<p>This chapter develops the mathematical theory behind the prior estimation procedure used in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. The goal is to recover the distribution of latent discrimination parameters from noisy estimates — a classical deconvolution problem. The paper solves it using a log-spline parameterization of the prior density, penalized maximum likelihood estimation, and a moment-matching criterion for penalty selection.</p>
+<p>No code is executed here; this is a pure theory chapter. The material corresponds to Section 5.2 and Online Appendix D of the paper. The Python implementation (one-level only) lives in <code>drrank_prior.py</code> and is used by the <strong>names</strong> pipeline documented in Chapters 8–9. The Matlab implementation, which supports both the one-level baseline and the two-level (industry-effects) model, lives in <code>estimate_lsqnonlin.m</code> / <code>get_posteriors.m</code> and is documented in detail in Chapters 17–18.</p>
+<div id="tbl-deconv-theory-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-deconv-theory-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;17.1: Chapter metadata
+</figcaption>
+<div aria-describedby="tbl-deconv-theory-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paper sections</td>
+<td>Section 5.2, Online Appendix D of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Python script</td>
+<td><code>drrank_prior.py</code> (one-level only; used in Chapters 8–9 names pipeline)</td>
+</tr>
+<tr class="odd">
+<td>Matlab script</td>
+<td><code>estimate_lsqnonlin.m</code> (one-level baseline in Chapter 17; two-level in Chapter 18)</td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>theory-only</code> — no code executed</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-deconv-problem" class="level2" data-number="17.2">
+<h2 data-number="17.2" class="anchored" data-anchor-id="sec-deconv-problem"><span class="header-section-number">17.2</span> The Deconvolution Problem</h2>
+<section id="statistical-setup" class="level3" data-number="17.2.1">
+<h3 data-number="17.2.1" class="anchored" data-anchor-id="statistical-setup"><span class="header-section-number">17.2.1</span> Statistical setup</h3>
+<p>The empirical Bayes framework rests on three assumptions (Assumptions 1–3 in Section 3 of the paper). The first is that each firm’s estimated discrimination parameter is a noisy observation of its true parameter:</p>
+<p><span id="eq-normal-noise"><span class="math display">\[
+\hat{\theta}_i \mid \theta_i, s_i \sim \mathcal{N}(\theta_i, s_i^2)
+\tag{17.1}\]</span></span></p>
+<p>where <span class="math inline">\(s_i\)</span> is the known standard error of firm <span class="math inline">\(i\)</span>’s estimate. The second is that the latent parameters are drawn independently from a common prior:</p>
+<p><span id="eq-random-effects"><span class="math display">\[
+\theta_i \mid s_i \stackrel{\text{iid}}{\sim} G
+\tag{17.2}\]</span></span></p>
+<p>The third assumption — that <span class="math inline">\(\theta_i\)</span> and <span class="math inline">\(s_i\)</span> are independent conditional on the prior — is relaxed by the precision dependence model of Chapter 14, which transforms the problem so that the deconvolution operates on precision-adjusted residuals <span class="math inline">\(v_i\)</span> rather than on the raw <span class="math inline">\(\theta_i\)</span> values. For notational economy, this chapter writes <span class="math inline">\(\theta_i\)</span> throughout; the reader should understand that the deconvolution target may be <span class="math inline">\(v_i\)</span> after precision adjustment.</p>
+</section>
+<section id="the-convolution-equation" class="level3" data-number="17.2.2">
+<h3 data-number="17.2.2" class="anchored" data-anchor-id="the-convolution-equation"><span class="header-section-number">17.2.2</span> The convolution equation</h3>
+<p>Integrating <a href="#eq-normal-noise" class="quarto-xref">Equation&nbsp;<span>17.1</span></a> over the prior <span class="math inline">\(G\)</span> yields the marginal distribution of the observed estimates:</p>
+<p><span id="eq-convolution"><span class="math display">\[
+\Pr(\hat{\theta}_i &lt; t \mid s_i = s) = \int \Phi\left(\frac{t - x}{s}\right) dG(x) \equiv F(t \mid s)
+\tag{17.3}\]</span></span></p>
+<p>where <span class="math inline">\(\Phi\)</span> is the standard normal CDF. The observed distribution <span class="math inline">\(F\)</span> is a convolution of the prior <span class="math inline">\(G\)</span> with normal noise of known variance <span class="math inline">\(s^2\)</span>. Different firms have different noise variances, so the data provide many different “views” of the same underlying prior, each blurred by a different amount of noise.</p>
+</section>
+<section id="the-estimation-goal" class="level3" data-number="17.2.3">
+<h3 data-number="17.2.3" class="anchored" data-anchor-id="the-estimation-goal"><span class="header-section-number">17.2.3</span> The estimation goal</h3>
+<p>The goal of deconvolution is to recover <span class="math inline">\(G\)</span> from the observed data <span class="math inline">\(\{(\hat{\theta}_i, s_i)\}_{i=1}^N\)</span>. Once <span class="math inline">\(G\)</span> is estimated, posterior distributions for each firm’s <span class="math inline">\(\theta_i\)</span> follow from Bayes’ theorem, and the pairwise posterior probabilities <span class="math inline">\(\pi_{ij}\)</span> needed for the grading optimization (Chapters 3–4) can be computed.</p>
+<p>The challenge is that deconvolution is an ill-posed inverse problem: many different priors <span class="math inline">\(G\)</span> can produce similar marginal distributions <span class="math inline">\(F\)</span> when convolved with sufficient noise. The log-spline parameterization and penalized likelihood described below regularize the problem to produce a well-defined estimator.</p>
+</section>
+</section>
+<section id="sec-log-spline" class="level2" data-number="17.3">
+<h2 data-number="17.3" class="anchored" data-anchor-id="sec-log-spline"><span class="header-section-number">17.3</span> Log-Spline Parameterization</h2>
+<section id="exponential-family-form" class="level3" data-number="17.3.1">
+<h3 data-number="17.3.1" class="anchored" data-anchor-id="exponential-family-form"><span class="header-section-number">17.3.1</span> Exponential family form</h3>
+<p>Rather than estimate <span class="math inline">\(G\)</span> nonparametrically over the space of all distributions, <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> parameterize the prior density as a member of an exponential family defined on a spline basis. The density takes the form:</p>
+<p><span id="eq-log-spline"><span class="math display">\[
+g(\theta; \alpha) = \frac{\exp(Q(\theta)'\alpha)}{\int \exp(Q(x)'\alpha) \, dx} = \exp\left(Q(\theta)'\alpha - A(\alpha)\right)
+\tag{17.4}\]</span></span></p>
+<p>where:</p>
+<ul>
+<li><span class="math inline">\(Q(\theta)\)</span> is a <span class="math inline">\(T\)</span>-dimensional vector of natural cubic spline basis functions evaluated at <span class="math inline">\(\theta\)</span>,</li>
+<li><span class="math inline">\(\alpha \in \mathbb{R}^T\)</span> is the vector of spline coefficients to be estimated, and</li>
+<li><span class="math inline">\(A(\alpha) = \log \int \exp(Q(x)'\alpha) \, dx\)</span> is the log-normalizing constant that ensures <span class="math inline">\(g\)</span> integrates to one.</li>
+</ul>
+<p>This is the <strong>log-spline density</strong> formulation: the log of the prior density is a linear combination of spline basis functions. The exponential transformation guarantees that <span class="math inline">\(g(\theta; \alpha) &gt; 0\)</span> for all <span class="math inline">\(\theta\)</span> and all <span class="math inline">\(\alpha\)</span>, so every parameter vector produces a valid density. The normalizing constant <span class="math inline">\(A(\alpha)\)</span> is computed numerically by integrating over the support grid.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why log-spline?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The log-spline approach originates in the density estimation literature and was adapted to the deconvolution setting by <span class="citation" data-cites="Efron2016">Efron (<a href="references.html#ref-Efron2016" role="doc-biblioref">2016</a>)</span>. Its appeal is threefold. First, the exponential family structure provides a smooth, strictly positive density for any coefficient vector <span class="math inline">\(\alpha\)</span>. Second, natural cubic splines are flexible enough to capture a wide range of distributional shapes — including skewness, multimodality, and heavy tails — while maintaining smoothness. Third, the log-likelihood is a concave function of <span class="math inline">\(\alpha\)</span> (before adding the penalty), which facilitates optimization.</p>
+</div>
+</div>
+</section>
+<section id="discrete-approximation" class="level3" data-number="17.3.2">
+<h3 data-number="17.3.2" class="anchored" data-anchor-id="discrete-approximation"><span class="header-section-number">17.3.2</span> Discrete approximation</h3>
+<p>In practice, the prior is evaluated on a finite grid of support points <span class="math inline">\(\{\theta_1^*, \ldots, \theta_M^*\}\)</span>. The continuous density <span class="math inline">\(g(\theta; \alpha)\)</span> is approximated by the discrete probability vector:</p>
+<p><span id="eq-discrete-prior"><span class="math display">\[
+g_m(\alpha) = \frac{\exp(Q(\theta_m^*)'\alpha)}{\sum_{m'=1}^M \exp(Q(\theta_{m'}^*)'\alpha)}, \quad m = 1, \ldots, M
+\tag{17.5}\]</span></span></p>
+<p>where <span class="math inline">\(M\)</span> is the number of support points. The Matlab baseline (one-level) deconvolution uses <span class="math inline">\(M = 1000\)</span>, and the Matlab two-level model uses a coarser <span class="math inline">\(M = 200\)</span> per dimension to keep the two-dimensional joint evaluation tractable. The Python implementation uses the observed minimum and maximum of the data directly (<code>drrank_distribution.py:58-60</code>). The Matlab implementation uses a broader heuristic: it combines the empirical range with GMM-implied <span class="math inline">\(\pm 5\sigma\)</span> bounds and caps the final support at <span class="math inline">\(\pm 7\sigma\)</span> (<code>estimate_lsqnonlin.m:239-266</code>; see <a href="17-deconv-baseline.html#sec-spline-deconvolution" class="quarto-xref"><span>Section 18.4</span></a> in Chapter 17 for the full derivation).</p>
+</section>
+</section>
+<section id="sec-spline-basis" class="level2" data-number="17.4">
+<h2 data-number="17.4" class="anchored" data-anchor-id="sec-spline-basis"><span class="header-section-number">17.4</span> Spline Basis Construction</h2>
+<section id="natural-cubic-splines" class="level3" data-number="17.4.1">
+<h3 data-number="17.4.1" class="anchored" data-anchor-id="natural-cubic-splines"><span class="header-section-number">17.4.1</span> Natural cubic splines</h3>
+<p>The basis functions <span class="math inline">\(Q(\theta)\)</span> are natural cubic splines — piecewise cubic polynomials with continuous second derivatives and the additional constraint that they are linear beyond the boundary knots. The default implementation uses R’s <code>splines::ns()</code> function, called from Python via <code>rpy2</code>. When <code>rpy2</code> is unavailable, the code falls back to <code>patsy.dmatrix("cr(x, df=T)-1", ...)</code>, which provides a similar (though not identical) cubic spline basis.</p>
+</section>
+<section id="degrees-of-freedom" class="level3" data-number="17.4.2">
+<h3 data-number="17.4.2" class="anchored" data-anchor-id="degrees-of-freedom"><span class="header-section-number">17.4.2</span> Degrees of freedom</h3>
+<p>The number of spline basis functions is controlled by the degrees-of-freedom parameter:</p>
+<ul>
+<li><strong>df = 5</strong> for the <span class="math inline">\(\xi\)</span> (firm-level) distribution in both one-level and two-level models</li>
+<li><strong>df = 5</strong> for the <span class="math inline">\(\psi\)</span> (industry-level) distribution in the Matlab two-level model (<code>T_psi_grid = 5</code> in the baseline code)</li>
+</ul>
+<p>More basis functions allow more flexible density shapes but increase the risk of overfitting. The penalty mechanism described in <a href="#sec-penalized-ml" class="quarto-xref"><span>Section 17.5</span></a> provides the counterbalancing regularization.</p>
+</section>
+<section id="standardization" class="level3" data-number="17.4.3">
+<h3 data-number="17.4.3" class="anchored" data-anchor-id="standardization"><span class="header-section-number">17.4.3</span> Standardization</h3>
+<p>After computing the raw spline basis matrix, the code standardizes each column in two steps:</p>
+<ol type="1">
+<li><strong>Centering and scaling</strong>: subtract the column mean and divide by the column standard deviation.</li>
+<li><strong>L2 normalization</strong>: divide each column by its Euclidean (L2) norm so that the resulting basis vectors have unit length.</li>
+</ol>
+<p>This standardization ensures that the penalty term (which operates on <span class="math inline">\(\|\alpha\|_2\)</span>) treats all basis functions equally, regardless of their original scale. Without standardization, basis functions with larger magnitudes would be penalized more heavily, distorting the estimated density shape.</p>
+</section>
+</section>
+<section id="sec-penalized-ml" class="level2" data-number="17.5">
+<h2 data-number="17.5" class="anchored" data-anchor-id="sec-penalized-ml"><span class="header-section-number">17.5</span> Penalized Maximum Likelihood</h2>
+<section id="the-convolution-matrix" class="level3" data-number="17.5.1">
+<h3 data-number="17.5.1" class="anchored" data-anchor-id="the-convolution-matrix"><span class="header-section-number">17.5.1</span> The convolution matrix</h3>
+<p>The likelihood connects the observed data to the prior through the convolution matrix <span class="math inline">\(\mathbf{P}\)</span>, an <span class="math inline">\(N \times M\)</span> matrix with entries:</p>
+<p><span id="eq-convolution-matrix"><span class="math display">\[
+P_{im} = \frac{1}{s_i} \varphi\!\left(\frac{\hat{\theta}_i - \theta_m^*}{s_i}\right)
+\tag{17.6}\]</span></span></p>
+<p>where <span class="math inline">\(\varphi\)</span> is the standard normal density. Each row of <span class="math inline">\(\mathbf{P}\)</span> corresponds to an observation; each column corresponds to a support point. The entry <span class="math inline">\(P_{im}\)</span> gives the normal density of observation <span class="math inline">\(i\)</span> evaluated at support point <span class="math inline">\(m\)</span>, scaled by the precision <span class="math inline">\(1/s_i\)</span>. The marginal likelihood of observation <span class="math inline">\(i\)</span> under prior <span class="math inline">\(g(\alpha)\)</span> is then the inner product:</p>
+<p><span class="math display">\[
+f(\hat{\theta}_i \mid s_i; \alpha) = \sum_{m=1}^M P_{im} \cdot g_m(\alpha)
+\]</span></p>
+<p>which is the discrete analog of the convolution integral in <a href="#eq-convolution" class="quarto-xref">Equation&nbsp;<span>17.3</span></a>.</p>
+</section>
+<section id="the-penalized-objective" class="level3" data-number="17.5.2">
+<h3 data-number="17.5.2" class="anchored" data-anchor-id="the-penalized-objective"><span class="header-section-number">17.5.2</span> The penalized objective</h3>
+<p>The estimator minimizes the penalized negative log-likelihood:</p>
+<p><span id="eq-penalized-likelihood"><span class="math display">\[
+\ell(\alpha) = -\sum_{i=1}^{N} \log\left(\sum_{m=1}^M P_{im} \cdot g_m(\alpha)\right) + c \cdot \|\alpha\|_2
+\tag{17.7}\]</span></span></p>
+<p>The first term is the negative log-likelihood: it measures how well the prior <span class="math inline">\(g(\alpha)\)</span> explains the observed data after convolution with normal noise. The second term is the penalty, controlled by the scalar parameter <span class="math inline">\(c \geq 0\)</span>. Larger <span class="math inline">\(c\)</span> shrinks the coefficients <span class="math inline">\(\alpha\)</span> toward zero, producing a prior closer to the uniform (maximum entropy) distribution on the support grid.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Critical Detail: L2 Norm, Not L2 Squared
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The penalty is <span class="math inline">\(c \cdot \|\alpha\|_2 = c \cdot \sqrt{\alpha'\alpha}\)</span>, <strong>not</strong> <span class="math inline">\(c \cdot \|\alpha\|_2^2 = c \cdot \alpha'\alpha\)</span>. This is an unusual choice — most regularization in statistics and machine learning uses the squared L2 norm (ridge regression) or the L1 norm (lasso). The unsquared L2 norm penalty has several distinctive properties:</p>
+<ul>
+<li>It is <strong>not differentiable at <span class="math inline">\(\alpha = 0\)</span></strong>. The gradient of <span class="math inline">\(\|\alpha\|_2\)</span> at the origin is undefined.</li>
+<li>Away from zero, the gradient is <span class="math inline">\(c \cdot \alpha / \|\alpha\|_2\)</span>, which the code computes explicitly.</li>
+<li>The shrinkage behavior differs from ridge regression. Ridge penalizes large coefficients quadratically, producing proportional shrinkage. The L2 norm penalty produces shrinkage that is inversely proportional to <span class="math inline">\(\|\alpha\|_2\)</span>: when coefficients are already small, the penalty gradient is large relative to the coefficient magnitudes, producing aggressive shrinkage. When coefficients are large, the gradient is approximately <span class="math inline">\(c \cdot \hat{\alpha}\)</span> (a unit vector), producing constant-magnitude shrinkage.</li>
+</ul>
+<p>The code handles the non-differentiability pragmatically: the gradient is computed as <span class="math inline">\(c \cdot \alpha / \|\alpha\|_2\)</span> whenever <span class="math inline">\(\|\alpha\|_2 &gt; 0\)</span>, and the optimizer is initialized away from the origin.</p>
+</div>
+</div>
+</section>
+<section id="optimization" class="level3" data-number="17.5.3">
+<h3 data-number="17.5.3" class="anchored" data-anchor-id="optimization"><span class="header-section-number">17.5.3</span> Optimization</h3>
+<p>The Python implementation minimizes <span class="math inline">\(\ell(\alpha)\)</span> using <code>scipy.optimize.minimize</code> with the conjugate gradient (CG) method. The likelihood function returns both the objective value and its analytic gradient, which CG requires. The Matlab implementation uses <code>fminunc</code> for the deconvolution step in both models, and <code>lsqnonlin</code> for the GMM estimation stage, relying on numerical gradients.</p>
+</section>
+</section>
+<section id="sec-minimgap" class="level2" data-number="17.6">
+<h2 data-number="17.6" class="anchored" data-anchor-id="sec-minimgap"><span class="header-section-number">17.6</span> Penalty Calibration via <code>minimgap()</code></h2>
+<section id="the-moment-matching-criterion" class="level3" data-number="17.6.1">
+<h3 data-number="17.6.1" class="anchored" data-anchor-id="the-moment-matching-criterion"><span class="header-section-number">17.6.1</span> The moment-matching criterion</h3>
+<p>The penalty parameter <span class="math inline">\(c\)</span> controls the bias–variance tradeoff in the prior estimate. Too little penalty allows the prior to overfit noise in the data; too much penalty over-regularizes and forces the prior toward uniformity. <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> select <span class="math inline">\(c\)</span> by requiring that the estimated prior’s moments match the bias-corrected data moments.</p>
+<p>Define the bias-corrected sample moments:</p>
+<ul>
+<li><span class="math inline">\(\hat{m}_1 = N^{-1} \sum_i \hat{\theta}_i\)</span> (sample mean of the estimates, which is unbiased for the prior mean under <a href="#eq-normal-noise" class="quarto-xref">Equation&nbsp;<span>17.1</span></a> and <a href="#eq-random-effects" class="quarto-xref">Equation&nbsp;<span>17.2</span></a>)</li>
+<li><span class="math inline">\(\hat{m}_2 = \left(N^{-1} \sum_i \hat{\theta}_i^2 - N^{-1} \sum_i s_i^2\right)^{1/2}\)</span> (bias-corrected sample standard deviation)</li>
+</ul>
+<p>Let <span class="math inline">\(m(c) = (\text{mean}_G(c), \text{sd}_G(c))\)</span> denote the mean and standard deviation of the estimated prior at penalty level <span class="math inline">\(c\)</span>. The penalty is chosen to minimize the Wald-statistic-like gap:</p>
+<p><span id="eq-minimgap"><span class="math display">\[
+\text{gap}(c) = (\hat{m} - m(c))' \hat{V}^{-1} (\hat{m} - m(c))
+\tag{17.8}\]</span></span></p>
+<p>where:</p>
+<ul>
+<li><span class="math inline">\(\hat{m} = (\hat{m}_1, \hat{m}_2)\)</span> is the vector of bias-corrected data moments,</li>
+<li><span class="math inline">\(m(c) = (\text{mean}_G(c), \text{sd}_G(c))\)</span> is the vector of prior moments at penalty <span class="math inline">\(c\)</span>, and</li>
+<li><span class="math inline">\(\hat{V}\)</span> is the <span class="math inline">\(2 \times 2\)</span> variance-covariance matrix of <span class="math inline">\(\hat{m}\)</span>.</li>
+</ul>
+<p>In the code, <a href="#eq-minimgap" class="quarto-xref">Equation&nbsp;<span>17.8</span></a> is exactly the closing lines of <code>minimgap()</code> (<code>drrank_prior.py:16-19</code>), verbatim:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mean_theta <span class="op">=</span> np.<span class="bu">sum</span>(supp_theta <span class="op">*</span> g_theta) <span class="op">/</span> np.<span class="bu">sum</span>(g_theta)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sd_theta   <span class="op">=</span> np.sqrt((np.<span class="bu">sum</span>((supp_theta <span class="op">**</span> <span class="dv">2</span>) <span class="op">*</span> g_theta) <span class="op">/</span> np.<span class="bu">sum</span>(g_theta)) <span class="op">-</span> mean_theta <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>difs <span class="op">=</span> np.array([mean_theta <span class="op">-</span> mean_ests, sd_ests <span class="op">-</span> sd_theta])</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>gap  <span class="op">=</span> difs.T <span class="op">@</span> np.linalg.inv(vcv_ests) <span class="op">@</span> difs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>mean_theta</code>/<code>sd_theta</code> are the prior moments <span class="math inline">\(m(c)\)</span> formed from the fitted spline weights <code>g_theta</code>, and <code>mean_ests</code>/<code>sd_ests</code> are the data moments <span class="math inline">\(\hat m\)</span>. The matrix <span class="math inline">\(\hat V\)</span> is the argument <strong><code>vcv_ests</code></strong> — the variance-covariance of the moment vector. It is computed by the <em>caller</em> (<code>results_names.py</code> for the names application) and passed into <code>minimgap()</code>, not constructed inside it. (The sign asymmetry in <code>difs</code> — prior-minus-data for the mean, data-minus-prior for the SD — is immaterial inside the quadratic form.)</p>
+<p>The gap function measures the squared Mahalanobis distance between the data moments and the prior moments. When <span class="math inline">\(\text{gap}(c) = 0\)</span>, the estimated prior perfectly reproduces the first two moments of the data. The optimal <span class="math inline">\(c\)</span> is the minimizer of this gap over a feasible range.</p>
+</section>
+<section id="scalar-minimization" class="level3" data-number="17.6.2">
+<h3 data-number="17.6.2" class="anchored" data-anchor-id="scalar-minimization"><span class="header-section-number">17.6.2</span> Scalar minimization</h3>
+<p>The Python code uses <code>scipy.optimize.minimize_scalar</code> to minimize <span class="math inline">\(\text{gap}(c)\)</span> over the interval <span class="math inline">\(c \in [0, 0.1]\)</span>. This is a one-dimensional optimization: for each candidate <span class="math inline">\(c\)</span>, the full log-spline optimization is run to obtain <span class="math inline">\(g(\hat{\alpha}(c))\)</span>, the prior moments <span class="math inline">\(m(c)\)</span> are computed, and the gap is evaluated. The Matlab code instead searches over a grid of penalty values.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why moment matching?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Standard model selection criteria like AIC or BIC penalize the log-likelihood by a function of the number of parameters. These criteria are well-suited when the model is correctly specified but can perform poorly for deconvolution, where the “number of parameters” (the dimension of <span class="math inline">\(\alpha\)</span>) is fixed by the spline degrees of freedom and does not capture the effective complexity introduced by the penalty. The moment-matching approach sidesteps model selection entirely: it asks only that the estimated prior be consistent with the data’s first two moments, which are nonparametrically identified regardless of the prior’s shape. This is a minimal consistency check rather than an optimality criterion.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-two-level" class="level2" data-number="17.7">
+<h2 data-number="17.7" class="anchored" data-anchor-id="sec-two-level"><span class="header-section-number">17.7</span> Two-Level Model: Industry Effects</h2>
+<section id="hierarchical-structure" class="level3" data-number="17.7.1">
+<h3 data-number="17.7.1" class="anchored" data-anchor-id="hierarchical-structure"><span class="header-section-number">17.7.1</span> Hierarchical structure</h3>
+<p>Section 5.2 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> extends the baseline deconvolution to a two-level model that separates firm-level and industry-level variation. The precision-adjusted residual <span class="math inline">\(v_i\)</span> is decomposed into an industry effect <span class="math inline">\(\eta_{k(i)}\)</span> and a firm-level residual <span class="math inline">\(\xi_i\)</span>:</p>
+<p><span id="eq-hierarchical-RE"><span class="math display">\[
+v_i = \eta_{k(i)} \cdot \xi_i \quad \text{(race)}, \qquad v_i = \eta_{k(i)} + \xi_i \quad \text{(gender)}
+\tag{17.9}\]</span></span></p>
+<p>where <span class="math inline">\(k(i)\)</span> denotes the industry of firm <span class="math inline">\(i\)</span>. The race specification uses a multiplicative structure, while the gender specification uses an additive structure.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Notation: <span class="math inline">\(\psi\)</span> in Code vs.&nbsp;<span class="math inline">\(\eta\)</span> in Math
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The Matlab code uses <code>psi</code> (e.g., <code>c_psi</code>, <code>supp_psi</code>, <code>g_psi</code>) as the variable name for the between-industry component, while the mathematical notation in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> and throughout this book uses <span class="math inline">\(\eta\)</span>. These refer to the same object.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Race vs.&nbsp;Gender: Multiplicative vs.&nbsp;Additive
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The choice between multiplicative and additive structures reflects the nature of the discrimination measures. For race, the outcome is a log contact rate ratio, and multiplicative industry effects preserve the log-ratio interpretation: an industry that doubles the baseline discrimination rate does so proportionally regardless of the firm’s idiosyncratic component. For gender, the outcome allows for negative values in a way that makes additive decomposition more natural. This distinction affects the joint density derivation below and propagates through the entire estimation pipeline.</p>
+</div>
+</div>
+</section>
+<section id="joint-density" class="level3" data-number="17.7.2">
+<h3 data-number="17.7.2" class="anchored" data-anchor-id="joint-density"><span class="header-section-number">17.7.2</span> Joint density</h3>
+<p>Under the multiplicative specification (race), the joint density of <span class="math inline">\(v\)</span> given the marginal densities <span class="math inline">\(g_\xi\)</span> and <span class="math inline">\(g_\eta\)</span> is:</p>
+<p><span id="eq-joint-density-race"><span class="math display">\[
+g_v(v) = \int g_\xi\!\left(\frac{v}{\eta}\right) \cdot g_\eta(\eta) \cdot \frac{1}{|\eta|} \, d\eta
+\tag{17.10}\]</span></span></p>
+<p>The factor <span class="math inline">\(1/|\eta|\)</span> is the Jacobian from the change of variables <span class="math inline">\(\xi = v/\eta\)</span>. Under the additive specification (gender), the joint density is the standard convolution:</p>
+<p><span id="eq-joint-density-gender"><span class="math display">\[
+g_v(v) = \int g_\xi(v - \eta) \cdot g_\eta(\eta) \, d\eta
+\tag{17.11}\]</span></span></p>
+<p>Both <span class="math inline">\(g_\xi\)</span> and <span class="math inline">\(g_\eta\)</span> are parameterized as log-spline densities with their own coefficient vectors <span class="math inline">\(\alpha_\xi\)</span> and <span class="math inline">\(\alpha_\eta\)</span>. The estimation proceeds by maximizing the joint penalized log-likelihood over both coefficient vectors simultaneously, with separate penalty parameters <span class="math inline">\(c_\xi\)</span> and <span class="math inline">\(c_\psi\)</span> selected via a two-dimensional version of the <code>minimgap()</code> criterion.</p>
+</section>
+<section id="two-level-penalty-selection" class="level3" data-number="17.7.3">
+<h3 data-number="17.7.3" class="anchored" data-anchor-id="two-level-penalty-selection"><span class="header-section-number">17.7.3</span> Two-level penalty selection</h3>
+<p>In the two-level model, the <code>minimgap()</code> criterion operates over a grid of <span class="math inline">\((c_\xi, c_\psi)\)</span> pairs. <strong>This two-dimensional penalty search exists only in the Matlab implementation</strong> (<code>get_posteriors.m</code> lines 71–203 together with <code>estimate_lsqnonlin.m</code>): Matlab searches over a pre-specified grid of penalty combinations, evaluating the gap function at each grid point and selecting the pair that minimizes it. The two-dimensional search is more computationally expensive than the one-level case, which motivates the coarser support grid (<span class="math inline">\(M = 200\)</span> per dimension instead of <span class="math inline">\(M = 1000\)</span>) used by the Matlab two-level code.</p>
+<p>The Python package — both the copy of <code>drrank_prior.py</code> in the replication archive and the pip-installable <code>drrank</code> library — implements <strong>one-level deconvolution only</strong>. <code>drrank_prior.py</code> has no group or industry handling; <code>drrank_distribution.py</code> implements only the single-level analytical posterior (no simulation, no two-level joint density). Penalty selection in the Python path is a single one-dimensional <code>minimize_scalar</code> call on the scalar penalty <span class="math inline">\(c\)</span>, as described in <a href="#sec-minimgap" class="quarto-xref"><span>Section 17.6</span></a>. Consequently, <strong>the Python path does not support the industry-effects (<span class="math inline">\(\eta\)</span>) decomposition at all</strong>, and the entire two-level pipeline described in <a href="#sec-two-level" class="quarto-xref"><span>Section 17.7</span></a> is available only through Matlab.</p>
+</section>
+</section>
+<section id="sec-implementations" class="level2" data-number="17.8">
+<h2 data-number="17.8" class="anchored" data-anchor-id="sec-implementations"><span class="header-section-number">17.8</span> Python vs.&nbsp;Matlab Implementation Differences</h2>
+<p>The paper’s replication archive contains parallel implementations in Python and Matlab. While both implement the same statistical procedure, they differ in several consequential ways.</p>
+<div id="tbl-implementations" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-implementations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;17.2: Implementation differences between Python and Matlab.
+</figcaption>
+<div aria-describedby="tbl-implementations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 40%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Python (<code>drrank_prior.py</code>)</th>
+<th>Matlab (<code>estimate_lsqnonlin.m</code> / <code>get_posteriors.m</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Supported models</td>
+<td><strong>One-level only</strong> (single log-spline prior <span class="math inline">\(\hat{g}_v\)</span> over <span class="math inline">\(v = \xi\)</span>; no industry effects)</td>
+<td><strong>One-level and two-level</strong> (industry effects via <span class="math inline">\(v_i = \eta_{k(i)} \cdot \xi_i\)</span> for race or <span class="math inline">\(v_i = \eta_{k(i)} + \xi_i\)</span> for gender)</td>
+</tr>
+<tr class="even">
+<td>Optimizer</td>
+<td><code>scipy.optimize.minimize</code> (CG)</td>
+<td><code>fminunc</code> / <code>lsqnonlin</code></td>
+</tr>
+<tr class="odd">
+<td>Penalty selection</td>
+<td><code>minimize_scalar</code> over scalar <span class="math inline">\(c \in [0, 0.1]\)</span></td>
+<td>One-level: scalar search. Two-level: grid search over <span class="math inline">\(c_\xi \times c_\psi\)</span></td>
+</tr>
+<tr class="even">
+<td>Spline basis</td>
+<td>R via <code>rpy2</code>, <code>patsy</code> fallback</td>
+<td>R via <code>system()</code> call</td>
+</tr>
+<tr class="odd">
+<td>Random starts</td>
+<td>1 (seeded)</td>
+<td>1000 (random), or 1 on SLURM</td>
+</tr>
+<tr class="even">
+<td>Gradient</td>
+<td>Analytic (returned by likelihood)</td>
+<td>Not used (numerical in <code>lsqnonlin</code>)</td>
+</tr>
+<tr class="odd">
+<td>Bootstrap SE</td>
+<td>Not implemented</td>
+<td>500 parametric bootstrap trials</td>
+</tr>
+<tr class="even">
+<td>Posterior computation</td>
+<td>Single-level analytical posterior in <code>drrank_distribution.py</code> (no simulation)</td>
+<td>Analytical one-level posterior, plus two-level joint posterior in <code>get_posteriors.m</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The most consequential difference is the first row: the Python package (both the archive copy of <code>drrank_prior.py</code> and the pip-installable <code>drrank</code> library) has no group/industry handling at all. <code>drrank_prior.py</code> estimates a single scalar-penalty log-spline prior, and <code>drrank_distribution.py</code> implements only the one-level analytical posterior. Every result in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> that relies on the industry-effects decomposition — including the two-level priors and the <span class="math inline">\(\pi_{ij}\)</span> used for the firm grading optimization — is produced by the Matlab code in <code>estimate_lsqnonlin.m</code> and <code>get_posteriors.m</code> (lines 71–203). The Python path is used in this companion only for the one-level names pipeline (Chapters 8–9).</p>
+<p>Several differences deserve elaboration.</p>
+<p><strong>Random starts.</strong> The log-spline likelihood is generally well-behaved (log-concave before penalization), but the penalty term can introduce local minima. The Matlab implementation addresses this by running the optimizer from 1000 random starting points and selecting the solution with the lowest objective value. The Python implementation uses a single seeded starting point, relying on the conjugate gradient method’s global convergence properties for concave objectives. When the penalty is large enough to create non-concavity, the single-start Python approach may find a different local optimum than the multi-start Matlab approach.</p>
+<p><strong>Gradient computation.</strong> The Python implementation computes the analytic gradient of the penalized log-likelihood and passes it to the CG optimizer, which uses both the objective value and the gradient at each iteration. The Matlab <code>fminunc</code> function used for the deconvolution step relies on numerical gradient approximation via finite differences. Analytic gradients are faster and more accurate, but the numerical approach is simpler to implement and debug.</p>
+<p><strong>Bootstrap standard errors.</strong> The Matlab implementation computes standard errors for the estimated prior via a parametric bootstrap: it simulates 500 datasets from the estimated model, re-estimates the prior on each, and reports the standard deviation of the resulting prior densities across bootstrap samples. The Python implementation does not include bootstrap standard errors. This is a feature gap rather than a design choice.</p>
+</section>
+<section id="sec-alternatives" class="level2" data-number="17.9">
+<h2 data-number="17.9" class="anchored" data-anchor-id="sec-alternatives"><span class="header-section-number">17.9</span> Connection to Alternative Approaches</h2>
+<p>The log-spline deconvolution used by <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> is one of several approaches to estimating the mixing distribution in empirical Bayes problems. Two prominent alternatives deserve mention.</p>
+<p><strong>NPMLE (Kiefer–Wolfowitz).</strong> The nonparametric maximum likelihood estimator places no structural assumptions on <span class="math inline">\(G\)</span> and instead estimates a discrete distribution with atoms at a finite set of support points. <span class="citation" data-cites="KoenkerMizera2014">Koenker and Mizera (<a href="references.html#ref-KoenkerMizera2014" role="doc-biblioref">2014</a>)</span> develop efficient convex optimization algorithms for the NPMLE, which is guaranteed to be a discrete distribution with at most <span class="math inline">\(N\)</span> support points (where <span class="math inline">\(N\)</span> is the sample size). The NPMLE has strong theoretical properties — it is consistent and achieves minimax rates under certain conditions — but the resulting discrete prior can produce discontinuous posterior estimates. Chapter 20 of this companion compares the log-spline and NPMLE approaches.</p>
+<p><strong>Gaussian mixtures.</strong> A middle ground between the fully parametric (single Gaussian) and fully nonparametric (NPMLE) approaches is to model <span class="math inline">\(G\)</span> as a finite mixture of Gaussians. This produces smooth priors and is straightforward to estimate via EM. However, the number of mixture components must be chosen, and the likelihood surface can have many local optima. The log-spline approach avoids the component-selection problem by using a continuous parameterization.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further Reading
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The log-spline deconvolution approach builds on <span class="citation" data-cites="Efron2016">Efron (<a href="references.html#ref-Efron2016" role="doc-biblioref">2016</a>)</span>, who introduced log-spline priors for large-scale inference. <span class="citation" data-cites="KoenkerMizera2014">Koenker and Mizera (<a href="references.html#ref-KoenkerMizera2014" role="doc-biblioref">2014</a>)</span> develop the NPMLE via convex optimization. Gu and Koenker (2017) apply related methods to journal ranking. The textbook treatment in Efron (2010), <em>Large-Scale Inference</em>, provides broader context for empirical Bayes deconvolution.</p>
+</div>
+</div>
+</section>
+<section id="sec-deconv-theory-summary" class="level2" data-number="17.10">
+<h2 data-number="17.10" class="anchored" data-anchor-id="sec-deconv-theory-summary"><span class="header-section-number">17.10</span> Summary</h2>
+<p>This chapter laid out the mathematical theory behind the prior estimation in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. The key elements are:</p>
+<ol type="1">
+<li><p><strong>The deconvolution problem.</strong> The observed estimates <span class="math inline">\(\hat{\theta}_i\)</span> are convolutions of the latent prior <span class="math inline">\(G\)</span> with normal noise of known variance <span class="math inline">\(s_i^2\)</span>. Recovering <span class="math inline">\(G\)</span> from these noisy observations is an ill-posed inverse problem that requires regularization.</p></li>
+<li><p><strong>Log-spline parameterization.</strong> The prior density is modeled as <span class="math inline">\(g(\theta; \alpha) = \exp(Q(\theta)'\alpha - A(\alpha))\)</span>, where <span class="math inline">\(Q(\theta)\)</span> is a natural cubic spline basis and <span class="math inline">\(A(\alpha)\)</span> is the log-normalizing constant (<a href="#eq-log-spline" class="quarto-xref">Equation&nbsp;<span>17.4</span></a>). This exponential family form guarantees a strictly positive, smooth density for any coefficient vector <span class="math inline">\(\alpha\)</span>.</p></li>
+<li><p><strong>Penalized maximum likelihood.</strong> The coefficients <span class="math inline">\(\alpha\)</span> are estimated by minimizing the penalized negative log-likelihood (<a href="#eq-penalized-likelihood" class="quarto-xref">Equation&nbsp;<span>17.7</span></a>). The penalty <span class="math inline">\(c \cdot \|\alpha\|_2\)</span> uses the unsquared L2 norm — an unusual choice that produces different shrinkage behavior than standard ridge regression and is not differentiable at the origin.</p></li>
+<li><p><strong>Penalty calibration.</strong> The penalty parameter <span class="math inline">\(c\)</span> is selected by the <code>minimgap()</code> criterion (<a href="#eq-minimgap" class="quarto-xref">Equation&nbsp;<span>17.8</span></a>), which chooses <span class="math inline">\(c\)</span> to minimize the Wald-statistic distance between the estimated prior’s moments and the bias-corrected data moments. This ensures that the prior is consistent with the data’s first two moments.</p></li>
+<li><p><strong>Two-level extension.</strong> The hierarchical model decomposes firm-level variation into industry and idiosyncratic components (<a href="#eq-hierarchical-RE" class="quarto-xref">Equation&nbsp;<span>17.9</span></a>), using multiplicative structure for race and additive structure for gender. Both component densities are estimated as log-spline priors with separate penalty parameters.</p></li>
+</ol>
+<p>With the theory established, Chapters 17 and 18 turn to the implementation: Chapter 17 walks through the Matlab baseline deconvolution pipeline in <code>decons.m</code> and <code>estimate_lsqnonlin.m</code>, and Chapter 18 covers the Matlab two-level estimation in <code>estimate_lsqnonlin.m</code>.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-Efron2016" class="csl-entry" role="listitem">
+Efron, Bradley. 2016. <span>“Empirical <span>B</span>ayes Deconvolution Estimates.”</span> <em>Biometrika</em> 103 (1): 1–20. <a href="https://doi.org/10.1093/biomet/asv068">https://doi.org/10.1093/biomet/asv068</a>.
+</div>
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+<div id="ref-KoenkerMizera2014" class="csl-entry" role="listitem">
+Koenker, Roger, and Ivan Mizera. 2014. <span>“Convex Optimization, Shape Constraints, Compound Decisions, and Empirical <span>B</span>ayes Rules.”</span> <em>Journal of the American Statistical Association</em> 109 (506): 674–85. <a href="https://doi.org/10.1080/01621459.2013.869224">https://doi.org/10.1080/01621459.2013.869224</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./parts/part5-deconv.html" class="pagination-link" aria-label="Deconvolution and Prior Estimation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Deconvolution and Prior Estimation</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./17-deconv-baseline.html" class="pagination-link" aria-label="Deconvolution: Baseline Model">
+        <span class="nav-page-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Log-Spline Deconvolution Theory"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-deconv-theory}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>This chapter develops the mathematical theory behind the prior estimation procedure used in @KRW2024. The goal is to recover the distribution of latent discrimination parameters from noisy estimates --- a classical deconvolution problem. The paper solves it using a log-spline parameterization of the prior density, penalized maximum likelihood estimation, and a moment-matching criterion for penalty selection.</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>No code is executed here; this is a pure theory chapter. The material corresponds to Section 5.2 and Online Appendix D of the paper. The Python implementation (one-level only) lives in <span class="in">`drrank_prior.py`</span> and is used by the **names** pipeline documented in Chapters 8--9. The Matlab implementation, which supports both the one-level baseline and the two-level (industry-effects) model, lives in <span class="in">`estimate_lsqnonlin.m`</span> / <span class="in">`get_posteriors.m`</span> and is documented in detail in Chapters 17--18.</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper sections <span class="pp">|</span> Section 5.2, Online Appendix D of @KRW2024 <span class="pp">|</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python script <span class="pp">|</span> <span class="in">`drrank_prior.py`</span> (one-level only; used in Chapters 8--9 names pipeline) <span class="pp">|</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Matlab script <span class="pp">|</span> <span class="in">`estimate_lsqnonlin.m`</span> (one-level baseline in Chapter 17; two-level in Chapter 18) <span class="pp">|</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`theory-only`</span> --- no code executed <span class="pp">|</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>: Chapter metadata {#tbl-deconv-theory-meta}</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Deconvolution Problem {#sec-deconv-problem}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">### Statistical setup</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>The empirical Bayes framework rests on three assumptions (Assumptions 1--3 in Section 3 of the paper). The first is that each firm's estimated discrimination parameter is a noisy observation of its true parameter:</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>\hat{\theta}_i \mid \theta_i, s_i \sim \mathcal{N}(\theta_i, s_i^2)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>$$ {#eq-normal-noise}</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>where $s_i$ is the known standard error of firm $i$'s estimate. The second is that the latent parameters are drawn independently from a common prior:</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>\theta_i \mid s_i \stackrel{\text{iid}}{\sim} G</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>$$ {#eq-random-effects}</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>The third assumption --- that $\theta_i$ and $s_i$ are independent conditional on the prior --- is relaxed by the precision dependence model of Chapter 14, which transforms the problem so that the deconvolution operates on precision-adjusted residuals $v_i$ rather than on the raw $\theta_i$ values. For notational economy, this chapter writes $\theta_i$ throughout; the reader should understand that the deconvolution target may be $v_i$ after precision adjustment.</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="fu">### The convolution equation</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>Integrating @eq-normal-noise over the prior $G$ yields the marginal distribution of the observed estimates:</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>\Pr(\hat{\theta}_i &lt; t \mid s_i = s) = \int \Phi\left(\frac{t - x}{s}\right) dG(x) \equiv F(t \mid s)</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>$$ {#eq-convolution}</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>where $\Phi$ is the standard normal CDF. The observed distribution $F$ is a convolution of the prior $G$ with normal noise of known variance $s^2$. Different firms have different noise variances, so the data provide many different "views" of the same underlying prior, each blurred by a different amount of noise.</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### The estimation goal</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>The goal of deconvolution is to recover $G$ from the observed data $<span class="sc">\{</span>(\hat{\theta}_i, s_i)\}_{i=1}^N$. Once $G$ is estimated, posterior distributions for each firm's $\theta_i$ follow from Bayes' theorem, and the pairwise posterior probabilities $\pi_{ij}$ needed for the grading optimization (Chapters 3--4) can be computed.</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>The challenge is that deconvolution is an ill-posed inverse problem: many different priors $G$ can produce similar marginal distributions $F$ when convolved with sufficient noise. The log-spline parameterization and penalized likelihood described below regularize the problem to produce a well-defined estimator.</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Log-Spline Parameterization {#sec-log-spline}</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exponential family form</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>Rather than estimate $G$ nonparametrically over the space of all distributions, @KRW2024 parameterize the prior density as a member of an exponential family defined on a spline basis. The density takes the form:</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>g(\theta; \alpha) = \frac{\exp(Q(\theta)'\alpha)}{\int \exp(Q(x)'\alpha) \, dx} = \exp\left(Q(\theta)'\alpha - A(\alpha)\right)</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>$$ {#eq-log-spline}</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>where:</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$Q(\theta)$ is a $T$-dimensional vector of natural cubic spline basis functions evaluated at $\theta$,</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\alpha \in \mathbb{R}^T$ is the vector of spline coefficients to be estimated, and</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$A(\alpha) = \log \int \exp(Q(x)'\alpha) \, dx$ is the log-normalizing constant that ensures $g$ integrates to one.</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>This is the **log-spline density** formulation: the log of the prior density is a linear combination of spline basis functions. The exponential transformation guarantees that $g(\theta; \alpha) &gt; 0$ for all $\theta$ and all $\alpha$, so every parameter vector produces a valid density. The normalizing constant $A(\alpha)$ is computed numerically by integrating over the support grid.</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why log-spline?</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>The log-spline approach originates in the density estimation literature and was adapted to the deconvolution setting by @Efron2016. Its appeal is threefold. First, the exponential family structure provides a smooth, strictly positive density for any coefficient vector $\alpha$. Second, natural cubic splines are flexible enough to capture a wide range of distributional shapes --- including skewness, multimodality, and heavy tails --- while maintaining smoothness. Third, the log-likelihood is a concave function of $\alpha$ (before adding the penalty), which facilitates optimization.</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="fu">### Discrete approximation</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>In practice, the prior is evaluated on a finite grid of support points $<span class="sc">\{</span>\theta_1^*, \ldots, \theta_M^*<span class="sc">\}</span>$. The continuous density $g(\theta; \alpha)$ is approximated by the discrete probability vector:</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>g_m(\alpha) = \frac{\exp(Q(\theta_m^*)'\alpha)}{\sum_{m'=1}^M \exp(Q(\theta_{m'}^*)'\alpha)}, \quad m = 1, \ldots, M</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>$$ {#eq-discrete-prior}</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>where $M$ is the number of support points. The Matlab baseline (one-level) deconvolution uses $M = 1000$, and the Matlab two-level model uses a coarser $M = 200$ per dimension to keep the two-dimensional joint evaluation tractable. The Python implementation uses the observed minimum and maximum of the data directly (<span class="in">`drrank_distribution.py:58-60`</span>). The Matlab implementation uses a broader heuristic: it combines the empirical range with GMM-implied $\pm 5\sigma$ bounds and caps the final support at $\pm 7\sigma$ (<span class="in">`estimate_lsqnonlin.m:239-266`</span>; see @sec-spline-deconvolution in Chapter 17 for the full derivation).</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="fu">## Spline Basis Construction {#sec-spline-basis}</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="fu">### Natural cubic splines</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>The basis functions $Q(\theta)$ are natural cubic splines --- piecewise cubic polynomials with continuous second derivatives and the additional constraint that they are linear beyond the boundary knots. The default implementation uses R's <span class="in">`splines::ns()`</span> function, called from Python via <span class="in">`rpy2`</span>. When <span class="in">`rpy2`</span> is unavailable, the code falls back to <span class="in">`patsy.dmatrix("cr(x, df=T)-1", ...)`</span>, which provides a similar (though not identical) cubic spline basis.</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="fu">### Degrees of freedom</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>The number of spline basis functions is controlled by the degrees-of-freedom parameter:</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**df = 5** for the $\xi$ (firm-level) distribution in both one-level and two-level models</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**df = 5** for the $\psi$ (industry-level) distribution in the Matlab two-level model (<span class="in">`T_psi_grid = 5`</span> in the baseline code)</span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>More basis functions allow more flexible density shapes but increase the risk of overfitting. The penalty mechanism described in @sec-penalized-ml provides the counterbalancing regularization.</span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="fu">### Standardization</span></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>After computing the raw spline basis matrix, the code standardizes each column in two steps:</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Centering and scaling**: subtract the column mean and divide by the column standard deviation.</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**L2 normalization**: divide each column by its Euclidean (L2) norm so that the resulting basis vectors have unit length.</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>This standardization ensures that the penalty term (which operates on $<span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$) treats all basis functions equally, regardless of their original scale. Without standardization, basis functions with larger magnitudes would be penalized more heavily, distorting the estimated density shape.</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a><span class="fu">## Penalized Maximum Likelihood {#sec-penalized-ml}</span></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### The convolution matrix</span></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>The likelihood connects the observed data to the prior through the convolution matrix $\mathbf{P}$, an $N \times M$ matrix with entries:</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>P_{im} = \frac{1}{s_i} \varphi<span class="sc">\!</span>\left(\frac{\hat{\theta}_i - \theta_m^*}{s_i}\right)</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>$$ {#eq-convolution-matrix}</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>where $\varphi$ is the standard normal density. Each row of $\mathbf{P}$ corresponds to an observation; each column corresponds to a support point. The entry $P_{im}$ gives the normal density of observation $i$ evaluated at support point $m$, scaled by the precision $1/s_i$. The marginal likelihood of observation $i$ under prior $g(\alpha)$ is then the inner product:</span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>f(\hat{\theta}_i \mid s_i; \alpha) = \sum_{m=1}^M P_{im} \cdot g_m(\alpha)</span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>which is the discrete analog of the convolution integral in @eq-convolution.</span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a><span class="fu">### The penalized objective</span></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>The estimator minimizes the penalized negative log-likelihood:</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>\ell(\alpha) = -\sum_{i=1}^{N} \log\left(\sum_{m=1}^M P_{im} \cdot g_m(\alpha)\right) + c \cdot <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>$$ {#eq-penalized-likelihood}</span>
+<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>The first term is the negative log-likelihood: it measures how well the prior $g(\alpha)$ explains the observed data after convolution with normal noise. The second term is the penalty, controlled by the scalar parameter $c \geq 0$. Larger $c$ shrinks the coefficients $\alpha$ toward zero, producing a prior closer to the uniform (maximum entropy) distribution on the support grid.</span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a><span class="fu">### Critical Detail: L2 Norm, Not L2 Squared</span></span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>The penalty is $c \cdot <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2 = c \cdot \sqrt{\alpha'\alpha}$, **not** $c \cdot <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2^2 = c \cdot \alpha'\alpha$. This is an unusual choice --- most regularization in statistics and machine learning uses the squared L2 norm (ridge regression) or the L1 norm (lasso). The unsquared L2 norm penalty has several distinctive properties:</span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>It is **not differentiable at $\alpha = 0$**. The gradient of $<span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$ at the origin is undefined.</span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Away from zero, the gradient is $c \cdot \alpha / <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$, which the code computes explicitly.</span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The shrinkage behavior differs from ridge regression. Ridge penalizes large coefficients quadratically, producing proportional shrinkage. The L2 norm penalty produces shrinkage that is inversely proportional to $<span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$: when coefficients are already small, the penalty gradient is large relative to the coefficient magnitudes, producing aggressive shrinkage. When coefficients are large, the gradient is approximately $c \cdot \hat{\alpha}$ (a unit vector), producing constant-magnitude shrinkage.</span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>The code handles the non-differentiability pragmatically: the gradient is computed as $c \cdot \alpha / <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$ whenever $<span class="sc">\|</span>\alpha<span class="sc">\|</span>_2 &gt; 0$, and the optimizer is initialized away from the origin.</span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="fu">### Optimization</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a>The Python implementation minimizes $\ell(\alpha)$ using <span class="in">`scipy.optimize.minimize`</span> with the conjugate gradient (CG) method. The likelihood function returns both the objective value and its analytic gradient, which CG requires. The Matlab implementation uses <span class="in">`fminunc`</span> for the deconvolution step in both models, and <span class="in">`lsqnonlin`</span> for the GMM estimation stage, relying on numerical gradients.</span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="fu">## Penalty Calibration via `minimgap()` {#sec-minimgap}</span></span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="fu">### The moment-matching criterion</span></span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>The penalty parameter $c$ controls the bias--variance tradeoff in the prior estimate. Too little penalty allows the prior to overfit noise in the data; too much penalty over-regularizes and forces the prior toward uniformity. @KRW2024 select $c$ by requiring that the estimated prior's moments match the bias-corrected data moments.</span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>Define the bias-corrected sample moments:</span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\hat{m}_1 = N^{-1} \sum_i \hat{\theta}_i$ (sample mean of the estimates, which is unbiased for the prior mean under @eq-normal-noise and @eq-random-effects)</span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\hat{m}_2 = \left(N^{-1} \sum_i \hat{\theta}_i^2 - N^{-1} \sum_i s_i^2\right)^{1/2}$ (bias-corrected sample standard deviation)</span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a>Let $m(c) = (\text{mean}_G(c), \text{sd}_G(c))$ denote the mean and standard deviation of the estimated prior at penalty level $c$. The penalty is chosen to minimize the Wald-statistic-like gap:</span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a>\text{gap}(c) = (\hat{m} - m(c))' \hat{V}^{-1} (\hat{m} - m(c))</span>
+<span id="cb2-174"><a href="#cb2-174" aria-hidden="true" tabindex="-1"></a>$$ {#eq-minimgap}</span>
+<span id="cb2-175"><a href="#cb2-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a>where:</span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\hat{m} = (\hat{m}_1, \hat{m}_2)$ is the vector of bias-corrected data moments,</span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$m(c) = (\text{mean}_G(c), \text{sd}_G(c))$ is the vector of prior moments at penalty $c$, and</span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\hat{V}$ is the $2 \times 2$ variance-covariance matrix of $\hat{m}$.</span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a>In the code, @eq-minimgap is exactly the closing lines of <span class="in">`minimgap()`</span> (<span class="in">`drrank_prior.py:16-19`</span>), verbatim:</span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a>mean_theta <span class="op">=</span> np.<span class="bu">sum</span>(supp_theta <span class="op">*</span> g_theta) <span class="op">/</span> np.<span class="bu">sum</span>(g_theta)</span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a>sd_theta   <span class="op">=</span> np.sqrt((np.<span class="bu">sum</span>((supp_theta <span class="op">**</span> <span class="dv">2</span>) <span class="op">*</span> g_theta) <span class="op">/</span> np.<span class="bu">sum</span>(g_theta)) <span class="op">-</span> mean_theta <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a>difs <span class="op">=</span> np.array([mean_theta <span class="op">-</span> mean_ests, sd_ests <span class="op">-</span> sd_theta])</span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a>gap  <span class="op">=</span> difs.T <span class="op">@</span> np.linalg.inv(vcv_ests) <span class="op">@</span> difs</span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a><span class="in">`mean_theta`</span>/<span class="in">`sd_theta`</span> are the prior moments $m(c)$ formed from the fitted spline weights <span class="in">`g_theta`</span>, and <span class="in">`mean_ests`</span>/<span class="in">`sd_ests`</span> are the data moments $\hat m$. The matrix $\hat V$ is the argument **`vcv_ests`** --- the variance-covariance of the moment vector. It is computed by the *caller* (<span class="in">`results_names.py`</span> for the names application) and passed into <span class="in">`minimgap()`</span>, not constructed inside it. (The sign asymmetry in <span class="in">`difs`</span> --- prior-minus-data for the mean, data-minus-prior for the SD --- is immaterial inside the quadratic form.)</span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a>The gap function measures the squared Mahalanobis distance between the data moments and the prior moments. When $\text{gap}(c) = 0$, the estimated prior perfectly reproduces the first two moments of the data. The optimal $c$ is the minimizer of this gap over a feasible range.</span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a><span class="fu">### Scalar minimization</span></span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a>The Python code uses <span class="in">`scipy.optimize.minimize_scalar`</span> to minimize $\text{gap}(c)$ over the interval $c \in <span class="co">[</span><span class="ot">0, 0.1</span><span class="co">]</span>$. This is a one-dimensional optimization: for each candidate $c$, the full log-spline optimization is run to obtain $g(\hat{\alpha}(c))$, the prior moments $m(c)$ are computed, and the gap is evaluated. The Matlab code instead searches over a grid of penalty values.</span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why moment matching?</span></span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a>Standard model selection criteria like AIC or BIC penalize the log-likelihood by a function of the number of parameters. These criteria are well-suited when the model is correctly specified but can perform poorly for deconvolution, where the "number of parameters" (the dimension of $\alpha$) is fixed by the spline degrees of freedom and does not capture the effective complexity introduced by the penalty. The moment-matching approach sidesteps model selection entirely: it asks only that the estimated prior be consistent with the data's first two moments, which are nonparametrically identified regardless of the prior's shape. This is a minimal consistency check rather than an optimality criterion.</span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-203"><a href="#cb2-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-204"><a href="#cb2-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a><span class="fu">## Two-Level Model: Industry Effects {#sec-two-level}</span></span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a><span class="fu">### Hierarchical structure</span></span>
+<span id="cb2-208"><a href="#cb2-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-209"><a href="#cb2-209" aria-hidden="true" tabindex="-1"></a>Section 5.2 of @KRW2024 extends the baseline deconvolution to a two-level model that separates firm-level and industry-level variation. The precision-adjusted residual $v_i$ is decomposed into an industry effect $\eta_{k(i)}$ and a firm-level residual $\xi_i$:</span>
+<span id="cb2-210"><a href="#cb2-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-211"><a href="#cb2-211" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-212"><a href="#cb2-212" aria-hidden="true" tabindex="-1"></a>v_i = \eta_{k(i)} \cdot \xi_i \quad \text{(race)}, \qquad v_i = \eta_{k(i)} + \xi_i \quad \text{(gender)}</span>
+<span id="cb2-213"><a href="#cb2-213" aria-hidden="true" tabindex="-1"></a>$$ {#eq-hierarchical-RE}</span>
+<span id="cb2-214"><a href="#cb2-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-215"><a href="#cb2-215" aria-hidden="true" tabindex="-1"></a>where $k(i)$ denotes the industry of firm $i$. The race specification uses a multiplicative structure, while the gender specification uses an additive structure.</span>
+<span id="cb2-216"><a href="#cb2-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-217"><a href="#cb2-217" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb2-218"><a href="#cb2-218" aria-hidden="true" tabindex="-1"></a><span class="fu">### Notation: $\psi$ in Code vs. $\eta$ in Math</span></span>
+<span id="cb2-219"><a href="#cb2-219" aria-hidden="true" tabindex="-1"></a>The Matlab code uses <span class="in">`psi`</span> (e.g., <span class="in">`c_psi`</span>, <span class="in">`supp_psi`</span>, <span class="in">`g_psi`</span>) as the variable name for the between-industry component, while the mathematical notation in @KRW2024 and throughout this book uses $\eta$. These refer to the same object.</span>
+<span id="cb2-220"><a href="#cb2-220" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb2-223"><a href="#cb2-223" aria-hidden="true" tabindex="-1"></a><span class="fu">### Race vs. Gender: Multiplicative vs. Additive</span></span>
+<span id="cb2-224"><a href="#cb2-224" aria-hidden="true" tabindex="-1"></a>The choice between multiplicative and additive structures reflects the nature of the discrimination measures. For race, the outcome is a log contact rate ratio, and multiplicative industry effects preserve the log-ratio interpretation: an industry that doubles the baseline discrimination rate does so proportionally regardless of the firm's idiosyncratic component. For gender, the outcome allows for negative values in a way that makes additive decomposition more natural. This distinction affects the joint density derivation below and propagates through the entire estimation pipeline.</span>
+<span id="cb2-225"><a href="#cb2-225" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-226"><a href="#cb2-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-227"><a href="#cb2-227" aria-hidden="true" tabindex="-1"></a><span class="fu">### Joint density</span></span>
+<span id="cb2-228"><a href="#cb2-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-229"><a href="#cb2-229" aria-hidden="true" tabindex="-1"></a>Under the multiplicative specification (race), the joint density of $v$ given the marginal densities $g_\xi$ and $g_\eta$ is:</span>
+<span id="cb2-230"><a href="#cb2-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-231"><a href="#cb2-231" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-232"><a href="#cb2-232" aria-hidden="true" tabindex="-1"></a>g_v(v) = \int g_\xi<span class="sc">\!</span>\left(\frac{v}{\eta}\right) \cdot g_\eta(\eta) \cdot \frac{1}{|\eta|} \, d\eta</span>
+<span id="cb2-233"><a href="#cb2-233" aria-hidden="true" tabindex="-1"></a>$$ {#eq-joint-density-race}</span>
+<span id="cb2-234"><a href="#cb2-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-235"><a href="#cb2-235" aria-hidden="true" tabindex="-1"></a>The factor $1/|\eta|$ is the Jacobian from the change of variables $\xi = v/\eta$. Under the additive specification (gender), the joint density is the standard convolution:</span>
+<span id="cb2-236"><a href="#cb2-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-237"><a href="#cb2-237" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-238"><a href="#cb2-238" aria-hidden="true" tabindex="-1"></a>g_v(v) = \int g_\xi(v - \eta) \cdot g_\eta(\eta) \, d\eta</span>
+<span id="cb2-239"><a href="#cb2-239" aria-hidden="true" tabindex="-1"></a>$$ {#eq-joint-density-gender}</span>
+<span id="cb2-240"><a href="#cb2-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-241"><a href="#cb2-241" aria-hidden="true" tabindex="-1"></a>Both $g_\xi$ and $g_\eta$ are parameterized as log-spline densities with their own coefficient vectors $\alpha_\xi$ and $\alpha_\eta$. The estimation proceeds by maximizing the joint penalized log-likelihood over both coefficient vectors simultaneously, with separate penalty parameters $c_\xi$ and $c_\psi$ selected via a two-dimensional version of the <span class="in">`minimgap()`</span> criterion.</span>
+<span id="cb2-242"><a href="#cb2-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-243"><a href="#cb2-243" aria-hidden="true" tabindex="-1"></a><span class="fu">### Two-level penalty selection</span></span>
+<span id="cb2-244"><a href="#cb2-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-245"><a href="#cb2-245" aria-hidden="true" tabindex="-1"></a>In the two-level model, the <span class="in">`minimgap()`</span> criterion operates over a grid of $(c_\xi, c_\psi)$ pairs. **This two-dimensional penalty search exists only in the Matlab implementation** (<span class="in">`get_posteriors.m`</span> lines 71--203 together with <span class="in">`estimate_lsqnonlin.m`</span>): Matlab searches over a pre-specified grid of penalty combinations, evaluating the gap function at each grid point and selecting the pair that minimizes it. The two-dimensional search is more computationally expensive than the one-level case, which motivates the coarser support grid ($M = 200$ per dimension instead of $M = 1000$) used by the Matlab two-level code.</span>
+<span id="cb2-246"><a href="#cb2-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-247"><a href="#cb2-247" aria-hidden="true" tabindex="-1"></a>The Python package --- both the copy of <span class="in">`drrank_prior.py`</span> in the replication archive and the pip-installable <span class="in">`drrank`</span> library --- implements **one-level deconvolution only**. `drrank_prior.py` has no group or industry handling; `drrank_distribution.py` implements only the single-level analytical posterior (no simulation, no two-level joint density). Penalty selection in the Python path is a single one-dimensional `minimize_scalar` call on the scalar penalty $c$, as described in @sec-minimgap. Consequently, **the Python path does not support the industry-effects ($\eta$) decomposition at all**, and the entire two-level pipeline described in @sec-two-level is available only through Matlab.</span>
+<span id="cb2-248"><a href="#cb2-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-249"><a href="#cb2-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-250"><a href="#cb2-250" aria-hidden="true" tabindex="-1"></a><span class="fu">## Python vs. Matlab Implementation Differences {#sec-implementations}</span></span>
+<span id="cb2-251"><a href="#cb2-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-252"><a href="#cb2-252" aria-hidden="true" tabindex="-1"></a>The paper's replication archive contains parallel implementations in Python and Matlab. While both implement the same statistical procedure, they differ in several consequential ways.</span>
+<span id="cb2-253"><a href="#cb2-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-254"><a href="#cb2-254" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Aspect <span class="pp">|</span> Python (<span class="in">`drrank_prior.py`</span>) <span class="pp">|</span> Matlab (<span class="in">`estimate_lsqnonlin.m`</span> / <span class="in">`get_posteriors.m`</span>) <span class="pp">|</span></span>
+<span id="cb2-255"><a href="#cb2-255" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|---------------------------|--------------------------------|</span></span>
+<span id="cb2-256"><a href="#cb2-256" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Supported models <span class="pp">|</span> **One-level only** (single log-spline prior $\hat{g}_v$ over $v = \xi$; no industry effects) | **One-level and two-level** (industry effects via $v_i = \eta_{k(i)} \cdot \xi_i$ for race or $v_i = \eta_{k(i)} + \xi_i$ for gender) <span class="pp">|</span></span>
+<span id="cb2-257"><a href="#cb2-257" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Optimizer <span class="pp">|</span> <span class="in">`scipy.optimize.minimize`</span> (CG) <span class="pp">|</span> <span class="in">`fminunc`</span> / <span class="in">`lsqnonlin`</span> <span class="pp">|</span></span>
+<span id="cb2-258"><a href="#cb2-258" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Penalty selection <span class="pp">|</span> <span class="in">`minimize_scalar`</span> over scalar $c \in <span class="co">[</span><span class="ot">0, 0.1</span><span class="co">]</span>$ <span class="pp">|</span> One-level: scalar search. Two-level: grid search over $c_\xi \times c_\psi$ <span class="pp">|</span></span>
+<span id="cb2-259"><a href="#cb2-259" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Spline basis <span class="pp">|</span> R via <span class="in">`rpy2`</span>, <span class="in">`patsy`</span> fallback <span class="pp">|</span> R via <span class="in">`system()`</span> call <span class="pp">|</span></span>
+<span id="cb2-260"><a href="#cb2-260" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Random starts <span class="pp">|</span> 1 (seeded) <span class="pp">|</span> 1000 (random), or 1 on SLURM <span class="pp">|</span></span>
+<span id="cb2-261"><a href="#cb2-261" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Gradient <span class="pp">|</span> Analytic (returned by likelihood) <span class="pp">|</span> Not used (numerical in <span class="in">`lsqnonlin`</span>) <span class="pp">|</span></span>
+<span id="cb2-262"><a href="#cb2-262" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Bootstrap SE <span class="pp">|</span> Not implemented <span class="pp">|</span> 500 parametric bootstrap trials <span class="pp">|</span></span>
+<span id="cb2-263"><a href="#cb2-263" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Posterior computation <span class="pp">|</span> Single-level analytical posterior in <span class="in">`drrank_distribution.py`</span> (no simulation) <span class="pp">|</span> Analytical one-level posterior, plus two-level joint posterior in <span class="in">`get_posteriors.m`</span> <span class="pp">|</span></span>
+<span id="cb2-264"><a href="#cb2-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a>: Implementation differences between Python and Matlab. {#tbl-implementations}</span>
+<span id="cb2-266"><a href="#cb2-266" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-267"><a href="#cb2-267" aria-hidden="true" tabindex="-1"></a>The most consequential difference is the first row: the Python package (both the archive copy of <span class="in">`drrank_prior.py`</span> and the pip-installable <span class="in">`drrank`</span> library) has no group/industry handling at all. <span class="in">`drrank_prior.py`</span> estimates a single scalar-penalty log-spline prior, and <span class="in">`drrank_distribution.py`</span> implements only the one-level analytical posterior. Every result in @KRW2024 that relies on the industry-effects decomposition --- including the two-level priors and the $\pi_{ij}$ used for the firm grading optimization --- is produced by the Matlab code in <span class="in">`estimate_lsqnonlin.m`</span> and <span class="in">`get_posteriors.m`</span> (lines 71--203). The Python path is used in this companion only for the one-level names pipeline (Chapters 8--9).</span>
+<span id="cb2-268"><a href="#cb2-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-269"><a href="#cb2-269" aria-hidden="true" tabindex="-1"></a>Several differences deserve elaboration.</span>
+<span id="cb2-270"><a href="#cb2-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-271"><a href="#cb2-271" aria-hidden="true" tabindex="-1"></a>**Random starts.** The log-spline likelihood is generally well-behaved (log-concave before penalization), but the penalty term can introduce local minima. The Matlab implementation addresses this by running the optimizer from 1000 random starting points and selecting the solution with the lowest objective value. The Python implementation uses a single seeded starting point, relying on the conjugate gradient method's global convergence properties for concave objectives. When the penalty is large enough to create non-concavity, the single-start Python approach may find a different local optimum than the multi-start Matlab approach.</span>
+<span id="cb2-272"><a href="#cb2-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-273"><a href="#cb2-273" aria-hidden="true" tabindex="-1"></a>**Gradient computation.** The Python implementation computes the analytic gradient of the penalized log-likelihood and passes it to the CG optimizer, which uses both the objective value and the gradient at each iteration. The Matlab <span class="in">`fminunc`</span> function used for the deconvolution step relies on numerical gradient approximation via finite differences. Analytic gradients are faster and more accurate, but the numerical approach is simpler to implement and debug.</span>
+<span id="cb2-274"><a href="#cb2-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-275"><a href="#cb2-275" aria-hidden="true" tabindex="-1"></a>**Bootstrap standard errors.** The Matlab implementation computes standard errors for the estimated prior via a parametric bootstrap: it simulates 500 datasets from the estimated model, re-estimates the prior on each, and reports the standard deviation of the resulting prior densities across bootstrap samples. The Python implementation does not include bootstrap standard errors. This is a feature gap rather than a design choice.</span>
+<span id="cb2-276"><a href="#cb2-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-277"><a href="#cb2-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-278"><a href="#cb2-278" aria-hidden="true" tabindex="-1"></a><span class="fu">## Connection to Alternative Approaches {#sec-alternatives}</span></span>
+<span id="cb2-279"><a href="#cb2-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-280"><a href="#cb2-280" aria-hidden="true" tabindex="-1"></a>The log-spline deconvolution used by @KRW2024 is one of several approaches to estimating the mixing distribution in empirical Bayes problems. Two prominent alternatives deserve mention.</span>
+<span id="cb2-281"><a href="#cb2-281" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-282"><a href="#cb2-282" aria-hidden="true" tabindex="-1"></a>**NPMLE (Kiefer--Wolfowitz).** The nonparametric maximum likelihood estimator places no structural assumptions on $G$ and instead estimates a discrete distribution with atoms at a finite set of support points. @KoenkerMizera2014 develop efficient convex optimization algorithms for the NPMLE, which is guaranteed to be a discrete distribution with at most $N$ support points (where $N$ is the sample size). The NPMLE has strong theoretical properties --- it is consistent and achieves minimax rates under certain conditions --- but the resulting discrete prior can produce discontinuous posterior estimates. Chapter 20 of this companion compares the log-spline and NPMLE approaches.</span>
+<span id="cb2-283"><a href="#cb2-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-284"><a href="#cb2-284" aria-hidden="true" tabindex="-1"></a>**Gaussian mixtures.** A middle ground between the fully parametric (single Gaussian) and fully nonparametric (NPMLE) approaches is to model $G$ as a finite mixture of Gaussians. This produces smooth priors and is straightforward to estimate via EM. However, the number of mixture components must be chosen, and the likelihood surface can have many local optima. The log-spline approach avoids the component-selection problem by using a continuous parameterization.</span>
+<span id="cb2-285"><a href="#cb2-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb2-287"><a href="#cb2-287" aria-hidden="true" tabindex="-1"></a><span class="fu">### Further Reading</span></span>
+<span id="cb2-288"><a href="#cb2-288" aria-hidden="true" tabindex="-1"></a>The log-spline deconvolution approach builds on @Efron2016, who introduced log-spline priors for large-scale inference. @KoenkerMizera2014 develop the NPMLE via convex optimization. Gu and Koenker (2017) apply related methods to journal ranking. The textbook treatment in Efron (2010), *Large-Scale Inference*, provides broader context for empirical Bayes deconvolution.</span>
+<span id="cb2-289"><a href="#cb2-289" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-290"><a href="#cb2-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-291"><a href="#cb2-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-292"><a href="#cb2-292" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-deconv-theory-summary}</span></span>
+<span id="cb2-293"><a href="#cb2-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-294"><a href="#cb2-294" aria-hidden="true" tabindex="-1"></a>This chapter laid out the mathematical theory behind the prior estimation in @KRW2024. The key elements are:</span>
+<span id="cb2-295"><a href="#cb2-295" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-296"><a href="#cb2-296" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The deconvolution problem.** The observed estimates $\hat{\theta}_i$ are convolutions of the latent prior $G$ with normal noise of known variance $s_i^2$. Recovering $G$ from these noisy observations is an ill-posed inverse problem that requires regularization.</span>
+<span id="cb2-297"><a href="#cb2-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-298"><a href="#cb2-298" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Log-spline parameterization.** The prior density is modeled as $g(\theta; \alpha) = \exp(Q(\theta)'\alpha - A(\alpha))$, where $Q(\theta)$ is a natural cubic spline basis and $A(\alpha)$ is the log-normalizing constant (@eq-log-spline). This exponential family form guarantees a strictly positive, smooth density for any coefficient vector $\alpha$.</span>
+<span id="cb2-299"><a href="#cb2-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-300"><a href="#cb2-300" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Penalized maximum likelihood.** The coefficients $\alpha$ are estimated by minimizing the penalized negative log-likelihood (@eq-penalized-likelihood). The penalty $c \cdot <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$ uses the unsquared L2 norm --- an unusual choice that produces different shrinkage behavior than standard ridge regression and is not differentiable at the origin.</span>
+<span id="cb2-301"><a href="#cb2-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-302"><a href="#cb2-302" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Penalty calibration.** The penalty parameter $c$ is selected by the <span class="in">`minimgap()`</span> criterion (@eq-minimgap), which chooses $c$ to minimize the Wald-statistic distance between the estimated prior's moments and the bias-corrected data moments. This ensures that the prior is consistent with the data's first two moments.</span>
+<span id="cb2-303"><a href="#cb2-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-304"><a href="#cb2-304" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Two-level extension.** The hierarchical model decomposes firm-level variation into industry and idiosyncratic components (@eq-hierarchical-RE), using multiplicative structure for race and additive structure for gender. Both component densities are estimated as log-spline priors with separate penalty parameters.</span>
+<span id="cb2-305"><a href="#cb2-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-306"><a href="#cb2-306" aria-hidden="true" tabindex="-1"></a>With the theory established, Chapters 17 and 18 turn to the implementation: Chapter 17 walks through the Matlab baseline deconvolution pipeline in <span class="in">`decons.m`</span> and <span class="in">`estimate_lsqnonlin.m`</span>, and Chapter 18 covers the Matlab two-level estimation in <span class="in">`estimate_lsqnonlin.m`</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

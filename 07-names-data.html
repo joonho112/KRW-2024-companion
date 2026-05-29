@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Names Data Preparation – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./08-names-deconvolution.html" rel="next">
+<link href="./06-names-end-to-end.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part3-names.html">Ranking Names</a></li><li class="breadcrumb-item"><a href="./07-names-data.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-names-data-overview" id="toc-sec-names-data-overview" class="nav-link active" data-scroll-target="#sec-names-data-overview"><span class="header-section-number">8.1</span> Overview</a></li>
+  <li><a href="#sec-arcsine" id="toc-sec-arcsine" class="nav-link" data-scroll-target="#sec-arcsine"><span class="header-section-number">8.2</span> Theoretical Background — The Arcsine Square-Root Transform</a></li>
+  <li><a href="#sec-code-walkthrough" id="toc-sec-code-walkthrough" class="nav-link" data-scroll-target="#sec-code-walkthrough"><span class="header-section-number">8.3</span> Code Walkthrough — <code>generate_estimates_names.do</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-setup" id="toc-sec-setup" class="nav-link" data-scroll-target="#sec-setup"><span class="header-section-number">8.3.1</span> Lines 1–23: Setup and data loading</a></li>
+  <li><a href="#sec-wave-weights" id="toc-sec-wave-weights" class="nav-link" data-scroll-target="#sec-wave-weights"><span class="header-section-number">8.3.2</span> Lines 25–30: Wave reweighting</a></li>
+  <li><a href="#sec-summary-stats" id="toc-sec-summary-stats" class="nav-link" data-scroll-target="#sec-summary-stats"><span class="header-section-number">8.3.3</span> Lines 32–51: Summary statistics (Table 1)</a></li>
+  <li><a href="#sec-save-table1" id="toc-sec-save-table1" class="nav-link" data-scroll-target="#sec-save-table1"><span class="header-section-number">8.3.4</span> Lines 53–74: Saving Table 1</a></li>
+  <li><a href="#sec-name-estimates" id="toc-sec-name-estimates" class="nav-link" data-scroll-target="#sec-name-estimates"><span class="header-section-number">8.3.5</span> Lines 76–132: Name-specific estimates</a></li>
+  <li><a href="#sec-variance-decomp" id="toc-sec-variance-decomp" class="nav-link" data-scroll-target="#sec-variance-decomp"><span class="header-section-number">8.3.6</span> Lines 135–157: Bias-corrected variance estimates</a></li>
+  </ul></li>
+  <li><a href="#sec-table1-output" id="toc-sec-table1-output" class="nav-link" data-scroll-target="#sec-table1-output"><span class="header-section-number">8.4</span> Executed Output — Table 1</a></li>
+  <li><a href="#sec-data-handoff" id="toc-sec-data-handoff" class="nav-link" data-scroll-target="#sec-data-handoff"><span class="header-section-number">8.5</span> Data Handoff to Python</a></li>
+  <li><a href="#sec-verification" id="toc-sec-verification" class="nav-link" data-scroll-target="#sec-verification"><span class="header-section-number">8.6</span> Verification</a></li>
+  <li><a href="#sec-names-data-summary" id="toc-sec-names-data-summary" class="nav-link" data-scroll-target="#sec-names-data-summary"><span class="header-section-number">8.7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part3-names.html">Ranking Names</a></li><li class="breadcrumb-item"><a href="./07-names-data.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-names-data-overview" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-names-data-overview"><span class="header-section-number">8.1</span> Overview</h2>
+<p>This chapter provides a Tier 1 (deep walkthrough) annotation of <code>generate_estimates_names.do</code>, the first Stata script in the names analysis pipeline. The script performs three tasks: it constructs summary statistics by race and sex (Table 1 of the paper), it computes variance-stabilized contact rate estimates for each of 76 first names, and it appends bias-corrected variance components to the summary table.</p>
+<div id="tbl-names-data-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-names-data-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.1: Script metadata for <code>generate_estimates_names.do</code>
+</figcaption>
+<div aria-describedby="tbl-names-data-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script</td>
+<td><code>code/generate_estimates_names.do</code> (~160 lines, Stata)</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td><code>data/data.dta</code> (83,643 application-level observations)</td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td><code>data/theta_names_estimates.csv</code> (76 rows), <code>tables/table1.csv</code> (5 rows)</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 4.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code> — Stata outputs are pre-cached; the companion reproduces them from the saved CSV files</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The output file <code>theta_names_estimates.csv</code> feeds directly into the Python script <code>results_names.py</code> (documented in <a href="08-names-deconvolution.html#sec-names-deconvolution" class="quarto-xref"><span>Section 9.1</span></a>), which treats the variance-stabilized estimates as inputs to the empirical Bayes deconvolution. Getting the transformation right is therefore a prerequisite for everything that follows.</p>
+</section>
+<section id="sec-arcsine" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-arcsine"><span class="header-section-number">8.2</span> Theoretical Background — The Arcsine Square-Root Transform</h2>
+<p>Each name <span class="math inline">\(i\)</span> appears in <span class="math inline">\(N_i\)</span> job applications, of which <span class="math inline">\(C_i\)</span> receive a callback. The raw contact rate <span class="math inline">\(\hat{p}_i = C_i / N_i\)</span> is a natural estimate of the name’s true contact probability <span class="math inline">\(p_i\)</span>, but its sampling variance depends on <span class="math inline">\(p_i\)</span> itself:</p>
+<p><span class="math display">\[
+\text{Var}(\hat{p}_i) \approx \frac{p_i(1 - p_i)}{N_i}
+\]</span></p>
+<p>This heteroscedasticity is a nuisance for the empirical Bayes framework, which assumes (or at least benefits from) approximately equal error variances across units. A standard remedy is the <strong>variance-stabilizing transformation</strong> for binomial proportions, developed by Bartlett in a pair of related papers <span class="citation" data-cites="Bartlett1947 KRW2024">(<a href="references.html#ref-Bartlett1947" role="doc-biblioref">Bartlett 1947</a>, which gives the general treatment of arcsine and related transformations; <a href="references.html#ref-KRW2024" role="doc-biblioref">Kline et al. 2024</a> cite the earlier 1936 square-root paper in their replication code, but both references point to the same underlying construction)</span>. Applying the arcsine of the square root:</p>
+<p><span id="eq-arcsine-transform"><span class="math display">\[
+\hat{\theta}_i = \sin^{-1}\left(\sqrt{C_i/N_i}\right)
+\tag{8.1}\]</span></span></p>
+<p>yields a transformed estimate whose asymptotic variance is approximately:</p>
+<p><span id="eq-arcsine-variance"><span class="math display">\[
+\text{Var}(\hat{\theta}_i) \approx \frac{1}{4N_i}
+\tag{8.2}\]</span></span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Why the transform matters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The key property of <a href="#eq-arcsine-variance" class="quarto-xref">Equation&nbsp;<span>8.2</span></a> is that the variance depends only on the sample size <span class="math inline">\(N_i\)</span>, not on the contact rate <span class="math inline">\(p_i\)</span>. Since the 76 names have roughly similar sample sizes (800–1,400 applications each), the transformed estimates are approximately homoscedastic. This is precisely the structure that makes Gaussian deconvolution tractable: the likelihood for each <span class="math inline">\(\hat{\theta}_i\)</span> is approximately <span class="math inline">\(N(\theta_i, \sigma_i^2)\)</span> with <span class="math inline">\(\sigma_i^2 \approx 1/(4N_i)\)</span>, and the prior <span class="math inline">\(g(\theta)\)</span> can be estimated by penalized maximum likelihood.</p>
+</div>
+</div>
+<p>To recover contact probabilities from the transformed scale, one applies the inverse transform:</p>
+<p><span class="math display">\[
+p = \sin^2(\theta)
+\]</span></p>
+<p>In the <code>drrank</code> Python code, this appears as the <code>transform</code> argument passed to the <code>prior_estimate</code> constructor:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> ddist.prior_estimate(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    thetas, s,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    transform<span class="op">=</span><span class="kw">lambda</span> x: np.power(np.sin(x), <span class="dv">2</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Despite the name <code>transform</code>, this lambda is the <em>inverse</em> transform—it maps from the arcsine scale back to probabilities. It is stored internally as <code>inv_transform</code> and applied when computing posterior means on the probability scale.</p>
+</section>
+<section id="sec-code-walkthrough" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-code-walkthrough"><span class="header-section-number">8.3</span> Code Walkthrough — <code>generate_estimates_names.do</code></h2>
+<p>This section annotates the script block by block. Line numbers refer to the version in <code>code/generate_estimates_names.do</code>.</p>
+<section id="sec-setup" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="sec-setup"><span class="header-section-number">8.3.1</span> Lines 1–23: Setup and data loading</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>*** Construct <span class="kw">estimates</span> <span class="kw">of</span> <span class="bn">name</span>-specific contact gaps</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>* Basic setup</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">clear</span> <span class="ot">all</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cap <span class="kw">set</span> <span class="kw">more</span> <span class="kw">off</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>cap <span class="kw">set</span> <span class="fu">trace</span> <span class="kw">off</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>cap <span class="fu">log</span> <span class="kw">close</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> <span class="dv">matsize</span> 11000</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> <span class="dv">seed</span> 17283</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>* Custom packages</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">ssc</span> install distinct</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>* Load raw <span class="kw">data</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> <span class="st">"data/data.dta"</span>, <span class="kw">clear</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>* Code main callback outcome</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> Y = cb</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>* Recode <span class="bn">name</span> id, code <span class="bn">name</span> dummies</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="kw">egen</span> f = <span class="fu">group</span>(firstname)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="kw">sum</span> f, <span class="kw">detail</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="fu">F</span>=<span class="fu">r</span>(<span class="fu">max</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script begins with standard Stata housekeeping. It loads the main experimental dataset (<code>data.dta</code>), which contains 83,643 fictitious job applications from <span class="citation" data-cites="KRW2022">Kline et al. (<a href="references.html#ref-KRW2022" role="doc-biblioref">2022</a>)</span>. The callback indicator <code>cb</code> is copied to <code>Y</code> for notational convenience. The <code>egen group()</code> command maps each of the 76 unique first names to an integer identifier <code>f</code> running from 1 to 76. The local macro <code>F</code> stores this count for use in subsequent loops.</p>
+</section>
+<section id="sec-wave-weights" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="sec-wave-weights"><span class="header-section-number">8.3.2</span> Lines 25–30: Wave reweighting</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>* Re-weighted to make wave distribution balanced</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> wave_weight = .</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="fu">w</span> <span class="kw">of</span> numlist 1/5 {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">bys</span> f: <span class="kw">egen</span> mean<span class="ot">`w'</span> = <span class="kw">mean</span>(wave == <span class="ot">`w'</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">replace</span> wave_weight = 1/mean<span class="ot">`w'</span> <span class="kw">if</span> wave == <span class="ot">`w'</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The experiment was conducted in five waves. If waves were unevenly distributed across names—for instance, if name “Adam” appeared mostly in wave 1 while “Aisha” appeared mostly in wave 3—then wave-level differences in labor market conditions could contaminate name-level contact rate estimates. The reweighting addresses this by computing, for each name <span class="math inline">\(i\)</span> and wave <span class="math inline">\(w\)</span>, the fraction of name <span class="math inline">\(i\)</span>’s applications that fell in wave <span class="math inline">\(w\)</span>. The weight is the reciprocal of this fraction, so that within each name, the effective contribution of each wave is equalized.</p>
+</section>
+<section id="sec-summary-stats" class="level3" data-number="8.3.3">
+<h3 data-number="8.3.3" class="anchored" data-anchor-id="sec-summary-stats"><span class="header-section-number">8.3.3</span> Lines 32–51: Summary statistics (Table 1)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>* Make summary <span class="kw">stats</span> <span class="kw">table</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> sumstats = <span class="fu">J</span>(4,6,.)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="fu">r</span> = 1</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> sex <span class="kw">in</span> <span class="st">"Male"</span> <span class="st">"Female"</span> {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">foreach</span> race <span class="kw">in</span> <span class="st">"Black"</span> <span class="st">"White"</span> {</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y <span class="kw">if</span> gender == <span class="st">"`sex'"</span> &amp; race == <span class="st">"`race'"</span> [<span class="fu">w</span>=wave_weight], <span class="kw">robust</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,1] = _b[<span class="dt">_cons</span>]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,2] = _se[<span class="dt">_cons</span>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,3] = <span class="fu">e</span>(<span class="kw">N</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        distinct firstname <span class="kw">if</span> gender == <span class="st">"`sex'"</span> &amp; race == <span class="st">"`race'"</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,4] = <span class="fu">r</span>(ndistinct)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        * Wald <span class="kw">test</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y i.f <span class="kw">if</span> gender == <span class="st">"`sex'"</span> &amp; race == <span class="st">"`race'"</span> [<span class="fu">w</span>=wave_weight], <span class="kw">robust</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">testparm</span> i.f</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,5] = <span class="fu">r</span>(<span class="fu">F</span>)*<span class="fu">r</span>(df)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,6] = <span class="fu">chi2tail</span>(<span class="fu">r</span>(df),<span class="fu">r</span>(<span class="fu">F</span>)*<span class="fu">r</span>(df))</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> ++ <span class="fu">r</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The outer loop iterates over the four race-by-sex groups (Male-Black, Male-White, Female-Black, Female-White). For each group, the code performs two regressions:</p>
+<ol type="1">
+<li><p><strong>Intercept-only regression</strong> (<code>reg Y ... , robust</code>): the coefficient on <code>_cons</code> is the weighted mean contact rate for the group, and the robust standard error captures sampling uncertainty. These populate columns 1–3 of <code>sumstats</code>.</p></li>
+<li><p><strong>Name fixed-effects regression</strong> (<code>reg Y i.f ...</code>): including name dummies allows a Wald test (<code>testparm i.f</code>) of the null hypothesis that all names within the group have equal contact rates. The F-statistic is converted to a chi-squared statistic by multiplying by the numerator degrees of freedom (18, since each group has 19 names and one is the omitted base). The p-value is computed from the chi-squared distribution.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Interpreting the Wald tests
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The chi-squared test has 18 degrees of freedom because each race-by-sex group contains exactly 19 names. Under the null, all 19 names within a group have the same true contact rate. As shown in Table 1 below, every p-value exceeds 0.23, so the null cannot be rejected at conventional significance levels. This is a key finding: <strong>within demographic groups, names are statistically interchangeable</strong>. The cross-name variation in contact rates is driven almost entirely by the Black-White and male-female gaps, not by idiosyncratic name effects.</p>
+</div>
+</div>
+</section>
+<section id="sec-save-table1" class="level3" data-number="8.3.4">
+<h3 data-number="8.3.4" class="anchored" data-anchor-id="sec-save-table1"><span class="header-section-number">8.3.4</span> Lines 53–74: Saving Table 1</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">preserve</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">clear</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">svmat</span> sumstats</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="fu">r</span> = 1</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> sex = <span class="st">""</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> race = <span class="st">""</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> sex <span class="kw">in</span> <span class="st">"Male"</span> <span class="st">"Female"</span> {</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">foreach</span> race <span class="kw">in</span> <span class="st">"Black"</span> <span class="st">"White"</span> {</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">replace</span> sex = <span class="st">"`sex'"</span> <span class="kw">if</span> <span class="dt">_n</span> == <span class="ot">`r'</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="kw">replace</span> race = <span class="st">"`race'"</span> <span class="kw">if</span> <span class="dt">_n</span> == <span class="ot">`r'</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> ++ <span class="fu">r</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats1 contact_rate</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats2 contact_rate_se</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats3 n_apps</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats4 n_first_names</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats5 chi2_stat</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> sumstats6 chi2_pval</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="kw">outsheet</span> <span class="kw">using</span> tables/table1.csv, <span class="kw">comma</span> <span class="kw">replace</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">restore</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This block converts the Stata matrix into a dataset with named columns and exports it. The <code>preserve</code>/<code>restore</code> pair ensures the main dataset remains intact for subsequent operations.</p>
+</section>
+<section id="sec-name-estimates" class="level3" data-number="8.3.5">
+<h3 data-number="8.3.5" class="anchored" data-anchor-id="sec-name-estimates"><span class="header-section-number">8.3.5</span> Lines 76–132: Name-specific estimates</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>* Collect results</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> results = <span class="fu">J</span>(<span class="ot">`F'</span>,3,.)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> <span class="ot">colnames</span> results = <span class="st">"name_id"</span> <span class="st">"napps"</span> <span class="st">"njobs"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> f <span class="kw">of</span> numlist 1/<span class="ot">`F'</span> {</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">qui</span> su f <span class="kw">if</span> f == <span class="ot">`f'</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> results[<span class="ot">`f'</span>,1] = <span class="fu">r</span>(<span class="fu">max</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">qui</span> distinct app_id <span class="kw">if</span> f == <span class="ot">`f'</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> results[<span class="ot">`f'</span>,2] = <span class="fu">r</span>(ndistinct)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">qui</span> distinct job_id <span class="kw">if</span> f == <span class="ot">`f'</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> results[<span class="ot">`f'</span>,3] = <span class="fu">r</span>(ndistinct)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The first loop collects metadata for each name: its integer identifier, the number of distinct applications, and the number of distinct jobs to which applications were sent.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>* Fit <span class="kw">model</span> and record results</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> f <span class="kw">of</span> numlist 1/<span class="ot">`F'</span> {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">di</span> <span class="st">"Working on firm `f'"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">qui</span> <span class="kw">reg</span> Y <span class="kw">if</span> f == <span class="ot">`f'</span> [<span class="fu">w</span>=wave_weight], <span class="kw">robust</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> tmpr[<span class="ot">`f'</span>,1] = _b[<span class="dt">_cons</span>]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> tmpr[<span class="ot">`f'</span>,2] = _se[<span class="dt">_cons</span>]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">qui</span> <span class="kw">nlcom</span> <span class="fu">asin</span>(_b[<span class="dt">_cons</span>]^0.5)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    mat tmp = <span class="fu">r</span>(b)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> tmpr[<span class="ot">`f'</span>,3] = tmp[1,1]</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    mat tmp = <span class="fu">r</span>(<span class="kw">V</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> tmpr[<span class="ot">`f'</span>,4] = tmp[1,1]^0.5</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The second loop is the heart of the script. For each of the 76 names, it:</p>
+<ol type="1">
+<li>Runs a weighted intercept-only regression to get the raw contact rate <span class="math inline">\(\hat{p}\)</span> and its standard error.</li>
+<li>Applies the arcsine square-root transform via Stata’s <code>nlcom</code> (nonlinear combination) command. The expression <code>asin(_b[_cons]^0.5)</code> computes <span class="math inline">\(\sin^{-1}(\sqrt{\hat{p}})\)</span>, and <code>nlcom</code> automatically provides a delta-method standard error for the transformed estimate.</li>
+</ol>
+<p>The four values—<code>p</code>, <code>p_se</code>, <code>vst</code>, <code>vst_se</code>—are stored in the <code>tmpr</code> matrix and later merged with the name metadata (first name string, race, gender). The combined result is saved to <code>data/theta_names_estimates.csv</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Delta method vs.&nbsp;analytic SE
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The asymptotic formula <a href="#eq-arcsine-variance" class="quarto-xref">Equation&nbsp;<span>8.2</span></a> gives <span class="math inline">\(\text{SE}(\hat{\theta}_i) \approx 1/(2\sqrt{N_i})\)</span>. The <code>nlcom</code> delta-method SE will be close to this but not identical, because it accounts for the actual estimated variance of <span class="math inline">\(\hat{p}\)</span> rather than using the plug-in formula <span class="math inline">\(p(1-p)/N\)</span>. For the sample sizes in this experiment (800+), the two approaches agree to several decimal places.</p>
+</div>
+</div>
+</section>
+<section id="sec-variance-decomp" class="level3" data-number="8.3.6">
+<h3 data-number="8.3.6" class="anchored" data-anchor-id="sec-variance-decomp"><span class="header-section-number">8.3.6</span> Lines 135–157: Bias-corrected variance estimates</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>*** Add unbiased <span class="kw">variance</span> <span class="kw">estimates</span> to Table 1</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">insheet</span> <span class="kw">using</span> <span class="kw">data</span>/theta_names_estimates.csv, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> tmp = p_se^2</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">qui</span> su <span class="kw">p</span>, <span class="kw">d</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> var_est = <span class="fu">r</span>(Var)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">qui</span> su tmp, <span class="kw">d</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> name_sd = ((_N-1)/_N *(<span class="ot">`var_est'</span> - <span class="fu">r</span>(<span class="kw">mean</span>)))^0.5</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">insheet</span> <span class="kw">using</span> tables/table1.csv, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> tmp = contact_rate_se^2</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">qui</span> su contact_rate, <span class="kw">d</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> var_est = <span class="fu">r</span>(Var)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="kw">qui</span> su tmp, <span class="kw">d</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> between_sd = ((_N-1)/_N *(<span class="ot">`var_est'</span> - <span class="fu">r</span>(<span class="kw">mean</span>)))^0.5</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> r2 = <span class="ot">`between_sd'</span>^2/(<span class="ot">`name_sd'</span>^2)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> <span class="kw">obs</span> 5</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> total_sd = <span class="ot">`name_sd'</span> <span class="kw">if</span> <span class="dt">_n</span> == 5</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> between_sd = <span class="ot">`between_sd'</span> <span class="kw">if</span> <span class="dt">_n</span> == 5</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="kw">gen</span> r2 = <span class="ot">`r2'</span> <span class="kw">if</span> <span class="dt">_n</span> == 5</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="kw">drop</span> tmp</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="kw">outsheet</span> <span class="kw">using</span> tables/table1.csv, <span class="kw">comma</span> <span class="kw">replace</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This final block computes a bias-corrected decomposition of cross-name contact rate variation. The raw sample variance of <span class="math inline">\(\hat{p}\)</span> across names overstates the true variance because it includes sampling noise. The correction subtracts the average squared standard error:</p>
+<p><span class="math display">\[
+\widehat{\text{SD}}_{\text{total}} = \sqrt{\frac{N-1}{N}\left(\text{Var}(\hat{p}) - \overline{\text{SE}^2}\right)}
+\]</span></p>
+<p>The same formula is applied to the four group-level means to obtain <span class="math inline">\(\widehat{\text{SD}}_{\text{between}}\)</span>, and the <span class="math inline">\(R^2\)</span> is their ratio:</p>
+<p><span class="math display">\[
+R^2 = \frac{\widehat{\text{SD}}_{\text{between}}^2}{\widehat{\text{SD}}_{\text{total}}^2}
+\]</span></p>
+<p>This <span class="math inline">\(R^2\)</span> measures how much of the cross-name variation in contact rates is explained by the four race-by-sex categories. A value near 1 means demographic group membership accounts for nearly all systematic differences across names.</p>
+</section>
+</section>
+<section id="sec-table1-output" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-table1-output"><span class="header-section-number">8.4</span> Executed Output — Table 1</h2>
+<p>The pre-computed Table 1 from <code>tables/table1.csv</code> is reproduced below.</p>
+<p>Table 1 summarizes the contact rates:</p>
+<div class="cell">
+<div id="tbl-table1" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-table1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.2: Table 1: Contact rates by race and sex (reproduced from <code>tables/table1.csv</code>)
+</figcaption>
+<div aria-describedby="tbl-table1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["contact_rate"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["contact_rate_se"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["n_apps"],"name":[3],"type":["int"],"align":["right"]},{"label":["n_first_names"],"name":[4],"type":["int"],"align":["right"]},{"label":["chi2_stat"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["chi2_pval"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["sex"],"name":[7],"type":["chr"],"align":["left"]},{"label":["race"],"name":[8],"type":["chr"],"align":["left"]},{"label":["total_sd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":["between_sd"],"name":[10],"type":["dbl"],"align":["right"]},{"label":["r2"],"name":[11],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.2327079","2":"0.0029328","3":"20927","4":"19","5":"12.57391","6":"0.8162383","7":"Male","8":"Black","9":"NA","10":"NA","11":"NA"},{"1":"0.2462210","2":"0.0029858","3":"20975","4":"19","5":"15.80949","6":"0.6058408","7":"Male","8":"White","9":"NA","10":"NA","11":"NA"},{"1":"0.2256946","2":"0.0029019","3":"20879","4":"19","5":"21.85832","6":"0.2383360","7":"Female","8":"Black","9":"NA","10":"NA","11":"NA"},{"1":"0.2535698","2":"0.0030256","3":"20862","4":"19","5":"19.89677","6":"0.3386615","7":"Female","8":"White","9":"NA","10":"NA","11":"NA"},{"1":"NA","2":"NA","3":"NA","4":"NA","5":"NA","6":"NA","7":"","8":"","9":"0.0100938","10":"0.0106481","11":"1.112848"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Several features of the table deserve comment:</p>
+<ul>
+<li><strong>The racial gap is consistent across sexes.</strong> White names enjoy a 1–3 percentage point advantage in contact rates over Black names, for both males and females.</li>
+<li><strong>All Wald tests fail to reject.</strong> The smallest p-value is 0.238 (Black Female), well above the 0.05 threshold. Within each demographic group, the 19 names are statistically indistinguishable in their contact rates.</li>
+<li><strong>The <span class="math inline">\(R^2\)</span> exceeds 1.</strong> This is an artifact of the bias correction applied to both the numerator and denominator. When the true between-group variance is close to the total variance, finite-sample noise can push the estimated <span class="math inline">\(R^2\)</span> slightly above unity. The qualitative interpretation stands: race and sex account for essentially all of the systematic cross-name variation.</li>
+</ul>
+</section>
+<section id="sec-data-handoff" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-data-handoff"><span class="header-section-number">8.5</span> Data Handoff to Python</h2>
+<p>The output file <code>data/theta_names_estimates.csv</code> contains 76 rows (one per name) and 11 columns:</p>
+<div id="tbl-csv-columns" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.3: Column descriptions for <code>theta_names_estimates.csv</code>
+</figcaption>
+<div aria-describedby="tbl-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name_id</code></td>
+<td>Integer identifier (1–76) from <code>egen group(firstname)</code></td>
+</tr>
+<tr class="even">
+<td><code>napps</code></td>
+<td>Number of distinct applications sent with this name</td>
+</tr>
+<tr class="odd">
+<td><code>njobs</code></td>
+<td>Number of distinct job postings targeted</td>
+</tr>
+<tr class="even">
+<td><code>p</code></td>
+<td>Raw (wave-reweighted) contact rate</td>
+</tr>
+<tr class="odd">
+<td><code>p_se</code></td>
+<td>Robust standard error of <code>p</code></td>
+</tr>
+<tr class="even">
+<td><code>vst</code></td>
+<td>Variance-stabilized estimate: <span class="math inline">\(\sin^{-1}(\sqrt{\hat{p}})\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>vst_se</code></td>
+<td>Delta-method standard error of <code>vst</code></td>
+</tr>
+<tr class="even">
+<td><code>race</code></td>
+<td><code>"Black"</code> or <code>"White"</code></td>
+</tr>
+<tr class="odd">
+<td><code>gender</code></td>
+<td><code>"Male"</code> or <code>"Female"</code></td>
+</tr>
+<tr class="even">
+<td><code>firstname</code></td>
+<td>The first name string (e.g., <code>"Adam"</code>, <code>"Aisha"</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>fname_id</code></td>
+<td>Alphabetical name identifier (1–76)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The raw names data is shown below:</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["name_id"],"name":[1],"type":["int"],"align":["right"]},{"label":["napps"],"name":[2],"type":["int"],"align":["right"]},{"label":["njobs"],"name":[3],"type":["int"],"align":["right"]},{"label":["p"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["p_se"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["vst"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["vst_se"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["race"],"name":[8],"type":["chr"],"align":["left"]},{"label":["gender"],"name":[9],"type":["chr"],"align":["left"]},{"label":["firstname"],"name":[10],"type":["chr"],"align":["left"]},{"label":["fname_id"],"name":[11],"type":["int"],"align":["right"]}],"data":[{"1":"1","2":"1348","3":"1282","4":"0.2624678","5":"0.0120742","6":"0.5378796","7":"0.0137214","8":"White","9":"Male","10":"Adam","11":"1"},{"1":"2","2":"835","3":"814","4":"0.2455060","5":"0.0149199","6":"0.5183938","7":"0.0173332","8":"Black","9":"Female","10":"Aisha","11":"2"},{"1":"3","2":"825","3":"806","4":"0.2622832","5":"0.0153898","6":"0.5376698","7":"0.0174933","8":"White","9":"Female","10":"Allison","11":"3"},{"1":"4","2":"1323","3":"1257","4":"0.2574237","5":"0.0120781","6":"0.5321293","7":"0.0138126","8":"White","9":"Female","10":"Amanda","11":"4"},{"1":"5","2":"1346","3":"1297","4":"0.2599357","5":"0.0119740","6":"0.5349975","7":"0.0136503","8":"White","9":"Female","10":"Amy","11":"5"},{"1":"6","2":"822","3":"800","4":"0.2669553","5":"0.0155805","6":"0.5429654","7":"0.0176103","8":"White","9":"Female","10":"Anne","11":"6"},{"1":"7","2":"1335","3":"1272","4":"0.2464850","5":"0.0118089","6":"0.5195304","7":"0.0137005","8":"Black","9":"Male","10":"Antwan","11":"7"},{"1":"8","2":"851","3":"829","4":"0.2461431","5":"0.0147826","6":"0.5191337","7":"0.0171587","8":"White","9":"Male","10":"Brad","11":"8"},{"1":"9","2":"1320","3":"1269","4":"0.2404193","5":"0.0118763","6":"0.5124635","7":"0.0138957","8":"White","9":"Male","10":"Bradley","11":"9"},{"1":"10","2":"834","3":"815","4":"0.2598098","5":"0.0152482","6":"0.5348539","7":"0.0173856","8":"White","9":"Male","10":"Brendan","11":"10"},{"1":"11","2":"852","3":"829","4":"0.2538464","5":"0.0149546","6":"0.5280289","7":"0.0171808","8":"White","9":"Male","10":"Brett","11":"11"},{"1":"12","2":"844","3":"818","4":"0.2532268","5":"0.0152128","6":"0.5273169","7":"0.0174916","8":"White","9":"Female","10":"Carrie","11":"12"},{"1":"13","2":"1344","3":"1284","4":"0.2521088","5":"0.0118666","6":"0.5260304","7":"0.0136642","8":"White","9":"Male","10":"Chad","11":"13"},{"1":"14","2":"825","3":"809","4":"0.2469177","5":"0.0151203","6":"0.5200323","7":"0.0175320","8":"Black","9":"Male","10":"Darnell","11":"14"},{"1":"15","2":"1348","3":"1299","4":"0.2351532","5":"0.0116377","6":"0.5062785","7":"0.0137207","8":"Black","9":"Male","10":"Donnell","11":"15"},{"1":"16","2":"845","3":"822","4":"0.2255291","5":"0.0145154","6":"0.4948493","7":"0.0173658","8":"Black","9":"Female","10":"Ebony","11":"16"},{"1":"17","2":"826","3":"800","4":"0.2572849","5":"0.0152385","6":"0.5319706","7":"0.0174299","8":"White","9":"Female","10":"Emily","11":"17"},{"1":"18","2":"1326","3":"1270","4":"0.2393421","5":"0.0117814","6":"0.5112022","7":"0.0138058","8":"White","9":"Female","10":"Erin","11":"18"},{"1":"19","2":"847","3":"825","4":"0.2123267","5":"0.0140737","6":"0.4788842","7":"0.0172069","8":"White","9":"Male","10":"Geoffrey","11":"19"},{"1":"20","2":"845","3":"820","4":"0.2414876","5":"0.0148113","6":"0.5137125","7":"0.0173035","8":"White","9":"Male","10":"Greg","11":"20"},{"1":"21","2":"829","3":"806","4":"0.2418774","5":"0.0148955","6":"0.5141677","7":"0.0173923","8":"Black","9":"Male","10":"Hakim","11":"21"},{"1":"22","2":"1363","3":"1298","4":"0.2724385","5":"0.0121102","6":"0.5491430","7":"0.0136004","8":"White","9":"Female","10":"Heather","11":"22"},{"1":"23","2":"1323","3":"1273","4":"0.2495743","5":"0.0119659","6":"0.5231071","7":"0.0138248","8":"White","9":"Male","10":"Jacob","11":"23"},{"1":"24","2":"842","3":"814","4":"0.2341071","5":"0.0146572","6":"0.5050443","7":"0.0173073","8":"Black","9":"Male","10":"Jamal","11":"24"},{"1":"25","2":"1336","3":"1272","4":"0.2396655","5":"0.0117476","6":"0.5115810","7":"0.0137598","8":"White","9":"Male","10":"Jason","11":"25"},{"1":"26","2":"839","3":"815","4":"0.2540554","5":"0.0151541","6":"0.5282691","7":"0.0174053","8":"White","9":"Male","10":"Jay","11":"26"},{"1":"27","2":"1333","3":"1269","4":"0.2439264","5":"0.0118324","6":"0.5165567","7":"0.0137762","8":"White","9":"Female","10":"Jennifer","11":"27"},{"1":"28","2":"1347","3":"1297","4":"0.2556905","5":"0.0118968","6":"0.5301450","7":"0.0136353","8":"White","9":"Male","10":"Jeremy","11":"28"},{"1":"29","2":"842","3":"822","4":"0.2336797","5":"0.0145300","6":"0.5045394","7":"0.0171680","8":"Black","9":"Male","10":"Jermaine","11":"29"},{"1":"30","2":"834","3":"819","4":"0.2425167","5":"0.0149328","6":"0.5149137","7":"0.0174202","8":"White","9":"Female","10":"Jill","11":"30"},{"1":"31","2":"1374","3":"1311","4":"0.2337003","5":"0.0114704","6":"0.5045637","7":"0.0135525","8":"White","9":"Male","10":"Joshua","11":"31"},{"1":"32","2":"1325","3":"1267","4":"0.2368657","5":"0.0117117","6":"0.5082949","7":"0.0137733","8":"White","9":"Female","10":"Julie","11":"32"},{"1":"33","2":"1356","3":"1293","4":"0.2261837","5":"0.0114091","6":"0.4956320","7":"0.0136356","8":"White","9":"Male","10":"Justin","11":"33"},{"1":"34","2":"825","3":"801","4":"0.2493576","5":"0.0151857","6":"0.5228567","7":"0.0175500","8":"Black","9":"Male","10":"Kareem","11":"34"},{"1":"35","2":"826","3":"793","4":"0.2401222","5":"0.0148646","6":"0.5121158","7":"0.0173994","8":"Black","9":"Female","10":"Keisha","11":"35"},{"1":"36","2":"846","3":"820","4":"0.2181383","5":"0.0142416","6":"0.4859548","7":"0.0172424","8":"Black","9":"Female","10":"Kenya","11":"36"},{"1":"37","2":"829","3":"804","4":"0.2668016","5":"0.0155083","6":"0.5427917","7":"0.0175320","8":"White","9":"Female","10":"Kristen","11":"37"},{"1":"38","2":"1315","3":"1259","4":"0.2173279","5":"0.0113851","6":"0.4849729","7":"0.0138026","8":"Black","9":"Female","10":"Lakeisha","11":"38"},{"1":"39","2":"1348","3":"1295","4":"0.2267396","5":"0.0115143","6":"0.4962962","7":"0.0137493","8":"Black","9":"Female","10":"Lakesha","11":"39"},{"1":"40","2":"847","3":"822","4":"0.2157215","5":"0.0141529","6":"0.4830228","7":"0.0172041","8":"Black","9":"Female","10":"Lakisha","11":"40"},{"1":"41","2":"1342","3":"1299","4":"0.2139901","5":"0.0112286","6":"0.4809150","7":"0.0136894","8":"Black","9":"Male","10":"Lamar","11":"41"},{"1":"42","2":"1342","3":"1288","4":"0.2273109","5":"0.0114164","6":"0.4969780","7":"0.0136203","8":"Black","9":"Male","10":"Lamont","11":"42"},{"1":"43","2":"1332","3":"1283","4":"0.2295698","5":"0.0116707","6":"0.4996683","7":"0.0138753","8":"Black","9":"Female","10":"Lashonda","11":"43"},{"1":"44","2":"1333","3":"1284","4":"0.2337785","5":"0.0116551","6":"0.5046561","7":"0.0137691","8":"Black","9":"Female","10":"Latasha","11":"44"},{"1":"45","2":"1324","3":"1265","4":"0.2083410","5":"0.0112031","6":"0.4739943","7":"0.0137927","8":"Black","9":"Female","10":"Latisha","11":"45"},{"1":"46","2":"838","3":"812","4":"0.2339649","5":"0.0146439","6":"0.5048763","7":"0.0172952","8":"Black","9":"Female","10":"Latonya","11":"46"},{"1":"47","2":"838","3":"819","4":"0.2092168","5":"0.0140727","6":"0.4750718","7":"0.0172990","8":"Black","9":"Female","10":"Latoya","11":"47"},{"1":"48","2":"847","3":"826","4":"0.2704011","5":"0.0153018","6":"0.5468522","7":"0.0172252","8":"White","9":"Female","10":"Laurie","11":"48"},{"1":"49","2":"1334","3":"1273","4":"0.2108714","5":"0.0112047","6":"0.4771028","7":"0.0137336","8":"Black","9":"Female","10":"Lawanda","11":"49"},{"1":"50","2":"829","3":"796","4":"0.2262181","5":"0.0145748","6":"0.4956731","7":"0.0174180","8":"Black","9":"Male","10":"Leroy","11":"50"},{"1":"51","2":"1345","3":"1291","4":"0.2467306","5":"0.0117959","6":"0.5198153","7":"0.0136809","8":"White","9":"Female","10":"Lori","11":"51"},{"1":"52","2":"1363","3":"1295","4":"0.2329934","5":"0.0115309","6":"0.5037281","7":"0.0136384","8":"Black","9":"Male","10":"Marquis","11":"52"},{"1":"53","2":"846","3":"827","4":"0.2511536","5":"0.0149822","6":"0.5249298","7":"0.0172735","8":"White","9":"Male","10":"Matthew","11":"53"},{"1":"54","2":"1316","3":"1271","4":"0.2171261","5":"0.0114537","6":"0.4847282","7":"0.0138904","8":"Black","9":"Male","10":"Maurice","11":"54"},{"1":"55","2":"825","3":"805","4":"0.2437787","5":"0.0150090","6":"0.5163847","7":"0.0174783","8":"White","9":"Female","10":"Meredith","11":"55"},{"1":"56","2":"1338","3":"1276","4":"0.2770693","5":"0.0122852","6":"0.5543300","7":"0.0137249","8":"White","9":"Female","10":"Misty","11":"56"},{"1":"57","2":"1352","3":"1288","4":"0.2457758","5":"0.0117028","6":"0.5187072","7":"0.0135906","8":"White","9":"Male","10":"Nathan","11":"57"},{"1":"58","2":"844","3":"823","4":"0.2584680","5":"0.0151916","6":"0.5333228","7":"0.0173502","8":"White","9":"Male","10":"Neil","11":"58"},{"1":"59","2":"1348","3":"1292","4":"0.2428111","5":"0.0117326","6":"0.5152571","7":"0.0136813","8":"Black","9":"Female","10":"Patrice","11":"59"},{"1":"60","2":"854","3":"832","4":"0.2367500","5":"0.0146298","6":"0.5081589","7":"0.0172079","8":"Black","9":"Male","10":"Rasheed","11":"60"},{"1":"61","2":"1342","3":"1279","4":"0.2434694","5":"0.0117827","6":"0.5160245","7":"0.0137271","8":"White","9":"Female","10":"Rebecca","11":"61"},{"1":"62","2":"1347","3":"1283","4":"0.2261954","5":"0.0115012","6":"0.4956460","7":"0.0137453","8":"Black","9":"Male","10":"Reginald","11":"62"},{"1":"63","2":"1347","3":"1295","4":"0.2258922","5":"0.0114949","6":"0.4952836","7":"0.0137443","8":"Black","9":"Male","10":"Roderick","11":"63"},{"1":"64","2":"831","3":"810","4":"0.2623625","5":"0.0152623","6":"0.5377599","7":"0.0173467","8":"White","9":"Female","10":"Sarah","11":"64"},{"1":"65","2":"1298","3":"1231","4":"0.2522039","5":"0.0120464","6":"0.5261399","7":"0.0138694","8":"White","9":"Male","10":"Scott","11":"65"},{"1":"66","2":"1338","3":"1290","4":"0.2308293","5":"0.0115722","6":"0.5011643","7":"0.0137318","8":"White","9":"Female","10":"Susan","11":"66"},{"1":"67","2":"1342","3":"1277","4":"0.2099938","5":"0.0111287","6":"0.4760262","7":"0.0136614","8":"Black","9":"Female","10":"Tameka","11":"67"},{"1":"68","2":"847","3":"822","4":"0.2156779","5":"0.0141775","6":"0.4829698","7":"0.0172353","8":"Black","9":"Female","10":"Tamika","11":"68"},{"1":"69","2":"827","3":"806","4":"0.2650459","5":"0.0153765","6":"0.5408048","7":"0.0174196","8":"Black","9":"Female","10":"Tanisha","11":"69"},{"1":"70","2":"1331","3":"1266","4":"0.2310542","5":"0.0115517","6":"0.5014312","7":"0.0137029","8":"Black","9":"Female","10":"Tawanda","11":"70"},{"1":"71","2":"1323","3":"1263","4":"0.2480163","5":"0.0118704","6":"0.5213051","7":"0.0137433","8":"Black","9":"Male","10":"Terrance","11":"71"},{"1":"72","2":"1338","3":"1284","4":"0.2363698","5":"0.0116608","6":"0.5077116","7":"0.0137234","8":"Black","9":"Male","10":"Terrell","11":"72"},{"1":"73","2":"819","3":"798","4":"0.2468105","5":"0.0151198","6":"0.5199080","7":"0.0175341","8":"White","9":"Male","10":"Todd","11":"73"},{"1":"74","2":"1323","3":"1251","4":"0.2231315","5":"0.0114141","6":"0.4919754","7":"0.0137075","8":"Black","9":"Female","10":"Tomeka","11":"74"},{"1":"75","2":"842","3":"824","4":"0.2362468","5":"0.0147036","6":"0.5075668","7":"0.0173075","8":"Black","9":"Male","10":"Tremayne","11":"75"},{"1":"76","2":"838","3":"811","4":"0.2177705","5":"0.0143612","6":"0.4855093","7":"0.0173978","8":"Black","9":"Male","10":"Tyrone","11":"76"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>The Python script <code>results_names.py</code> reads this file and extracts the <code>vst</code> and <code>vst_se</code> columns as the inputs to deconvolution. Specifically:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> pd.read_csv(<span class="st">"data/theta_names_estimates.csv"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>thetas <span class="op">=</span> data[<span class="st">"vst"</span>].values</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> data[<span class="st">"vst_se"</span>].values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The transform ensures that the errors <span class="math inline">\(\hat{\theta}_i - \theta_i\)</span> are approximately homoscedastic with <span class="math inline">\(\text{Var} \approx 1/(4N_i)\)</span>, satisfying the Gaussian likelihood assumption of the deconvolution model. Without this transformation, names with contact rates near 0 or 1 would have artificially compressed standard errors, distorting the estimated prior and all downstream posteriors.</p>
+</section>
+<section id="sec-verification" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="sec-verification"><span class="header-section-number">8.6</span> Verification</h2>
+<p>The values in <a href="#tbl-table1" class="quarto-xref">Table&nbsp;<span>8.2</span></a> can be checked against the published paper. The contact rates (0.233, 0.246, 0.226, 0.254) and Wald test statistics match Table 1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> to the precision reported. This is expected: the Stata script is fully deterministic (the <code>set seed</code> on line 9 is present but not used by any stochastic procedure), there is no parallel execution, and the same <code>data.dta</code> input produces identical results on every run.</p>
+<p>The 76 name-level estimates in <code>theta_names_estimates.csv</code> are not published individually in the paper but serve as intermediate inputs. Their correctness is verified indirectly: the downstream Python pipeline reproduces the published report card figures and tables (verified in Chapter 11).</p>
+</section>
+<section id="sec-names-data-summary" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="sec-names-data-summary"><span class="header-section-number">8.7</span> Summary</h2>
+<p>This chapter documented the data preparation step that bridges the raw experimental data and the empirical Bayes machinery. Three points merit emphasis:</p>
+<ol type="1">
+<li><p><strong>The arcsine square-root transform is not optional.</strong> It is what makes the deconvolution framework applicable. Without approximate homoscedasticity, the Gaussian convolution model <span class="math inline">\(\hat{\theta}_i \sim N(\theta_i, \sigma_i^2)\)</span> would be a poor approximation, and the estimated prior <span class="math inline">\(\hat{g}(\theta)\)</span> would be unreliable.</p></li>
+<li><p><strong>Names within race-by-sex groups are statistically interchangeable.</strong> The Wald tests confirm that idiosyncratic name effects are negligible relative to sampling noise. The cross-name variation that the report card methodology will analyze is driven by the Black-White and male-female gaps, not by anything specific to individual names.</p></li>
+<li><p><strong>The data are now ready for deconvolution.</strong> The 76 pairs <span class="math inline">\((\hat{\theta}_i, \hat{\sigma}_i)\)</span> in <code>theta_names_estimates.csv</code> are the inputs to the <code>prior_estimate</code> class documented in Chapter 8. The next chapter traces how the prior distribution <span class="math inline">\(g(\theta)\)</span> is recovered from these estimates.</p></li>
+</ol>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-Bartlett1947" class="csl-entry" role="listitem">
+Bartlett, M. S. 1947. <span>“The Use of Transformations.”</span> <em>Biometrics</em> 3 (1): 39–52. <a href="https://doi.org/10.2307/3001536">https://doi.org/10.2307/3001536</a>.
+</div>
+<div id="ref-KRW2022" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2022. <span>“Systemic Discrimination Among Large <span>U.S.</span> Employers.”</span> <em>The Quarterly Journal of Economics</em> 137 (4): 1963–2036. <a href="https://doi.org/10.1093/qje/qjac024">https://doi.org/10.1093/qje/qjac024</a>.
+</div>
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./06-names-end-to-end.html" class="pagination-link" aria-label="Names: End-to-End Walkthrough">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./08-names-deconvolution.html" class="pagination-link" aria-label="Prior Estimation for Names">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Names Data Preparation"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-names-data-overview}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>This chapter provides a Tier 1 (deep walkthrough) annotation of <span class="in">`generate_estimates_names.do`</span>, the first Stata script in the names analysis pipeline. The script performs three tasks: it constructs summary statistics by race and sex (Table 1 of the paper), it computes variance-stabilized contact rate estimates for each of 76 first names, and it appends bias-corrected variance components to the summary table.</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> <span class="in">`code/generate_estimates_names.do`</span> (~160 lines, Stata) <span class="pp">|</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Input <span class="pp">|</span> <span class="in">`data/data.dta`</span> (83,643 application-level observations) <span class="pp">|</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> <span class="in">`data/theta_names_estimates.csv`</span> (76 rows), <span class="in">`tables/table1.csv`</span> (5 rows) <span class="pp">|</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 4.1 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> --- Stata outputs are pre-cached; the companion reproduces them from the saved CSV files <span class="pp">|</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>: Script metadata for <span class="in">`generate_estimates_names.do`</span> {#tbl-names-data-meta}</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>The output file <span class="in">`theta_names_estimates.csv`</span> feeds directly into the Python script <span class="in">`results_names.py`</span> (documented in @sec-names-deconvolution), which treats the variance-stabilized estimates as inputs to the empirical Bayes deconvolution. Getting the transformation right is therefore a prerequisite for everything that follows.</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Theoretical Background --- The Arcsine Square-Root Transform {#sec-arcsine}</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>Each name $i$ appears in $N_i$ job applications, of which $C_i$ receive a callback. The raw contact rate $\hat{p}_i = C_i / N_i$ is a natural estimate of the name's true contact probability $p_i$, but its sampling variance depends on $p_i$ itself:</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>\text{Var}(\hat{p}_i) \approx \frac{p_i(1 - p_i)}{N_i}</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>This heteroscedasticity is a nuisance for the empirical Bayes framework, which assumes (or at least benefits from) approximately equal error variances across units. A standard remedy is the **variance-stabilizing transformation** for binomial proportions, developed by Bartlett in a pair of related papers <span class="co">[</span><span class="ot">@Bartlett1947, which gives the general treatment of arcsine and related transformations; @KRW2024 cite the earlier 1936 square-root paper in their replication code, but both references point to the same underlying construction</span><span class="co">]</span>. Applying the arcsine of the square root:</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>\hat{\theta}_i = \sin^{-1}\left(\sqrt{C_i/N_i}\right)</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>$$ {#eq-arcsine-transform}</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>yields a transformed estimate whose asymptotic variance is approximately:</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>\text{Var}(\hat{\theta}_i) \approx \frac{1}{4N_i}</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>$$ {#eq-arcsine-variance}</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why the transform matters</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>The key property of @eq-arcsine-variance is that the variance depends only on the sample size $N_i$, not on the contact rate $p_i$. Since the 76 names have roughly similar sample sizes (800--1,400 applications each), the transformed estimates are approximately homoscedastic. This is precisely the structure that makes Gaussian deconvolution tractable: the likelihood for each $\hat{\theta}_i$ is approximately $N(\theta_i, \sigma_i^2)$ with $\sigma_i^2 \approx 1/(4N_i)$, and the prior $g(\theta)$ can be estimated by penalized maximum likelihood.</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>To recover contact probabilities from the transformed scale, one applies the inverse transform:</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>p = \sin^2(\theta)</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>In the <span class="in">`drrank`</span> Python code, this appears as the <span class="in">`transform`</span> argument passed to the <span class="in">`prior_estimate`</span> constructor:</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> ddist.prior_estimate(</span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>    thetas, s,</span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    transform<span class="op">=</span><span class="kw">lambda</span> x: np.power(np.sin(x), <span class="dv">2</span>)</span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>Despite the name <span class="in">`transform`</span>, this lambda is the *inverse* transform---it maps from the arcsine scale back to probabilities. It is stored internally as <span class="in">`inv_transform`</span> and applied when computing posterior means on the probability scale.</span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## Code Walkthrough --- `generate_estimates_names.do` {#sec-code-walkthrough}</span></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>This section annotates the script block by block. Line numbers refer to the version in <span class="in">`code/generate_estimates_names.do`</span>.</span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 1--23: Setup and data loading {#sec-setup}</span></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a><span class="in">*** Construct estimates of name-specific contact gaps</span></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a><span class="in">* Basic setup</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a><span class="in">clear all</span></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="in">cap set more off</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a><span class="in">cap set trace off</span></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a><span class="in">cap log close</span></span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a><span class="in">set matsize 11000</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a><span class="in">set seed 17283</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a><span class="in">* Custom packages</span></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a><span class="in">ssc install distinct</span></span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a><span class="in">* Load raw data</span></span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a><span class="in">use "data/data.dta", clear</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a><span class="in">* Code main callback outcome</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a><span class="in">gen Y = cb</span></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a><span class="in">* Recode name id, code name dummies</span></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a><span class="in">egen f = group(firstname)</span></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a><span class="in">sum f, detail</span></span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a><span class="in">local F=r(max)</span></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a>The script begins with standard Stata housekeeping. It loads the main experimental dataset (<span class="in">`data.dta`</span>), which contains 83,643 fictitious job applications from @KRW2022. The callback indicator <span class="in">`cb`</span> is copied to <span class="in">`Y`</span> for notational convenience. The <span class="in">`egen group()`</span> command maps each of the 76 unique first names to an integer identifier <span class="in">`f`</span> running from 1 to 76. The local macro <span class="in">`F`</span> stores this count for use in subsequent loops.</span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 25--30: Wave reweighting {#sec-wave-weights}</span></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a><span class="in">* Re-weighted to make wave distribution balanced</span></span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a><span class="in">gen wave_weight = .</span></span>
+<span id="cb10-104"><a href="#cb10-104" aria-hidden="true" tabindex="-1"></a><span class="in">foreach w of numlist 1/5 {</span></span>
+<span id="cb10-105"><a href="#cb10-105" aria-hidden="true" tabindex="-1"></a><span class="in">    bys f: egen mean`w' = mean(wave == `w')</span></span>
+<span id="cb10-106"><a href="#cb10-106" aria-hidden="true" tabindex="-1"></a><span class="in">    replace wave_weight = 1/mean`w' if wave == `w'</span></span>
+<span id="cb10-107"><a href="#cb10-107" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-108"><a href="#cb10-108" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-109"><a href="#cb10-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-110"><a href="#cb10-110" aria-hidden="true" tabindex="-1"></a>The experiment was conducted in five waves. If waves were unevenly distributed across names---for instance, if name "Adam" appeared mostly in wave 1 while "Aisha" appeared mostly in wave 3---then wave-level differences in labor market conditions could contaminate name-level contact rate estimates. The reweighting addresses this by computing, for each name $i$ and wave $w$, the fraction of name $i$'s applications that fell in wave $w$. The weight is the reciprocal of this fraction, so that within each name, the effective contribution of each wave is equalized.</span>
+<span id="cb10-111"><a href="#cb10-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-112"><a href="#cb10-112" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 32--51: Summary statistics (Table 1) {#sec-summary-stats}</span></span>
+<span id="cb10-113"><a href="#cb10-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-114"><a href="#cb10-114" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-115"><a href="#cb10-115" aria-hidden="true" tabindex="-1"></a><span class="in">* Make summary stats table</span></span>
+<span id="cb10-116"><a href="#cb10-116" aria-hidden="true" tabindex="-1"></a><span class="in">matrix sumstats = J(4,6,.)</span></span>
+<span id="cb10-117"><a href="#cb10-117" aria-hidden="true" tabindex="-1"></a><span class="in">local r = 1</span></span>
+<span id="cb10-118"><a href="#cb10-118" aria-hidden="true" tabindex="-1"></a><span class="in">foreach sex in "Male" "Female" {</span></span>
+<span id="cb10-119"><a href="#cb10-119" aria-hidden="true" tabindex="-1"></a><span class="in">    foreach race in "Black" "White" {</span></span>
+<span id="cb10-120"><a href="#cb10-120" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y if gender == "`sex'" &amp; race == "`race'" [w=wave_weight], robust</span></span>
+<span id="cb10-121"><a href="#cb10-121" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',1] = _b[_cons]</span></span>
+<span id="cb10-122"><a href="#cb10-122" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',2] = _se[_cons]</span></span>
+<span id="cb10-123"><a href="#cb10-123" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',3] = e(N)</span></span>
+<span id="cb10-124"><a href="#cb10-124" aria-hidden="true" tabindex="-1"></a><span class="in">        distinct firstname if gender == "`sex'" &amp; race == "`race'"</span></span>
+<span id="cb10-125"><a href="#cb10-125" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',4] = r(ndistinct)</span></span>
+<span id="cb10-126"><a href="#cb10-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-127"><a href="#cb10-127" aria-hidden="true" tabindex="-1"></a><span class="in">        * Wald test</span></span>
+<span id="cb10-128"><a href="#cb10-128" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y i.f if gender == "`sex'" &amp; race == "`race'" [w=wave_weight], robust</span></span>
+<span id="cb10-129"><a href="#cb10-129" aria-hidden="true" tabindex="-1"></a><span class="in">        testparm i.f</span></span>
+<span id="cb10-130"><a href="#cb10-130" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',5] = r(F)*r(df)</span></span>
+<span id="cb10-131"><a href="#cb10-131" aria-hidden="true" tabindex="-1"></a><span class="in">        matrix sumstats[`r',6] = chi2tail(r(df),r(F)*r(df))</span></span>
+<span id="cb10-132"><a href="#cb10-132" aria-hidden="true" tabindex="-1"></a><span class="in">        local ++ r</span></span>
+<span id="cb10-133"><a href="#cb10-133" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb10-134"><a href="#cb10-134" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-135"><a href="#cb10-135" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-136"><a href="#cb10-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-137"><a href="#cb10-137" aria-hidden="true" tabindex="-1"></a>The outer loop iterates over the four race-by-sex groups (Male-Black, Male-White, Female-Black, Female-White). For each group, the code performs two regressions:</span>
+<span id="cb10-138"><a href="#cb10-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-139"><a href="#cb10-139" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Intercept-only regression** (<span class="in">`reg Y ... , robust`</span>): the coefficient on <span class="in">`_cons`</span> is the weighted mean contact rate for the group, and the robust standard error captures sampling uncertainty. These populate columns 1--3 of <span class="in">`sumstats`</span>.</span>
+<span id="cb10-140"><a href="#cb10-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-141"><a href="#cb10-141" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Name fixed-effects regression** (<span class="in">`reg Y i.f ...`</span>): including name dummies allows a Wald test (<span class="in">`testparm i.f`</span>) of the null hypothesis that all names within the group have equal contact rates. The F-statistic is converted to a chi-squared statistic by multiplying by the numerator degrees of freedom (18, since each group has 19 names and one is the omitted base). The p-value is computed from the chi-squared distribution.</span>
+<span id="cb10-142"><a href="#cb10-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-143"><a href="#cb10-143" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb10-144"><a href="#cb10-144" aria-hidden="true" tabindex="-1"></a><span class="fu">### Interpreting the Wald tests</span></span>
+<span id="cb10-145"><a href="#cb10-145" aria-hidden="true" tabindex="-1"></a>The chi-squared test has 18 degrees of freedom because each race-by-sex group contains exactly 19 names. Under the null, all 19 names within a group have the same true contact rate. As shown in Table 1 below, every p-value exceeds 0.23, so the null cannot be rejected at conventional significance levels. This is a key finding: **within demographic groups, names are statistically interchangeable**. The cross-name variation in contact rates is driven almost entirely by the Black-White and male-female gaps, not by idiosyncratic name effects.</span>
+<span id="cb10-146"><a href="#cb10-146" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-147"><a href="#cb10-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-148"><a href="#cb10-148" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 53--74: Saving Table 1 {#sec-save-table1}</span></span>
+<span id="cb10-149"><a href="#cb10-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-150"><a href="#cb10-150" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-151"><a href="#cb10-151" aria-hidden="true" tabindex="-1"></a><span class="in">preserve</span></span>
+<span id="cb10-152"><a href="#cb10-152" aria-hidden="true" tabindex="-1"></a><span class="in">clear</span></span>
+<span id="cb10-153"><a href="#cb10-153" aria-hidden="true" tabindex="-1"></a><span class="in">svmat sumstats</span></span>
+<span id="cb10-154"><a href="#cb10-154" aria-hidden="true" tabindex="-1"></a><span class="in">local r = 1</span></span>
+<span id="cb10-155"><a href="#cb10-155" aria-hidden="true" tabindex="-1"></a><span class="in">gen sex = ""</span></span>
+<span id="cb10-156"><a href="#cb10-156" aria-hidden="true" tabindex="-1"></a><span class="in">gen race = ""</span></span>
+<span id="cb10-157"><a href="#cb10-157" aria-hidden="true" tabindex="-1"></a><span class="in">foreach sex in "Male" "Female" {</span></span>
+<span id="cb10-158"><a href="#cb10-158" aria-hidden="true" tabindex="-1"></a><span class="in">    foreach race in "Black" "White" {</span></span>
+<span id="cb10-159"><a href="#cb10-159" aria-hidden="true" tabindex="-1"></a><span class="in">        replace sex = "`sex'" if _n == `r'</span></span>
+<span id="cb10-160"><a href="#cb10-160" aria-hidden="true" tabindex="-1"></a><span class="in">        replace race = "`race'" if _n == `r'</span></span>
+<span id="cb10-161"><a href="#cb10-161" aria-hidden="true" tabindex="-1"></a><span class="in">        local ++ r</span></span>
+<span id="cb10-162"><a href="#cb10-162" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb10-163"><a href="#cb10-163" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-164"><a href="#cb10-164" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats1 contact_rate</span></span>
+<span id="cb10-165"><a href="#cb10-165" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats2 contact_rate_se</span></span>
+<span id="cb10-166"><a href="#cb10-166" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats3 n_apps</span></span>
+<span id="cb10-167"><a href="#cb10-167" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats4 n_first_names</span></span>
+<span id="cb10-168"><a href="#cb10-168" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats5 chi2_stat</span></span>
+<span id="cb10-169"><a href="#cb10-169" aria-hidden="true" tabindex="-1"></a><span class="in">rename sumstats6 chi2_pval</span></span>
+<span id="cb10-170"><a href="#cb10-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-171"><a href="#cb10-171" aria-hidden="true" tabindex="-1"></a><span class="in">outsheet using tables/table1.csv, comma replace</span></span>
+<span id="cb10-172"><a href="#cb10-172" aria-hidden="true" tabindex="-1"></a><span class="in">restore</span></span>
+<span id="cb10-173"><a href="#cb10-173" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-174"><a href="#cb10-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-175"><a href="#cb10-175" aria-hidden="true" tabindex="-1"></a>This block converts the Stata matrix into a dataset with named columns and exports it. The <span class="in">`preserve`</span>/<span class="in">`restore`</span> pair ensures the main dataset remains intact for subsequent operations.</span>
+<span id="cb10-176"><a href="#cb10-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-177"><a href="#cb10-177" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 76--132: Name-specific estimates {#sec-name-estimates}</span></span>
+<span id="cb10-178"><a href="#cb10-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-179"><a href="#cb10-179" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-180"><a href="#cb10-180" aria-hidden="true" tabindex="-1"></a><span class="in">* Collect results</span></span>
+<span id="cb10-181"><a href="#cb10-181" aria-hidden="true" tabindex="-1"></a><span class="in">matrix results = J(`F',3,.)</span></span>
+<span id="cb10-182"><a href="#cb10-182" aria-hidden="true" tabindex="-1"></a><span class="in">matrix colnames results = "name_id" "napps" "njobs"</span></span>
+<span id="cb10-183"><a href="#cb10-183" aria-hidden="true" tabindex="-1"></a><span class="in">foreach f of numlist 1/`F' {</span></span>
+<span id="cb10-184"><a href="#cb10-184" aria-hidden="true" tabindex="-1"></a><span class="in">    qui su f if f == `f'</span></span>
+<span id="cb10-185"><a href="#cb10-185" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix results[`f',1] = r(max)</span></span>
+<span id="cb10-186"><a href="#cb10-186" aria-hidden="true" tabindex="-1"></a><span class="in">    qui distinct app_id if f == `f'</span></span>
+<span id="cb10-187"><a href="#cb10-187" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix results[`f',2] = r(ndistinct)</span></span>
+<span id="cb10-188"><a href="#cb10-188" aria-hidden="true" tabindex="-1"></a><span class="in">    qui distinct job_id if f == `f'</span></span>
+<span id="cb10-189"><a href="#cb10-189" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix results[`f',3] = r(ndistinct)</span></span>
+<span id="cb10-190"><a href="#cb10-190" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-191"><a href="#cb10-191" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-192"><a href="#cb10-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-193"><a href="#cb10-193" aria-hidden="true" tabindex="-1"></a>The first loop collects metadata for each name: its integer identifier, the number of distinct applications, and the number of distinct jobs to which applications were sent.</span>
+<span id="cb10-194"><a href="#cb10-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-195"><a href="#cb10-195" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-196"><a href="#cb10-196" aria-hidden="true" tabindex="-1"></a><span class="in">* Fit model and record results</span></span>
+<span id="cb10-197"><a href="#cb10-197" aria-hidden="true" tabindex="-1"></a><span class="in">foreach f of numlist 1/`F' {</span></span>
+<span id="cb10-198"><a href="#cb10-198" aria-hidden="true" tabindex="-1"></a><span class="in">    di "Working on firm `f'"</span></span>
+<span id="cb10-199"><a href="#cb10-199" aria-hidden="true" tabindex="-1"></a><span class="in">    qui reg Y if f == `f' [w=wave_weight], robust</span></span>
+<span id="cb10-200"><a href="#cb10-200" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix tmpr[`f',1] = _b[_cons]</span></span>
+<span id="cb10-201"><a href="#cb10-201" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix tmpr[`f',2] = _se[_cons]</span></span>
+<span id="cb10-202"><a href="#cb10-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-203"><a href="#cb10-203" aria-hidden="true" tabindex="-1"></a><span class="in">    qui nlcom asin(_b[_cons]^0.5)</span></span>
+<span id="cb10-204"><a href="#cb10-204" aria-hidden="true" tabindex="-1"></a><span class="in">    mat tmp = r(b)</span></span>
+<span id="cb10-205"><a href="#cb10-205" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix tmpr[`f',3] = tmp[1,1]</span></span>
+<span id="cb10-206"><a href="#cb10-206" aria-hidden="true" tabindex="-1"></a><span class="in">    mat tmp = r(V)</span></span>
+<span id="cb10-207"><a href="#cb10-207" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix tmpr[`f',4] = tmp[1,1]^0.5</span></span>
+<span id="cb10-208"><a href="#cb10-208" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb10-209"><a href="#cb10-209" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-210"><a href="#cb10-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-211"><a href="#cb10-211" aria-hidden="true" tabindex="-1"></a>The second loop is the heart of the script. For each of the 76 names, it:</span>
+<span id="cb10-212"><a href="#cb10-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-213"><a href="#cb10-213" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Runs a weighted intercept-only regression to get the raw contact rate $\hat{p}$ and its standard error.</span>
+<span id="cb10-214"><a href="#cb10-214" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Applies the arcsine square-root transform via Stata's <span class="in">`nlcom`</span> (nonlinear combination) command. The expression <span class="in">`asin(_b[_cons]^0.5)`</span> computes $\sin^{-1}(\sqrt{\hat{p}})$, and <span class="in">`nlcom`</span> automatically provides a delta-method standard error for the transformed estimate.</span>
+<span id="cb10-215"><a href="#cb10-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-216"><a href="#cb10-216" aria-hidden="true" tabindex="-1"></a>The four values---<span class="in">`p`</span>, <span class="in">`p_se`</span>, <span class="in">`vst`</span>, <span class="in">`vst_se`</span>---are stored in the <span class="in">`tmpr`</span> matrix and later merged with the name metadata (first name string, race, gender). The combined result is saved to <span class="in">`data/theta_names_estimates.csv`</span>.</span>
+<span id="cb10-217"><a href="#cb10-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-218"><a href="#cb10-218" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb10-219"><a href="#cb10-219" aria-hidden="true" tabindex="-1"></a><span class="fu">### Delta method vs. analytic SE</span></span>
+<span id="cb10-220"><a href="#cb10-220" aria-hidden="true" tabindex="-1"></a>The asymptotic formula @eq-arcsine-variance gives $\text{SE}(\hat{\theta}_i) \approx 1/(2\sqrt{N_i})$. The <span class="in">`nlcom`</span> delta-method SE will be close to this but not identical, because it accounts for the actual estimated variance of $\hat{p}$ rather than using the plug-in formula $p(1-p)/N$. For the sample sizes in this experiment (800+), the two approaches agree to several decimal places.</span>
+<span id="cb10-221"><a href="#cb10-221" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb10-222"><a href="#cb10-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-223"><a href="#cb10-223" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 135--157: Bias-corrected variance estimates {#sec-variance-decomp}</span></span>
+<span id="cb10-224"><a href="#cb10-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-225"><a href="#cb10-225" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb10-226"><a href="#cb10-226" aria-hidden="true" tabindex="-1"></a><span class="in">*** Add unbiased variance estimates to Table 1</span></span>
+<span id="cb10-227"><a href="#cb10-227" aria-hidden="true" tabindex="-1"></a><span class="in">insheet using data/theta_names_estimates.csv, comma clear</span></span>
+<span id="cb10-228"><a href="#cb10-228" aria-hidden="true" tabindex="-1"></a><span class="in">gen tmp = p_se^2</span></span>
+<span id="cb10-229"><a href="#cb10-229" aria-hidden="true" tabindex="-1"></a><span class="in">qui su p, d</span></span>
+<span id="cb10-230"><a href="#cb10-230" aria-hidden="true" tabindex="-1"></a><span class="in">local var_est = r(Var)</span></span>
+<span id="cb10-231"><a href="#cb10-231" aria-hidden="true" tabindex="-1"></a><span class="in">qui su tmp, d</span></span>
+<span id="cb10-232"><a href="#cb10-232" aria-hidden="true" tabindex="-1"></a><span class="in">local name_sd = ((_N-1)/_N *(`var_est' - r(mean)))^0.5</span></span>
+<span id="cb10-233"><a href="#cb10-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-234"><a href="#cb10-234" aria-hidden="true" tabindex="-1"></a><span class="in">insheet using tables/table1.csv, comma clear</span></span>
+<span id="cb10-235"><a href="#cb10-235" aria-hidden="true" tabindex="-1"></a><span class="in">gen tmp = contact_rate_se^2</span></span>
+<span id="cb10-236"><a href="#cb10-236" aria-hidden="true" tabindex="-1"></a><span class="in">qui su contact_rate, d</span></span>
+<span id="cb10-237"><a href="#cb10-237" aria-hidden="true" tabindex="-1"></a><span class="in">local var_est = r(Var)</span></span>
+<span id="cb10-238"><a href="#cb10-238" aria-hidden="true" tabindex="-1"></a><span class="in">qui su tmp, d</span></span>
+<span id="cb10-239"><a href="#cb10-239" aria-hidden="true" tabindex="-1"></a><span class="in">local between_sd = ((_N-1)/_N *(`var_est' - r(mean)))^0.5</span></span>
+<span id="cb10-240"><a href="#cb10-240" aria-hidden="true" tabindex="-1"></a><span class="in">local r2 = `between_sd'^2/(`name_sd'^2)</span></span>
+<span id="cb10-241"><a href="#cb10-241" aria-hidden="true" tabindex="-1"></a><span class="in">set obs 5</span></span>
+<span id="cb10-242"><a href="#cb10-242" aria-hidden="true" tabindex="-1"></a><span class="in">gen total_sd = `name_sd' if _n == 5</span></span>
+<span id="cb10-243"><a href="#cb10-243" aria-hidden="true" tabindex="-1"></a><span class="in">gen between_sd = `between_sd' if _n == 5</span></span>
+<span id="cb10-244"><a href="#cb10-244" aria-hidden="true" tabindex="-1"></a><span class="in">gen r2 = `r2' if _n == 5</span></span>
+<span id="cb10-245"><a href="#cb10-245" aria-hidden="true" tabindex="-1"></a><span class="in">drop tmp</span></span>
+<span id="cb10-246"><a href="#cb10-246" aria-hidden="true" tabindex="-1"></a><span class="in">outsheet using tables/table1.csv, comma replace</span></span>
+<span id="cb10-247"><a href="#cb10-247" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-248"><a href="#cb10-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-249"><a href="#cb10-249" aria-hidden="true" tabindex="-1"></a>This final block computes a bias-corrected decomposition of cross-name contact rate variation. The raw sample variance of $\hat{p}$ across names overstates the true variance because it includes sampling noise. The correction subtracts the average squared standard error:</span>
+<span id="cb10-250"><a href="#cb10-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-251"><a href="#cb10-251" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-252"><a href="#cb10-252" aria-hidden="true" tabindex="-1"></a>\widehat{\text{SD}}_{\text{total}} = \sqrt{\frac{N-1}{N}\left(\text{Var}(\hat{p}) - \overline{\text{SE}^2}\right)}</span>
+<span id="cb10-253"><a href="#cb10-253" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-254"><a href="#cb10-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-255"><a href="#cb10-255" aria-hidden="true" tabindex="-1"></a>The same formula is applied to the four group-level means to obtain $\widehat{\text{SD}}_{\text{between}}$, and the $R^2$ is their ratio:</span>
+<span id="cb10-256"><a href="#cb10-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-257"><a href="#cb10-257" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-258"><a href="#cb10-258" aria-hidden="true" tabindex="-1"></a>R^2 = \frac{\widehat{\text{SD}}_{\text{between}}^2}{\widehat{\text{SD}}_{\text{total}}^2}</span>
+<span id="cb10-259"><a href="#cb10-259" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-260"><a href="#cb10-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-261"><a href="#cb10-261" aria-hidden="true" tabindex="-1"></a>This $R^2$ measures how much of the cross-name variation in contact rates is explained by the four race-by-sex categories. A value near 1 means demographic group membership accounts for nearly all systematic differences across names.</span>
+<span id="cb10-262"><a href="#cb10-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-263"><a href="#cb10-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-264"><a href="#cb10-264" aria-hidden="true" tabindex="-1"></a><span class="fu">## Executed Output --- Table 1 {#sec-table1-output}</span></span>
+<span id="cb10-265"><a href="#cb10-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-266"><a href="#cb10-266" aria-hidden="true" tabindex="-1"></a>The pre-computed Table 1 from <span class="in">`tables/table1.csv`</span> is reproduced below.</span>
+<span id="cb10-267"><a href="#cb10-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-268"><a href="#cb10-268" aria-hidden="true" tabindex="-1"></a>Table 1 summarizes the contact rates:</span>
+<span id="cb10-269"><a href="#cb10-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-272"><a href="#cb10-272" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb10-273"><a href="#cb10-273" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb10-274"><a href="#cb10-274" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb10-275"><a href="#cb10-275" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-table1</span></span>
+<span id="cb10-276"><a href="#cb10-276" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Table 1: Contact rates by race and sex (reproduced from `tables/table1.csv`)"</span></span>
+<span id="cb10-277"><a href="#cb10-277" aria-hidden="true" tabindex="-1"></a>table1 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"tables/table1.csv"</span>)</span>
+<span id="cb10-278"><a href="#cb10-278" aria-hidden="true" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">paged_table</span>(table1)</span>
+<span id="cb10-279"><a href="#cb10-279" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-280"><a href="#cb10-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-281"><a href="#cb10-281" aria-hidden="true" tabindex="-1"></a>Several features of the table deserve comment:</span>
+<span id="cb10-282"><a href="#cb10-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-283"><a href="#cb10-283" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The racial gap is consistent across sexes.** White names enjoy a 1--3 percentage point advantage in contact rates over Black names, for both males and females.</span>
+<span id="cb10-284"><a href="#cb10-284" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**All Wald tests fail to reject.** The smallest p-value is 0.238 (Black Female), well above the 0.05 threshold. Within each demographic group, the 19 names are statistically indistinguishable in their contact rates.</span>
+<span id="cb10-285"><a href="#cb10-285" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The $R^2$ exceeds 1.** This is an artifact of the bias correction applied to both the numerator and denominator. When the true between-group variance is close to the total variance, finite-sample noise can push the estimated $R^2$ slightly above unity. The qualitative interpretation stands: race and sex account for essentially all of the systematic cross-name variation.</span>
+<span id="cb10-286"><a href="#cb10-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-287"><a href="#cb10-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-288"><a href="#cb10-288" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data Handoff to Python {#sec-data-handoff}</span></span>
+<span id="cb10-289"><a href="#cb10-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-290"><a href="#cb10-290" aria-hidden="true" tabindex="-1"></a>The output file <span class="in">`data/theta_names_estimates.csv`</span> contains 76 rows (one per name) and 11 columns:</span>
+<span id="cb10-291"><a href="#cb10-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-292"><a href="#cb10-292" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Column <span class="pp">|</span> Description <span class="pp">|</span></span>
+<span id="cb10-293"><a href="#cb10-293" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|-------------|</span></span>
+<span id="cb10-294"><a href="#cb10-294" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`name_id`</span> <span class="pp">|</span> Integer identifier (1--76) from <span class="in">`egen group(firstname)`</span> <span class="pp">|</span></span>
+<span id="cb10-295"><a href="#cb10-295" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`napps`</span> <span class="pp">|</span> Number of distinct applications sent with this name <span class="pp">|</span></span>
+<span id="cb10-296"><a href="#cb10-296" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`njobs`</span> <span class="pp">|</span> Number of distinct job postings targeted <span class="pp">|</span></span>
+<span id="cb10-297"><a href="#cb10-297" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`p`</span> <span class="pp">|</span> Raw (wave-reweighted) contact rate <span class="pp">|</span></span>
+<span id="cb10-298"><a href="#cb10-298" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`p_se`</span> <span class="pp">|</span> Robust standard error of <span class="in">`p`</span> <span class="pp">|</span></span>
+<span id="cb10-299"><a href="#cb10-299" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`vst`</span> <span class="pp">|</span> Variance-stabilized estimate: $\sin^{-1}(\sqrt{\hat{p}})$ <span class="pp">|</span></span>
+<span id="cb10-300"><a href="#cb10-300" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`vst_se`</span> <span class="pp">|</span> Delta-method standard error of <span class="in">`vst`</span> <span class="pp">|</span></span>
+<span id="cb10-301"><a href="#cb10-301" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`race`</span> <span class="pp">|</span> <span class="in">`"Black"`</span> or <span class="in">`"White"`</span> <span class="pp">|</span></span>
+<span id="cb10-302"><a href="#cb10-302" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`gender`</span> <span class="pp">|</span> <span class="in">`"Male"`</span> or <span class="in">`"Female"`</span> <span class="pp">|</span></span>
+<span id="cb10-303"><a href="#cb10-303" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`firstname`</span> <span class="pp">|</span> The first name string (e.g., <span class="in">`"Adam"`</span>, <span class="in">`"Aisha"`</span>) <span class="pp">|</span></span>
+<span id="cb10-304"><a href="#cb10-304" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fname_id`</span> <span class="pp">|</span> Alphabetical name identifier (1--76) <span class="pp">|</span></span>
+<span id="cb10-305"><a href="#cb10-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-306"><a href="#cb10-306" aria-hidden="true" tabindex="-1"></a>: Column descriptions for <span class="in">`theta_names_estimates.csv`</span> {#tbl-csv-columns}</span>
+<span id="cb10-307"><a href="#cb10-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-308"><a href="#cb10-308" aria-hidden="true" tabindex="-1"></a>The raw names data is shown below:</span>
+<span id="cb10-309"><a href="#cb10-309" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-312"><a href="#cb10-312" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb10-313"><a href="#cb10-313" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb10-314"><a href="#cb10-314" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb10-315"><a href="#cb10-315" aria-hidden="true" tabindex="-1"></a>df_names <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/theta_names_estimates.csv"</span>)</span>
+<span id="cb10-316"><a href="#cb10-316" aria-hidden="true" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">paged_table</span>(df_names)</span>
+<span id="cb10-317"><a href="#cb10-317" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-318"><a href="#cb10-318" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-319"><a href="#cb10-319" aria-hidden="true" tabindex="-1"></a>The Python script <span class="in">`results_names.py`</span> reads this file and extracts the <span class="in">`vst`</span> and <span class="in">`vst_se`</span> columns as the inputs to deconvolution. Specifically:</span>
+<span id="cb10-320"><a href="#cb10-320" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-321"><a href="#cb10-321" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-322"><a href="#cb10-322" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> pd.read_csv(<span class="st">"data/theta_names_estimates.csv"</span>)</span>
+<span id="cb10-323"><a href="#cb10-323" aria-hidden="true" tabindex="-1"></a>thetas <span class="op">=</span> data[<span class="st">"vst"</span>].values</span>
+<span id="cb10-324"><a href="#cb10-324" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> data[<span class="st">"vst_se"</span>].values</span>
+<span id="cb10-325"><a href="#cb10-325" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-326"><a href="#cb10-326" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-327"><a href="#cb10-327" aria-hidden="true" tabindex="-1"></a>The transform ensures that the errors $\hat{\theta}_i - \theta_i$ are approximately homoscedastic with $\text{Var} \approx 1/(4N_i)$, satisfying the Gaussian likelihood assumption of the deconvolution model. Without this transformation, names with contact rates near 0 or 1 would have artificially compressed standard errors, distorting the estimated prior and all downstream posteriors.</span>
+<span id="cb10-328"><a href="#cb10-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-329"><a href="#cb10-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-330"><a href="#cb10-330" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification {#sec-verification}</span></span>
+<span id="cb10-331"><a href="#cb10-331" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-332"><a href="#cb10-332" aria-hidden="true" tabindex="-1"></a>The values in @tbl-table1 can be checked against the published paper. The contact rates (0.233, 0.246, 0.226, 0.254) and Wald test statistics match Table 1 of @KRW2024 to the precision reported. This is expected: the Stata script is fully deterministic (the <span class="in">`set seed`</span> on line 9 is present but not used by any stochastic procedure), there is no parallel execution, and the same <span class="in">`data.dta`</span> input produces identical results on every run.</span>
+<span id="cb10-333"><a href="#cb10-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-334"><a href="#cb10-334" aria-hidden="true" tabindex="-1"></a>The 76 name-level estimates in <span class="in">`theta_names_estimates.csv`</span> are not published individually in the paper but serve as intermediate inputs. Their correctness is verified indirectly: the downstream Python pipeline reproduces the published report card figures and tables (verified in Chapter 11).</span>
+<span id="cb10-335"><a href="#cb10-335" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-336"><a href="#cb10-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-337"><a href="#cb10-337" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-names-data-summary}</span></span>
+<span id="cb10-338"><a href="#cb10-338" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-339"><a href="#cb10-339" aria-hidden="true" tabindex="-1"></a>This chapter documented the data preparation step that bridges the raw experimental data and the empirical Bayes machinery. Three points merit emphasis:</span>
+<span id="cb10-340"><a href="#cb10-340" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-341"><a href="#cb10-341" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The arcsine square-root transform is not optional.** It is what makes the deconvolution framework applicable. Without approximate homoscedasticity, the Gaussian convolution model $\hat{\theta}_i \sim N(\theta_i, \sigma_i^2)$ would be a poor approximation, and the estimated prior $\hat{g}(\theta)$ would be unreliable.</span>
+<span id="cb10-342"><a href="#cb10-342" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-343"><a href="#cb10-343" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Names within race-by-sex groups are statistically interchangeable.** The Wald tests confirm that idiosyncratic name effects are negligible relative to sampling noise. The cross-name variation that the report card methodology will analyze is driven by the Black-White and male-female gaps, not by anything specific to individual names.</span>
+<span id="cb10-344"><a href="#cb10-344" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-345"><a href="#cb10-345" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The data are now ready for deconvolution.** The 76 pairs $(\hat{\theta}_i, \hat{\sigma}_i)$ in <span class="in">`theta_names_estimates.csv`</span> are the inputs to the <span class="in">`prior_estimate`</span> class documented in Chapter 8. The next chapter traces how the prior distribution $g(\theta)$ is recovered from these estimates.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

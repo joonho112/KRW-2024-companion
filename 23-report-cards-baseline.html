@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>24&nbsp; Baseline Report Cards – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./24-report-cards-industry.html" rel="next">
+<link href="./22-frontier.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./23-report-cards-baseline.html"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-baseline-overview" id="toc-sec-baseline-overview" class="nav-link active" data-scroll-target="#sec-baseline-overview"><span class="header-section-number">24.1</span> Overview</a></li>
+  <li><a href="#sec-race-baseline" id="toc-sec-race-baseline" class="nav-link" data-scroll-target="#sec-race-baseline"><span class="header-section-number">24.2</span> Race Baseline Report Card</a>
+  <ul class="collapse">
+  <li><a href="#figure-7-race-baseline-report-card" id="toc-figure-7-race-baseline-report-card" class="nav-link" data-scroll-target="#figure-7-race-baseline-report-card"><span class="header-section-number">24.2.1</span> Figure 7: race baseline report card</a></li>
+  </ul></li>
+  <li><a href="#sec-conditional-dr" id="toc-sec-conditional-dr" class="nav-link" data-scroll-target="#sec-conditional-dr"><span class="header-section-number">24.3</span> Conditional Discordance Rates</a></li>
+  <li><a href="#sec-gender-baseline" id="toc-sec-gender-baseline" class="nav-link" data-scroll-target="#sec-gender-baseline"><span class="header-section-number">24.4</span> Gender Baseline Report Card</a>
+  <ul class="collapse">
+  <li><a href="#figure-14-gender-baseline-report-card" id="toc-figure-14-gender-baseline-report-card" class="nav-link" data-scroll-target="#figure-14-gender-baseline-report-card"><span class="header-section-number">24.4.1</span> Figure 14: gender baseline report card</a></li>
+  </ul></li>
+  <li><a href="#sec-print-results" id="toc-sec-print-results" class="nav-link" data-scroll-target="#sec-print-results"><span class="header-section-number">24.5</span> <code>print_results.do</code> Walkthrough</a>
+  <ul class="collapse">
+  <li><a href="#pre-computed-tables" id="toc-pre-computed-tables" class="nav-link" data-scroll-target="#pre-computed-tables"><span class="header-section-number">24.5.1</span> Pre-computed tables</a></li>
+  </ul></li>
+  <li><a href="#sec-federal-contractors" id="toc-sec-federal-contractors" class="nav-link" data-scroll-target="#sec-federal-contractors"><span class="header-section-number">24.6</span> Federal Contractor Status</a></li>
+  <li><a href="#sec-baseline-summary" id="toc-sec-baseline-summary" class="nav-link" data-scroll-target="#sec-baseline-summary"><span class="header-section-number">24.7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./23-report-cards-baseline.html"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-baseline-overview" class="level2" data-number="24.1">
+<h2 data-number="24.1" class="anchored" data-anchor-id="sec-baseline-overview"><span class="header-section-number">24.1</span> Overview</h2>
+<p>This chapter documents the baseline report cards produced by the grade optimization framework developed in the preceding chapters. The optimal grade assignments from Chapter 21, combined with the posterior distributions from Chapter 19, yield concrete report cards that rank firms by their estimated discrimination and assign letter grades backed by statistical guarantees. The baseline model (<code>log_dif</code>) uses no industry controls, making the grades a pure reflection of firm-level posterior means and the pairwise probability matrix. This chapter covers both race and gender report cards, the conditional discordance rate matrices that decompose reliability across grade pairs, and the Stata script that generates the full firm-level results tables.</p>
+<div id="tbl-baseline-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-baseline-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;24.1: Chapter metadata
+</figcaption>
+<div aria-describedby="tbl-baseline-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scripts</td>
+<td><code>generate_figures.py</code> (report card sections), <code>print_results.do</code> (Tables F5–F6)</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 6 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td>Figure 7 (race baseline), Figure 14 (gender baseline), Tables F5, F6</td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The report cards are the policy-relevant output of the entire pipeline. While the frontier plots of Chapter 22 demonstrate that optimal grades dominate naive ranking methods in the abstract, Figures 7 and 14 present the actual grade assignments that a regulator or auditor would use. The <code>print_results.do</code> script complements these figures by producing Tables F5 and F6, which list every firm alongside its callback rates, posterior mean, credible interval, and grade under both the baseline and industry models.</p>
+</section>
+<section id="sec-race-baseline" class="level2" data-number="24.2">
+<h2 data-number="24.2" class="anchored" data-anchor-id="sec-race-baseline"><span class="header-section-number">24.2</span> Race Baseline Report Card</h2>
+<p>At <span class="math inline">\(\lambda = 0.25\)</span> — the paper’s baseline threshold requiring 80% pairwise posterior confidence — the baseline race model produces <strong>3 grades</strong> across the 97 firms in the sample. The grade composition is heavily skewed:</p>
+<ul>
+<li><strong>Grade 1</strong> (worst, <span class="math inline">\(\bigstar\)</span>): 2 firms with the highest estimated racial discrimination.</li>
+<li><strong>Grade 2</strong> (middle, <span class="math inline">\(\bigstar\bigstar\)</span>): 81 firms forming the broad center of the distribution.</li>
+<li><strong>Grade 3</strong> (best, <span class="math inline">\(\bigstar\bigstar\bigstar\)</span>): 14 firms with the smallest estimated racial contact-rate gaps.</li>
+</ul>
+<p>The between-grade differences are substantively meaningful. Firms in grade 1 have posterior mean contact-rate gaps of approximately 24 percentage points in favor of White applicants (the two firms average a posterior mean of 0.242). Firms in the best grade average a posterior mean of roughly 3 percentage points. The middle grade spans a wide range, with posterior means from about 0.05 to 0.19, reflecting the limited statistical power to separate these firms from one another at the 80% confidence threshold.</p>
+<p>The aggregate summary statistics from <code>reporting_statistics.txt</code> confirm the reliability of this assignment:</p>
+<ul>
+<li><strong>DR = 3.9%</strong>: fewer than 1 in 25 between-grade firm pairs are misranked relative to their posterior ordering.</li>
+<li><strong><span class="math inline">\(\bar{\tau} = 0.207\)</span></strong>: the grade assignment captures roughly 21% of the posterior Kendall rank correlation.</li>
+</ul>
+<p>The <span class="math inline">\(R^2\)</span> analog — the fraction of between-firm variation in posterior means explained by the three-grade partition — is approximately 25%. This means that the three grades account for a quarter of the variation in latent discrimination across the 97 firms, a substantial reduction given that only three categories are used.</p>
+<section id="figure-7-race-baseline-report-card" class="level3" data-number="24.2.1">
+<h3 data-number="24.2.1" class="anchored" data-anchor-id="figure-7-race-baseline-report-card"><span class="header-section-number">24.2.1</span> Figure 7: race baseline report card</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Interval level convention
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The captions below refer to “95% credible intervals,” following the paper’s own figure labels. The actual nominal level depends on which archive branch produced the posterior file used to plot the figure: the one-level Matlab path uses <strong>90%</strong> intervals (5%/95% percentiles) while the two-level simulated Matlab path and the Python <code>drrank_distribution.py</code> path use <strong>95%</strong> intervals (2.5%/97.5%). See <a href="19-posteriors.html#sec-credible-interval-levels" class="quarto-xref"><span>Section 20.4.4</span></a> in Chapter 19 for the branch-by-branch table; we retain the “95%” label here for consistency with the paper’s figures.</p>
+</div>
+</div>
+<p>The <code>fig_ranks()</code> function from the <code>drrank</code> package renders the report card. Each firm appears as a horizontal point-and-interval, sorted by its Condorcet rank (the <span class="math inline">\(\lambda = 1\)</span> ILP assignment — empirically, the race baseline file <code>dump/ranking_results_log_dif_binary_race.csv</code> does produce 97 unique <code>grades_lamb1</code> values, giving a complete firm ordering; see the note after Figure 14 for the gender case, which has one residual tie). Background shading distinguishes the three grade groups, and firm labels appear along the vertical axis:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fig_ranks(ranking <span class="op">=</span> ranking.drop([<span class="st">'lci'</span>,<span class="st">'uci'</span>], axis<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>          posterior_features <span class="op">=</span> posteriors,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>          gradecol<span class="op">=</span><span class="st">'grades_lamb0.25'</span>, trans<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>          ylabels<span class="op">=</span><span class="st">'firm_name'</span>, ylabel_fontsize<span class="op">=</span><span class="dv">6</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>          reverse_labels<span class="op">=</span><span class="va">True</span>, addvline<span class="op">=</span>vline,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>          save_path<span class="op">=</span><span class="st">'figures/figure7.pdf'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-7-baseline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-7-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure7.png" class="img-fluid figure-img" style="width:90.0%"></p>
+<figcaption>Generated by <code>code/generate_figures.py</code>.</figcaption>
+</figure>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-7-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;24.1: Figure 7 — Baseline report card for race. Firms sorted by Condorcet rank, colored by optimal grade at <span class="math inline">\(\lambda = 0.25\)</span>. Three grades emerge. Horizontal bars show 95% posterior credible intervals. Non-contractor firms are displayed with gray labels.
+</figcaption>
+</figure>
+</div>
+<p>The visual structure makes several patterns immediately apparent. The two grade-1 firms sit at the top with posterior means well separated from the rest of the distribution. The 14 grade-3 firms cluster at the bottom with credible intervals that overlap substantially with one another but are clearly separated from the middle group. The large grade-2 block in between contains firms whose credible intervals overlap extensively, confirming that the data do not support finer distinctions among them at the 80% confidence level.</p>
+</section>
+</section>
+<section id="sec-conditional-dr" class="level2" data-number="24.3">
+<h2 data-number="24.3" class="anchored" data-anchor-id="sec-conditional-dr"><span class="header-section-number">24.3</span> Conditional Discordance Rates</h2>
+<p>The aggregate DR of 3.9% summarizes reliability across all between-grade pairs, but it does not reveal whether some grade boundaries are more reliable than others. The conditional discordance rate matrix <span class="math inline">\(\text{DR}_{g,g'}\)</span> decomposes the aggregate statistic into pairwise components. For each pair of grades <span class="math inline">\((g, g')\)</span> with <span class="math inline">\(g &gt; g'\)</span>, the conditional DR measures the fraction of firm pairs — one from each grade — where the higher-graded firm actually discriminates more according to the posterior:</p>
+<p><span class="math display">\[
+\text{DR}_{g,g'} = \frac{\sum_{i \in g} \sum_{j \in g'} \pi_{ij}}{\sum_{i \in g} \sum_{j \in g'} (\pi_{ij} + \pi_{ji})}
+\]</span></p>
+<p>where <span class="math inline">\(\pi_{ij}\)</span> is the posterior probability that firm <span class="math inline">\(i\)</span> discriminates more than firm <span class="math inline">\(j\)</span>, and the sum runs over all pairs with one firm in each grade. The script computes this lower triangular matrix for the baseline race model:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> <span class="st">'grades_lamb0.25'</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ranks <span class="op">=</span> ranking[group].values</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="vs">r'</span><span class="dv">$\b</span><span class="vs">igstar</span><span class="dv">$</span><span class="vs">'</span><span class="op">*</span>c <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(ranking[group].unique())<span class="op">+</span><span class="dv">1</span>)]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame(columns<span class="op">=</span>labels, index<span class="op">=</span>labels)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r1 <span class="kw">in</span> <span class="bu">set</span>(ranks):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r2 <span class="kw">in</span> <span class="bu">set</span>(ranks):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> r1 <span class="op">&gt;</span> r2:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            results.loc[labels[r1<span class="op">-</span><span class="dv">1</span>], labels[r2<span class="op">-</span><span class="dv">1</span>]] <span class="op">=</span> (</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                np.<span class="bu">sum</span>(pis[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2]) <span class="op">/</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                (np.<span class="bu">sum</span>(pis[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2]) <span class="op">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                 np.<span class="bu">sum</span>(pis.T[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each entry can be converted to a Bayes factor measuring the evidence in favor of the grade ordering being correct:</p>
+<p><span class="math display">\[
+\text{BF}_{g,g'} = \frac{1 - \text{DR}_{g,g'}}{\text{DR}_{g,g'}}
+\]</span></p>
+<p>A conditional DR of 0.05 corresponds to a Bayes factor of 19:1 — strong evidence that the grade assignment is reliable for that particular pair. The baseline race model’s DR matrix (Figure 10a, displayed in Chapter 22) confirms that all pairwise conditional DRs remain well below the 20% threshold implied by <span class="math inline">\(\lambda = 0.25\)</span>. The boundary between grades 1 and 3 (the extremes) has the lowest conditional DR, as expected: firms at opposite ends of the distribution are easiest to distinguish. The boundary between adjacent grades (1–2 and 2–3) has slightly higher conditional DRs but still well within the reliability guarantee.</p>
+</section>
+<section id="sec-gender-baseline" class="level2" data-number="24.4">
+<h2 data-number="24.4" class="anchored" data-anchor-id="sec-gender-baseline"><span class="header-section-number">24.4</span> Gender Baseline Report Card</h2>
+<p>The gender baseline model at <span class="math inline">\(\lambda = 0.25\)</span> produces <strong>4 grades</strong>, one more than the race model. The grade composition is:</p>
+<ul>
+<li><strong>Grade 1</strong> (worst, <span class="math inline">\(\bigstar\)</span>): 1 firm with the largest estimated gender gap.</li>
+<li><strong>Grade 2</strong> (<span class="math inline">\(\bigstar\bigstar\)</span>): 3 firms with moderate gender gaps favoring male applicants.</li>
+<li><strong>Grade 3</strong> (<span class="math inline">\(\bigstar\bigstar\bigstar\)</span>): 89 firms forming the large middle group with small or negligible gender gaps.</li>
+<li><strong>Grade 4</strong> (best, <span class="math inline">\(\bigstar\bigstar\bigstar\bigstar\)</span>): 4 firms that appear to favor female applicants.</li>
+</ul>
+<p>The gender results differ from race in two important respects. First, most firms show negligible gender contact-rate differences — the 89-firm grade-3 block has posterior means clustered near zero, and many credible intervals cross zero. Second, the distribution is two-sided: while a few firms show a clear preference for male-named applicants, a small group at the other end shows preference for female-named applicants. The vertical line at zero in Figure 14 highlights this symmetry.</p>
+<p>The summary statistics confirm both lower discrimination levels and lower statistical power for gender:</p>
+<ul>
+<li><strong>DR = 1.8%</strong>: even lower than the race model, reflecting the fact that most firms are concentrated in a single grade.</li>
+<li><strong><span class="math inline">\(\bar{\tau} = 0.121\)</span></strong>: the four grades capture less rank variation than the three race grades, because there is less systematic variation to capture.</li>
+</ul>
+<section id="figure-14-gender-baseline-report-card" class="level3" data-number="24.4.1">
+<h3 data-number="24.4.1" class="anchored" data-anchor-id="figure-14-gender-baseline-report-card"><span class="header-section-number">24.4.1</span> Figure 14: gender baseline report card</h3>
+<div id="fig-14-baseline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-14-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/figure14.png" class="img-fluid figure-img" style="width:90.0%"></p>
+<figcaption>Generated by <code>code/generate_figures.py</code>.</figcaption>
+</figure>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-14-baseline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;24.2: Figure 14 — Baseline report card for gender. Firms sorted by Condorcet rank, colored by optimal grade at <span class="math inline">\(\lambda = 0.25\)</span>. Four grades emerge. A dashed vertical line at zero marks the point of no gender preference.
+</figcaption>
+</figure>
+</div>
+<p>The dominant visual feature is the large grade-3 block, which contains nearly all firms. The single grade-1 firm and the three grade-2 firms stand out at the top with substantially higher posterior means. At the bottom, four firms receive grade 4, with posterior means below those of the main group. The dashed line at zero provides a benchmark: firms to its right show estimated preference for male applicants, while firms to its left show preference for female applicants.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Gender Condorcet rank has a residual tie
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Unlike the race baseline, the gender baseline file <code>dump/ranking_results_log_dif_binary_gender.csv</code> has only <strong>96 unique</strong> <code>grades_lamb1</code> values for its 97 firms: one pair of firms remains tied even at the Condorcet endpoint. This is not a bug — the paper itself notes (aer_v3.tex:251-257) that transitivity constraints can force ties at <span class="math inline">\(\lambda = 1\)</span> when the posterior pairwise probabilities are exactly balanced for some triple. Treat the Condorcet “rank” in Figure 14 as the finest assignment the optimizer produces, not as a guaranteed strict permutation.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-print-results" class="level2" data-number="24.5">
+<h2 data-number="24.5" class="anchored" data-anchor-id="sec-print-results"><span class="header-section-number">24.5</span> <code>print_results.do</code> Walkthrough</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tier 2 Script
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <code>print_results.do</code> Stata script is a data assembly and formatting step that merges multiple intermediate files into the complete firm-level report card tables.</p>
+</div>
+</div>
+<p>The script produces Table F5 (race) and Table F6 (gender), which serve as the definitive firm-level report cards in the paper’s appendix. For each protected characteristic, the script performs three merges:</p>
+<ol type="1">
+<li><strong>Firm names</strong> from <code>dump/formatted_firm_names.csv</code>, providing human-readable labels.</li>
+<li><strong>Baseline grades</strong> from <code>dump/ranking_results_log_dif_binary_{grp}.csv</code>, including the <span class="math inline">\(\lambda = 0.25\)</span> grade (<code>grade25</code>), the Condorcet rank (<code>grade1</code>), posterior means, and the shipped <code>lci</code> / <code>uci</code> columns.</li>
+<li><strong>Industry model grades</strong> from <code>dump/ranking_results_industry_rfe_binary_{grp}.csv</code>, providing the corresponding industry-adjusted quantities (<code>grade25_ind</code>, <code>grade1_ind</code>, <code>ind_post_mean_beta</code>, etc.).</li>
+</ol>
+<p>Note that <code>lci</code> / <code>uci</code> are the 5th and 95th percentiles of the one-level Matlab posterior (<code>get_posteriors.m:42-47</code>) — a <strong>nominal 90% credible interval</strong>, even though the paper’s figure captions label the plotted bars “95%” (see <a href="19-posteriors.html#sec-credible-interval-levels" class="quarto-xref"><span>Section 20.4.4</span></a> in Chapter 19).</p>
+<p>After merging, the script combines these with the raw callback estimates from <code>data/theta_estimates_{grp}.csv</code>, which contribute the firm’s White and Black (or male and female) callback rates (<code>pw</code>, <code>pb</code>), their standard errors, the log-difference estimate (<code>log_dif</code>), and the number of applications (<code>napps</code>). The final table is sorted by Condorcet rank and exported:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>* Load the binary grades</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">insheet</span> <span class="kw">using</span> dump/ranking_results_log_dif_binary_<span class="ot">`grp'</span>.csv, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">keep</span> obs_idx grades_lamb025 grades_lamb1 post_mean_beta lci uci</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> grades_lamb025 grade25</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">rename</span> grades_lamb1 grade1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">outsheet</span> <span class="kw">using</span> tables/tableF5.csv, <span class="kw">comma</span> <span class="kw">replace</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The resulting CSV files contain 19 columns per firm: <code>firm_name</code>, <code>sic_grouped_code</code>, <code>napps</code>, <code>pw</code>, <code>pw_se</code>, <code>pb</code>, <code>pb_se</code>, <code>log_dif</code>, <code>log_dif_se</code>, <code>post_mean_beta</code>, <code>lci</code>, <code>uci</code>, <code>grade25</code>, <code>grade1</code>, <code>ind_post_mean_beta</code>, <code>ind_lci</code>, <code>ind_uci</code>, <code>grade25_ind</code>, and <code>grade1_ind</code>. These tables allow readers to inspect any individual firm’s raw data, posterior estimate, and grade assignment under both model specifications.</p>
+<section id="pre-computed-tables" class="level3" data-number="24.5.1">
+<h3 data-number="24.5.1" class="anchored" data-anchor-id="pre-computed-tables"><span class="header-section-number">24.5.1</span> Pre-computed tables</h3>
+<p>The pre-computed tables are available at <code>tables/tableF5.csv</code> (race, 97 firms) and <code>tables/tableF6.csv</code> (gender, 97 firms). Each row corresponds to one firm, sorted by Condorcet rank. The <code>grade25</code> column gives the baseline report card grade at <span class="math inline">\(\lambda = 0.25\)</span>, while <code>grade25_ind</code> gives the industry random effects grade. The <code>post_mean_beta</code> column is the posterior mean of the firm’s discrimination parameter under the baseline model.</p>
+</section>
+</section>
+<section id="sec-federal-contractors" class="level2" data-number="24.6">
+<h2 data-number="24.6" class="anchored" data-anchor-id="sec-federal-contractors"><span class="header-section-number">24.6</span> Federal Contractor Status</h2>
+<p>An important policy dimension of the report cards is the federal contractor status of firms receiving poor grades. Federal contractors are subject to oversight by the Office of Federal Contract Compliance Programs (OFCCP), which enforces nondiscrimination requirements under Executive Order 11246. The file <code>dump/federal_contractors.csv</code> records the contractor status of each firm in the sample by <code>firm_id</code>.</p>
+<p>The <code>fig_ranks()</code> function incorporates contractor status directly into the visualization. After loading the <code>contractor</code> column from the <code>theta_estimates</code> data, the script passes it through to the plotting function:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add contractor status</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ranking[<span class="st">'contractor'</span>] <span class="op">=</span> data.contractor.values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Within <code>fig_ranks()</code>, non-contractor firms are displayed with gray label text, while federal contractors retain the default black labels:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">'contractor'</span> <span class="kw">in</span> df_plot.columns:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(ranking)):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> df_plot.loc[k, <span class="st">'contractor'</span>] <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            plt.gca().get_yticklabels()[k].set_color(<span class="st">"gray"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This visual convention allows readers to immediately identify which poorly graded firms are federal contractors and therefore subject to OFCCP compliance requirements. The finding that several firms receiving the worst grades are federal contractors raises questions about the effectiveness of existing compliance mechanisms. If OFCCP oversight were fully effective at preventing discrimination in hiring, one would not expect to see federal contractors concentrated among the most discriminatory firms.</p>
+</section>
+<section id="sec-baseline-summary" class="level2" data-number="24.7">
+<h2 data-number="24.7" class="anchored" data-anchor-id="sec-baseline-summary"><span class="header-section-number">24.7</span> Summary</h2>
+<p>The baseline report cards reveal meaningful differences in discrimination across firms, even without conditioning on industry affiliation. For race, the three-grade partition separates two highly discriminatory firms from a large middle group and a smaller group of firms with near-zero estimated racial gaps. The aggregate discordance rate of 3.9% provides a strong reliability guarantee: fewer than 1 in 25 between-grade pairs are misranked. For gender, four grades emerge, but the dominant pattern is one of negligible estimated gender gaps for most firms, with a handful of outliers in both directions.</p>
+<p>The paper draws a connection between these results and the traditional four-fifths rule used in disparate impact analysis <span class="citation" data-cites="KRW2024">(Section 6, <a href="references.html#ref-KRW2024" role="doc-biblioref">Kline et al. 2024</a>)</span>. The four-fifths rule flags firms whose minority callback rate falls below 80% of the majority rate. The optimal grading framework provides a more principled alternative: rather than applying a fixed threshold to noisy point estimates, it integrates over the full posterior distribution and produces grades with explicit reliability guarantees. The baseline report cards demonstrate that this approach yields substantively different conclusions from the four-fifths rule for many firms, particularly those with small sample sizes whose point estimates are unreliable.</p>
+<p>These baseline results provide the foundation for the industry effects extension in Chapter 24. By incorporating industry-level random effects, the model gains additional precision, enabling finer grading (4 grades for race instead of 3) while maintaining comparable reliability. The comparison between baseline and industry models — across the same firms — isolates the informational value of conditioning on industry affiliation.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./22-frontier.html" class="pagination-link" aria-label="Information-Reliability Frontier">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./24-report-cards-industry.html" class="pagination-link" aria-label="Industry Effects Report Cards">
+        <span class="nav-page-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Baseline Report Cards"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-baseline-overview}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the baseline report cards produced by the grade optimization framework developed in the preceding chapters. The optimal grade assignments from Chapter 21, combined with the posterior distributions from Chapter 19, yield concrete report cards that rank firms by their estimated discrimination and assign letter grades backed by statistical guarantees. The baseline model (<span class="in">`log_dif`</span>) uses no industry controls, making the grades a pure reflection of firm-level posterior means and the pairwise probability matrix. This chapter covers both race and gender report cards, the conditional discordance rate matrices that decompose reliability across grade pairs, and the Stata script that generates the full firm-level results tables.</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scripts <span class="pp">|</span> <span class="in">`generate_figures.py`</span> (report card sections), <span class="in">`print_results.do`</span> (Tables F5--F6) <span class="pp">|</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 6 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> Figure 7 (race baseline), Figure 14 (gender baseline), Tables F5, F6 <span class="pp">|</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> <span class="pp">|</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>: Chapter metadata {#tbl-baseline-meta}</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>The report cards are the policy-relevant output of the entire pipeline. While the frontier plots of Chapter 22 demonstrate that optimal grades dominate naive ranking methods in the abstract, Figures 7 and 14 present the actual grade assignments that a regulator or auditor would use. The <span class="in">`print_results.do`</span> script complements these figures by producing Tables F5 and F6, which list every firm alongside its callback rates, posterior mean, credible interval, and grade under both the baseline and industry models.</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## Race Baseline Report Card {#sec-race-baseline}</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>At $\lambda = 0.25$ --- the paper's baseline threshold requiring 80% pairwise posterior confidence --- the baseline race model produces **3 grades** across the 97 firms in the sample. The grade composition is heavily skewed:</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 1** (worst, $\bigstar$): 2 firms with the highest estimated racial discrimination.</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 2** (middle, $\bigstar\bigstar$): 81 firms forming the broad center of the distribution.</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 3** (best, $\bigstar\bigstar\bigstar$): 14 firms with the smallest estimated racial contact-rate gaps.</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>The between-grade differences are substantively meaningful. Firms in grade 1 have posterior mean contact-rate gaps of approximately 24 percentage points in favor of White applicants (the two firms average a posterior mean of 0.242). Firms in the best grade average a posterior mean of roughly 3 percentage points. The middle grade spans a wide range, with posterior means from about 0.05 to 0.19, reflecting the limited statistical power to separate these firms from one another at the 80% confidence threshold.</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>The aggregate summary statistics from <span class="in">`reporting_statistics.txt`</span> confirm the reliability of this assignment:</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**DR = 3.9%**: fewer than 1 in 25 between-grade firm pairs are misranked relative to their posterior ordering.</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\bar{\tau} = 0.207$**: the grade assignment captures roughly 21% of the posterior Kendall rank correlation.</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>The $R^2$ analog --- the fraction of between-firm variation in posterior means explained by the three-grade partition --- is approximately 25%. This means that the three grades account for a quarter of the variation in latent discrimination across the 97 firms, a substantial reduction given that only three categories are used.</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="fu">### Figure 7: race baseline report card</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="fu">### Interval level convention</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>The captions below refer to "95% credible intervals," following the paper's own figure labels. The actual nominal level depends on which archive branch produced the posterior file used to plot the figure: the one-level Matlab path uses **90%** intervals (5%/95% percentiles) while the two-level simulated Matlab path and the Python `drrank_distribution.py` path use **95%** intervals (2.5%/97.5%). See @sec-credible-interval-levels in Chapter 19 for the branch-by-branch table; we retain the "95%" label here for consistency with the paper's figures.</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>The <span class="in">`fig_ranks()`</span> function from the <span class="in">`drrank`</span> package renders the report card. Each firm appears as a horizontal point-and-interval, sorted by its Condorcet rank (the $\lambda = 1$ ILP assignment — empirically, the race baseline file <span class="in">`dump/ranking_results_log_dif_binary_race.csv`</span> does produce 97 unique <span class="in">`grades_lamb1`</span> values, giving a complete firm ordering; see the note after Figure 14 for the gender case, which has one residual tie). Background shading distinguishes the three grade groups, and firm labels appear along the vertical axis:</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>fig_ranks(ranking <span class="op">=</span> ranking.drop([<span class="st">'lci'</span>,<span class="st">'uci'</span>], axis<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>          posterior_features <span class="op">=</span> posteriors,</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>          gradecol<span class="op">=</span><span class="st">'grades_lamb0.25'</span>, trans<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>          ylabels<span class="op">=</span><span class="st">'firm_name'</span>, ylabel_fontsize<span class="op">=</span><span class="dv">6</span>,</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>          reverse_labels<span class="op">=</span><span class="va">True</span>, addvline<span class="op">=</span>vline,</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>          save_path<span class="op">=</span><span class="st">'figures/figure7.pdf'</span>)</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>::: {#fig-7-baseline}</span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a><span class="al">![Generated by `code/generate_figures.py`.](figures/figure7.png)</span>{width=90%}</span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>Figure 7 --- Baseline report card for race. Firms sorted by Condorcet rank, colored by optimal grade at $\lambda = 0.25$. Three grades emerge. Horizontal bars show 95% posterior credible intervals. Non-contractor firms are displayed with gray labels.</span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>The visual structure makes several patterns immediately apparent. The two grade-1 firms sit at the top with posterior means well separated from the rest of the distribution. The 14 grade-3 firms cluster at the bottom with credible intervals that overlap substantially with one another but are clearly separated from the middle group. The large grade-2 block in between contains firms whose credible intervals overlap extensively, confirming that the data do not support finer distinctions among them at the 80% confidence level.</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conditional Discordance Rates {#sec-conditional-dr}</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>The aggregate DR of 3.9% summarizes reliability across all between-grade pairs, but it does not reveal whether some grade boundaries are more reliable than others. The conditional discordance rate matrix $\text{DR}_{g,g'}$ decomposes the aggregate statistic into pairwise components. For each pair of grades $(g, g')$ with $g &gt; g'$, the conditional DR measures the fraction of firm pairs --- one from each grade --- where the higher-graded firm actually discriminates more according to the posterior:</span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>\text{DR}_{g,g'} = \frac{\sum_{i \in g} \sum_{j \in g'} \pi_{ij}}{\sum_{i \in g} \sum_{j \in g'} (\pi_{ij} + \pi_{ji})}</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>where $\pi_{ij}$ is the posterior probability that firm $i$ discriminates more than firm $j$, and the sum runs over all pairs with one firm in each grade. The script computes this lower triangular matrix for the baseline race model:</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> <span class="st">'grades_lamb0.25'</span></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>ranks <span class="op">=</span> ranking[group].values</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="vs">r'</span><span class="dv">$\b</span><span class="vs">igstar</span><span class="dv">$</span><span class="vs">'</span><span class="op">*</span>c <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(ranking[group].unique())<span class="op">+</span><span class="dv">1</span>)]</span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame(columns<span class="op">=</span>labels, index<span class="op">=</span>labels)</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r1 <span class="kw">in</span> <span class="bu">set</span>(ranks):</span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r2 <span class="kw">in</span> <span class="bu">set</span>(ranks):</span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> r1 <span class="op">&gt;</span> r2:</span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>            results.loc[labels[r1<span class="op">-</span><span class="dv">1</span>], labels[r2<span class="op">-</span><span class="dv">1</span>]] <span class="op">=</span> (</span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a>                np.<span class="bu">sum</span>(pis[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2]) <span class="op">/</span></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>                (np.<span class="bu">sum</span>(pis[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2]) <span class="op">+</span></span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>                 np.<span class="bu">sum</span>(pis.T[ranks <span class="op">==</span> r1,:][:,ranks <span class="op">==</span> r2])))</span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>Each entry can be converted to a Bayes factor measuring the evidence in favor of the grade ordering being correct:</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>\text{BF}_{g,g'} = \frac{1 - \text{DR}_{g,g'}}{\text{DR}_{g,g'}}</span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a>A conditional DR of 0.05 corresponds to a Bayes factor of 19:1 --- strong evidence that the grade assignment is reliable for that particular pair. The baseline race model's DR matrix (Figure 10a, displayed in Chapter 22) confirms that all pairwise conditional DRs remain well below the 20% threshold implied by $\lambda = 0.25$. The boundary between grades 1 and 3 (the extremes) has the lowest conditional DR, as expected: firms at opposite ends of the distribution are easiest to distinguish. The boundary between adjacent grades (1--2 and 2--3) has slightly higher conditional DRs but still well within the reliability guarantee.</span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a><span class="fu">## Gender Baseline Report Card {#sec-gender-baseline}</span></span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a>The gender baseline model at $\lambda = 0.25$ produces **4 grades**, one more than the race model. The grade composition is:</span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 1** (worst, $\bigstar$): 1 firm with the largest estimated gender gap.</span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 2** ($\bigstar\bigstar$): 3 firms with moderate gender gaps favoring male applicants.</span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 3** ($\bigstar\bigstar\bigstar$): 89 firms forming the large middle group with small or negligible gender gaps.</span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade 4** (best, $\bigstar\bigstar\bigstar\bigstar$): 4 firms that appear to favor female applicants.</span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>The gender results differ from race in two important respects. First, most firms show negligible gender contact-rate differences --- the 89-firm grade-3 block has posterior means clustered near zero, and many credible intervals cross zero. Second, the distribution is two-sided: while a few firms show a clear preference for male-named applicants, a small group at the other end shows preference for female-named applicants. The vertical line at zero in Figure 14 highlights this symmetry.</span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>The summary statistics confirm both lower discrimination levels and lower statistical power for gender:</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**DR = 1.8%**: even lower than the race model, reflecting the fact that most firms are concentrated in a single grade.</span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\bar{\tau} = 0.121$**: the four grades capture less rank variation than the three race grades, because there is less systematic variation to capture.</span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a><span class="fu">### Figure 14: gender baseline report card</span></span>
+<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a>::: {#fig-14-baseline}</span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="al">![Generated by `code/generate_figures.py`.](figures/figure14.png)</span>{width=90%}</span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a>Figure 14 --- Baseline report card for gender. Firms sorted by Condorcet rank, colored by optimal grade at $\lambda = 0.25$. Four grades emerge. A dashed vertical line at zero marks the point of no gender preference.</span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a>The dominant visual feature is the large grade-3 block, which contains nearly all firms. The single grade-1 firm and the three grade-2 firms stand out at the top with substantially higher posterior means. At the bottom, four firms receive grade 4, with posterior means below those of the main group. The dashed line at zero provides a benchmark: firms to its right show estimated preference for male applicants, while firms to its left show preference for female applicants.</span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a><span class="fu">### Gender Condorcet rank has a residual tie</span></span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a>Unlike the race baseline, the gender baseline file <span class="in">`dump/ranking_results_log_dif_binary_gender.csv`</span> has only **96 unique** <span class="in">`grades_lamb1`</span> values for its 97 firms: one pair of firms remains tied even at the Condorcet endpoint. This is not a bug — the paper itself notes (aer_v3.tex:251-257) that transitivity constraints can force ties at $\lambda = 1$ when the posterior pairwise probabilities are exactly balanced for some triple. Treat the Condorcet "rank" in Figure 14 as the finest assignment the optimizer produces, not as a guaranteed strict permutation.</span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## `print_results.do` Walkthrough {#sec-print-results}</span></span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a><span class="fu">### Tier 2 Script</span></span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>The <span class="in">`print_results.do`</span> Stata script is a data assembly and formatting step that merges multiple intermediate files into the complete firm-level report card tables.</span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>The script produces Table F5 (race) and Table F6 (gender), which serve as the definitive firm-level report cards in the paper's appendix. For each protected characteristic, the script performs three merges:</span>
+<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Firm names** from <span class="in">`dump/formatted_firm_names.csv`</span>, providing human-readable labels.</span>
+<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Baseline grades** from <span class="in">`dump/ranking_results_log_dif_binary_{grp}.csv`</span>, including the $\lambda = 0.25$ grade (<span class="in">`grade25`</span>), the Condorcet rank (<span class="in">`grade1`</span>), posterior means, and the shipped <span class="in">`lci`</span> / <span class="in">`uci`</span> columns.</span>
+<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Industry model grades** from <span class="in">`dump/ranking_results_industry_rfe_binary_{grp}.csv`</span>, providing the corresponding industry-adjusted quantities (<span class="in">`grade25_ind`</span>, <span class="in">`grade1_ind`</span>, <span class="in">`ind_post_mean_beta`</span>, etc.).</span>
+<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>Note that <span class="in">`lci`</span> / <span class="in">`uci`</span> are the 5th and 95th percentiles of the one-level Matlab posterior (<span class="in">`get_posteriors.m:42-47`</span>) --- a **nominal 90% credible interval**, even though the paper's figure captions label the plotted bars "95%" (see @sec-credible-interval-levels in Chapter 19).</span>
+<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a>After merging, the script combines these with the raw callback estimates from <span class="in">`data/theta_estimates_{grp}.csv`</span>, which contribute the firm's White and Black (or male and female) callback rates (<span class="in">`pw`</span>, <span class="in">`pb`</span>), their standard errors, the log-difference estimate (<span class="in">`log_dif`</span>), and the number of applications (<span class="in">`napps`</span>). The final table is sorted by Condorcet rank and exported:</span>
+<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a><span class="in">* Load the binary grades</span></span>
+<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a><span class="in">insheet using dump/ranking_results_log_dif_binary_`grp'.csv, comma clear</span></span>
+<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a><span class="in">keep obs_idx grades_lamb025 grades_lamb1 post_mean_beta lci uci</span></span>
+<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a><span class="in">rename grades_lamb025 grade25</span></span>
+<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a><span class="in">rename grades_lamb1 grade1</span></span>
+<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a><span class="in">outsheet using tables/tableF5.csv, comma replace</span></span>
+<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a>The resulting CSV files contain 19 columns per firm: <span class="in">`firm_name`</span>, <span class="in">`sic_grouped_code`</span>, <span class="in">`napps`</span>, <span class="in">`pw`</span>, <span class="in">`pw_se`</span>, <span class="in">`pb`</span>, <span class="in">`pb_se`</span>, <span class="in">`log_dif`</span>, <span class="in">`log_dif_se`</span>, <span class="in">`post_mean_beta`</span>, <span class="in">`lci`</span>, <span class="in">`uci`</span>, <span class="in">`grade25`</span>, <span class="in">`grade1`</span>, <span class="in">`ind_post_mean_beta`</span>, <span class="in">`ind_lci`</span>, <span class="in">`ind_uci`</span>, <span class="in">`grade25_ind`</span>, and <span class="in">`grade1_ind`</span>. These tables allow readers to inspect any individual firm's raw data, posterior estimate, and grade assignment under both model specifications.</span>
+<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a><span class="fu">### Pre-computed tables</span></span>
+<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a>The pre-computed tables are available at <span class="in">`tables/tableF5.csv`</span> (race, 97 firms) and <span class="in">`tables/tableF6.csv`</span> (gender, 97 firms). Each row corresponds to one firm, sorted by Condorcet rank. The <span class="in">`grade25`</span> column gives the baseline report card grade at $\lambda = 0.25$, while <span class="in">`grade25_ind`</span> gives the industry random effects grade. The <span class="in">`post_mean_beta`</span> column is the posterior mean of the firm's discrimination parameter under the baseline model.</span>
+<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a><span class="fu">## Federal Contractor Status {#sec-federal-contractors}</span></span>
+<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a>An important policy dimension of the report cards is the federal contractor status of firms receiving poor grades. Federal contractors are subject to oversight by the Office of Federal Contract Compliance Programs (OFCCP), which enforces nondiscrimination requirements under Executive Order 11246. The file <span class="in">`dump/federal_contractors.csv`</span> records the contractor status of each firm in the sample by <span class="in">`firm_id`</span>.</span>
+<span id="cb7-169"><a href="#cb7-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-170"><a href="#cb7-170" aria-hidden="true" tabindex="-1"></a>The <span class="in">`fig_ranks()`</span> function incorporates contractor status directly into the visualization. After loading the <span class="in">`contractor`</span> column from the <span class="in">`theta_estimates`</span> data, the script passes it through to the plotting function:</span>
+<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a><span class="co"># Add contractor status</span></span>
+<span id="cb7-174"><a href="#cb7-174" aria-hidden="true" tabindex="-1"></a>ranking[<span class="st">'contractor'</span>] <span class="op">=</span> data.contractor.values</span>
+<span id="cb7-175"><a href="#cb7-175" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-176"><a href="#cb7-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-177"><a href="#cb7-177" aria-hidden="true" tabindex="-1"></a>Within <span class="in">`fig_ranks()`</span>, non-contractor firms are displayed with gray label text, while federal contractors retain the default black labels:</span>
+<span id="cb7-178"><a href="#cb7-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-179"><a href="#cb7-179" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-180"><a href="#cb7-180" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">'contractor'</span> <span class="kw">in</span> df_plot.columns:</span>
+<span id="cb7-181"><a href="#cb7-181" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(ranking)):</span>
+<span id="cb7-182"><a href="#cb7-182" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> df_plot.loc[k, <span class="st">'contractor'</span>] <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb7-183"><a href="#cb7-183" aria-hidden="true" tabindex="-1"></a>            plt.gca().get_yticklabels()[k].set_color(<span class="st">"gray"</span>)</span>
+<span id="cb7-184"><a href="#cb7-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-185"><a href="#cb7-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-186"><a href="#cb7-186" aria-hidden="true" tabindex="-1"></a>This visual convention allows readers to immediately identify which poorly graded firms are federal contractors and therefore subject to OFCCP compliance requirements. The finding that several firms receiving the worst grades are federal contractors raises questions about the effectiveness of existing compliance mechanisms. If OFCCP oversight were fully effective at preventing discrimination in hiring, one would not expect to see federal contractors concentrated among the most discriminatory firms.</span>
+<span id="cb7-187"><a href="#cb7-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-188"><a href="#cb7-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-189"><a href="#cb7-189" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-baseline-summary}</span></span>
+<span id="cb7-190"><a href="#cb7-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-191"><a href="#cb7-191" aria-hidden="true" tabindex="-1"></a>The baseline report cards reveal meaningful differences in discrimination across firms, even without conditioning on industry affiliation. For race, the three-grade partition separates two highly discriminatory firms from a large middle group and a smaller group of firms with near-zero estimated racial gaps. The aggregate discordance rate of 3.9% provides a strong reliability guarantee: fewer than 1 in 25 between-grade pairs are misranked. For gender, four grades emerge, but the dominant pattern is one of negligible estimated gender gaps for most firms, with a handful of outliers in both directions.</span>
+<span id="cb7-192"><a href="#cb7-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-193"><a href="#cb7-193" aria-hidden="true" tabindex="-1"></a>The paper draws a connection between these results and the traditional four-fifths rule used in disparate impact analysis <span class="co">[</span><span class="ot">Section 6, @KRW2024</span><span class="co">]</span>. The four-fifths rule flags firms whose minority callback rate falls below 80% of the majority rate. The optimal grading framework provides a more principled alternative: rather than applying a fixed threshold to noisy point estimates, it integrates over the full posterior distribution and produces grades with explicit reliability guarantees. The baseline report cards demonstrate that this approach yields substantively different conclusions from the four-fifths rule for many firms, particularly those with small sample sizes whose point estimates are unreliable.</span>
+<span id="cb7-194"><a href="#cb7-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-195"><a href="#cb7-195" aria-hidden="true" tabindex="-1"></a>These baseline results provide the foundation for the industry effects extension in Chapter 24. By incorporating industry-level random effects, the model gains additional precision, enabling finer grading (4 grades for race instead of 3) while maintaining comparable reliability. The comparison between baseline and industry models --- across the same firms --- isolates the informational value of conditioning on industry affiliation.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

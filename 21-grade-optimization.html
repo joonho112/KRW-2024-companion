@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>22&nbsp; Grade Optimization Algorithm – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./22-frontier.html" rel="next">
+<link href="./parts/part6-reportcards.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./21-grade-optimization.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-grade-overview" id="toc-sec-grade-overview" class="nav-link active" data-scroll-target="#sec-grade-overview"><span class="header-section-number">22.1</span> Overview</a></li>
+  <li><a href="#sec-slurm-array" id="toc-sec-slurm-array" class="nav-link" data-scroll-target="#sec-slurm-array"><span class="header-section-number">22.2</span> SLURM Array Mechanism</a></li>
+  <li><a href="#sec-model-variants" id="toc-sec-model-variants" class="nav-link" data-scroll-target="#sec-model-variants"><span class="header-section-number">22.3</span> Three Model Variants</a></li>
+  <li><a href="#sec-pi-loading" id="toc-sec-pi-loading" class="nav-link" data-scroll-target="#sec-pi-loading"><span class="header-section-number">22.4</span> Pi Matrix Loading</a>
+  <ul class="collapse">
+  <li><a href="#antisymmetry-enforcement" id="toc-antisymmetry-enforcement" class="nav-link" data-scroll-target="#antisymmetry-enforcement"><span class="header-section-number">22.4.1</span> Antisymmetry enforcement</a></li>
+  </ul></li>
+  <li><a href="#sec-grade-computation" id="toc-sec-grade-computation" class="nav-link" data-scroll-target="#sec-grade-computation"><span class="header-section-number">22.5</span> Grade Computation via <code>drrank.fit()</code></a></li>
+  <li><a href="#sec-grade-output-files" id="toc-sec-grade-output-files" class="nav-link" data-scroll-target="#sec-grade-output-files"><span class="header-section-number">22.6</span> Output File Structure</a></li>
+  <li><a href="#sec-orig-sic" id="toc-sec-orig-sic" class="nav-link" data-scroll-target="#sec-orig-sic"><span class="header-section-number">22.7</span> Original SIC Grading</a></li>
+  <li><a href="#sec-combine-grades" id="toc-sec-combine-grades" class="nav-link" data-scroll-target="#sec-combine-grades"><span class="header-section-number">22.8</span> <code>combine_grades.py</code> Walkthrough</a></li>
+  <li><a href="#sec-grade-distribution" id="toc-sec-grade-distribution" class="nav-link" data-scroll-target="#sec-grade-distribution"><span class="header-section-number">22.9</span> Grade Distribution at <span class="math inline">\(\lambda = 0.25\)</span></a></li>
+  <li><a href="#sec-grade-summary" id="toc-sec-grade-summary" class="nav-link" data-scroll-target="#sec-grade-summary"><span class="header-section-number">22.10</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./21-grade-optimization.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-grade-overview" class="level2" data-number="22.1">
+<h2 data-number="22.1" class="anchored" data-anchor-id="sec-grade-overview"><span class="header-section-number">22.1</span> Overview</h2>
+<p>This chapter documents the grade assignment pipeline that transforms pairwise posterior probability matrices (Chapter 19) into letter grades for each firm. The grading algorithm solves an integer linear program (ILP) for each value of the tuning parameter <span class="math inline">\(\lambda\)</span>, which controls the trade-off between information loss and reliability (Chapters 3–4). The pipeline runs 606 independent optimizations across a SLURM cluster, producing a complete mapping from <span class="math inline">\(\lambda\)</span> to optimal grade assignments. Combined output files then feed into the figure-generation chapters (Chapters 22–24).</p>
+<div id="tbl-grade-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-grade-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;22.1: Chapter metadata
+</figcaption>
+<div aria-describedby="tbl-grade-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scripts</td>
+<td><code>generate_grades.py</code> (Tier 1), <code>combine_grades.py</code> (Tier 2)</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Sections 3 and 6 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td>606 per-<span class="math inline">\(\lambda\)</span> grade files in <code>dump/rankresults/</code>, 6 combined ranking files</td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The grading computation is the most computationally intensive Python step in the pipeline. Each ILP solve takes approximately 1–5 minutes depending on the number of firms, and the full grid of 101 <span class="math inline">\(\lambda\)</span> values across 3 models and 2 characteristics yields 606 independent optimizations. The SLURM array architecture parallelizes these solves across cluster nodes, making the total wall-clock time manageable despite the combinatorial nature of each individual problem.</p>
+</section>
+<section id="sec-slurm-array" class="level2" data-number="22.2">
+<h2 data-number="22.2" class="anchored" data-anchor-id="sec-slurm-array"><span class="header-section-number">22.2</span> SLURM Array Mechanism</h2>
+<p>The script <code>generate_grades.py</code> is designed to run as a SLURM array job. Each array task handles a single value of <span class="math inline">\(\lambda\)</span>, indexed by an integer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>it <span class="op">=</span> <span class="bu">int</span>(os.getenv(<span class="st">'SLURM_ARRAY_TASK_ID'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The SLURM submission script launches array tasks with indices 0 through 100. Each task converts its integer index to a <span class="math inline">\(\lambda\)</span> value by dividing by 100, so the array covers <span class="math inline">\(\lambda \in \{0.00, 0.01, 0.02, \ldots, 1.00\}\)</span>. This produces 101 evenly spaced values spanning the full range of the information–reliability trade-off parameter.</p>
+<p>The array architecture is essential because the 101 ILP solves for a given model–characteristic pair are entirely independent of one another. Different <span class="math inline">\(\lambda\)</span> values change the objective function weights but do not alter the constraint structure, so no communication between tasks is required. SLURM schedules these tasks across available nodes, and each task writes its output to a separate file. This embarrassingly parallel design allows the full <span class="math inline">\(\lambda\)</span> grid to be computed in approximately the time required for a single solve, given sufficient cluster resources.</p>
+</section>
+<section id="sec-model-variants" class="level2" data-number="22.3">
+<h2 data-number="22.3" class="anchored" data-anchor-id="sec-model-variants"><span class="header-section-number">22.3</span> Three Model Variants</h2>
+<p>Within each array task, the script loops over three model specifications:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model_names <span class="op">=</span> [<span class="st">'log_dif'</span>, <span class="st">'industry_rfe'</span>, <span class="st">'btwn'</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each model corresponds to a different treatment of industry effects in the deconvolution stage (Chapters 17–18), and consequently produces a different pairwise probability matrix:</p>
+<ul>
+<li><p><strong><code>log_dif</code> (baseline model):</strong> The deconvolution ignores industry affiliation and estimates a single prior distribution across all firms. The Pi matrix has dimension <span class="math inline">\(97 \times 97\)</span>, with one row and column per firm. This corresponds to the baseline columns in Table 3 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>.</p></li>
+<li><p><strong><code>industry_rfe</code> (industry random effects):</strong> The deconvolution includes industry random effects, allowing the prior mean to vary across industries while estimating a common within-industry variance. The Pi matrix is again <span class="math inline">\(97 \times 97\)</span>, but the pairwise probabilities now reflect industry-adjusted posteriors. This is the primary specification used in the paper’s report cards.</p></li>
+<li><p><strong><code>btwn</code> (between-industry model):</strong> Rather than grading individual firms, this model grades industry-level means. The Pi matrix is reduced to approximately <span class="math inline">\(19 \times 19\)</span> (one entry per industry), and the resulting grades characterize industries rather than firms. The smaller matrix makes each ILP solve substantially faster.</p></li>
+</ul>
+<p>The script also loops over two protected characteristics (<code>race</code> and <code>gender</code>) and two loss functions (<code>binary</code>), though only the binary loss is used in practice. This produces <span class="math inline">\(3 \times 2 = 6\)</span> model–characteristic combinations per <span class="math inline">\(\lambda\)</span> value.</p>
+</section>
+<section id="sec-pi-loading" class="level2" data-number="22.4">
+<h2 data-number="22.4" class="anchored" data-anchor-id="sec-pi-loading"><span class="header-section-number">22.4</span> Pi Matrix Loading</h2>
+<p>The pairwise probability matrix <span class="math inline">\(\Pi\)</span> is the sole data input to the grading optimization. Each entry <span class="math inline">\(\pi_{ij}\)</span> encodes the posterior probability that firm <span class="math inline">\(i\)</span> discriminates more than firm <span class="math inline">\(j\)</span>, computed in the posterior stage (Chapter 19). The loading logic selects the correct file based on the model variant:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">==</span> <span class="st">'log_dif'</span>:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_groupfx0_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> name <span class="op">==</span> <span class="st">'industry_rfe'</span>:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_groupfx1_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> name <span class="op">==</span> <span class="st">'btwn'</span>:</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_bar_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Subset to unique industry representatives</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The file naming convention follows from the deconvolution scripts: <code>Pi_groupfx0</code> corresponds to <code>group_fx=0</code> (baseline), <code>Pi_groupfx1</code> to <code>group_fx=1</code> (industry random effects), and <code>Pi_bar</code> to the between-industry aggregation. For the <code>btwn</code> model, the script subsets the matrix to retain only unique industry representative rows and columns, reducing the <span class="math inline">\(97 \times 97\)</span> matrix to the smaller industry-level matrix.</p>
+<section id="antisymmetry-enforcement" class="level3" data-number="22.4.1">
+<h3 data-number="22.4.1" class="anchored" data-anchor-id="antisymmetry-enforcement"><span class="header-section-number">22.4.1</span> Antisymmetry enforcement</h3>
+<p>After loading, the script enforces the theoretical constraint that <span class="math inline">\(\pi_{ij} + \pi_{ji} = 1\)</span> for all <span class="math inline">\(i \neq j\)</span>. This antisymmetry is a consequence of the definition — the probability that <span class="math inline">\(\theta_i &gt; \theta_j\)</span> and the probability that <span class="math inline">\(\theta_j &gt; \theta_i\)</span> must sum to one (ignoring the zero-probability event of exact equality). Due to numerical precision in the posterior computation, this identity may not hold exactly in the loaded matrix, so the script enforces it explicitly:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>upper_tri <span class="op">=</span> np.triu_indices(n, k<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p_ij.T[upper_tri] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> p_ij[upper_tri]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This overwrites the upper triangle of the transposed matrix with one minus the corresponding lower triangle entries, guaranteeing that the matrix satisfies <span class="math inline">\(\pi_{ji} = 1 - \pi_{ij}\)</span> exactly.</p>
+<p>Two additional adjustments handle edge cases. The diagonal entries are set to 0.5, reflecting the convention that a firm is equally likely to discriminate more or less than itself. Exact-zero entries are then replaced with <span class="math inline">\(10^{-7}\)</span> as a numerical-stability precaution. The grading loss is linear in the <span class="math inline">\(\pi_{ij}\)</span> entries, with no logarithmic terms, so this substitution is not required for correctness. It simply guards against the degenerate Gurobi coefficients that can arise from exact zeros in the sparse problem setup:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(p_ij, <span class="fl">0.5</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>p_ij[p_ij <span class="op">==</span> <span class="dv">0</span>] <span class="op">=</span> <span class="fl">1e-7</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="sec-grade-computation" class="level2" data-number="22.5">
+<h2 data-number="22.5" class="anchored" data-anchor-id="sec-grade-computation"><span class="header-section-number">22.5</span> Grade Computation via <code>drrank.fit()</code></h2>
+<p>With the cleaned Pi matrix in hand, the script calls the core optimization routine from the <code>drrank</code> package (Chapter 5):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>final_df <span class="op">=</span> fit(p_ij, it<span class="op">/</span><span class="dv">100</span>, add_cond<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>fit()</code> function encapsulates the full ILP pipeline documented in Chapters 3–5. Internally it performs three steps:</p>
+<ol type="1">
+<li>Call <code>clean_data()</code> (<code>drrank.py:23-56</code>) to copy the Pi matrix, overwrite the diagonal with zero, emit a warning if <code>p_ij</code> is not numerically equal to <code>1 - p_ij.T</code>, and convert the matrix to Gurobi coordinate form.</li>
+<li>Construct a Gurobi ILP model with binary assignment variables, transitivity constraints, and the <span class="math inline">\(\lambda\)</span>-weighted objective function.</li>
+<li>Solve the ILP to optimality using Gurobi’s branch-and-bound solver.</li>
+</ol>
+<p>Note that antisymmetry enforcement, the zero-to-<span class="math inline">\(\varepsilon\)</span> substitution, and the diagonal-0.5 fill are all handled upstream by <code>generate_grades.py</code> itself (<code>generate_grades.py:46,55-56</code>) <em>before</em> the matrix reaches <code>fit()</code> — <code>clean_data()</code> only checks symmetry, it does <strong>not</strong> repair it.</p>
+<p>The returned DataFrame is narrow: one row per firm, with columns <code>obs_idx</code> and the grade column for the current <span class="math inline">\(\lambda\)</span> (e.g.&nbsp;<code>grades_lamb0.25</code>). When <code>add_cond=True</code> (not used here), it also includes a column literally named <strong><code>condorcet_rank</code></strong> holding the dense rank of firms under the <span class="math inline">\(\lambda = 1\)</span> solve (see <code>drrank.py:195-214</code>). It does <strong>not</strong> store the objective function value, posterior means, raw estimates, or Gurobi solver diagnostics. On the <code>it == 0</code> iteration only, <code>generate_grades.py</code> appends those metadata columns to <code>final_df</code> before writing it to disk (see <code>generate_grades.py:62-80</code>); on every other iteration the file is written exactly as <code>fit()</code> returned it (see <a href="#sec-grade-output-files" class="quarto-xref"><span>Section 22.6</span></a>).</p>
+<p>The argument <code>it/100</code> converts the SLURM array index to the <span class="math inline">\(\lambda\)</span> parameter, which trades the discordance penalty against the rank-correlation reward in the Bayes-risk objective <span class="math inline">\((1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}\)</span> (the <span class="math inline">\(\lambda\)</span> mechanics are derived once in <a href="03-loss-risk.html#sec-role-lambda" class="quarto-xref"><span>Section 4.6</span></a>, Chapter 3). At <span class="math inline">\(\lambda = 1\)</span> the ILP returns its finest feasible assignment, the closest approximation to the Kemeny ranking it can produce, though transitivity constraints can still force residual ties (see the “Gender Condorcet rank has a residual tie” callout in Chapter 23 for the empirical count). The paper’s baseline results use <span class="math inline">\(\lambda = 0.25\)</span>, which produces a handful of grades for each specification: empirically 3 grades at the race baseline and similar small numbers elsewhere (see <a href="24-report-cards-industry.html#tbl-comparison-metrics" class="quarto-xref">Table&nbsp;<span>25.2</span></a> in Chapter 24).</p>
+<p>The <code>add_cond=False</code> flag controls whether the <span class="math inline">\(\lambda = 1\)</span> Condorcet grades are merged into the returned DataFrame as a separate <code>condorcet_rank</code> column. It does <strong>not</strong> skip the Condorcet solve itself: because the default <code>warmstart=True</code> is in effect, <code>report_cards()</code> still performs the <span class="math inline">\(\lambda = 1\)</span> solve to build the warmstart feasible point (see <code>drrank.py:122-127</code>). What <code>add_cond=False</code> actually suppresses is the post-solve merge step that adds the Condorcet dense rank as an extra output column (see <code>drrank.py:195-214</code>). The Condorcet column is only needed for the original-SIC robustness check (see <a href="#sec-orig-sic" class="quarto-xref"><span>Section 22.7</span></a> below), so skipping the merge keeps the 606 per-<span class="math inline">\(\lambda\)</span> output files narrow without changing the solver’s internal work.</p>
+</section>
+<section id="sec-grade-output-files" class="level2" data-number="22.6">
+<h2 data-number="22.6" class="anchored" data-anchor-id="sec-grade-output-files"><span class="header-section-number">22.6</span> Output File Structure</h2>
+<p>Each array task writes its results to a uniquely named file in the <code>dump/rankresults/</code> directory:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>final_df.to_csv(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'dump/rankresults/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        name, loss, char, it))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The naming convention is <code>ranking_results_{model}_{loss}_{char}_{lambda_index}.csv</code>, where <code>lambda_index</code> is the integer 0–100. For example, <code>ranking_results_industry_rfe_binary_race_25.csv</code> contains the grade assignments for the industry random effects model, race characteristic, at <span class="math inline">\(\lambda = 0.25\)</span>.</p>
+<p>The total file count follows directly from the combinatorics:</p>
+<p><span class="math display">\[
+3 \text{ models} \times 2 \text{ characteristics} \times 101\ \lambda\text{ values} = 606 \text{ files}
+\]</span></p>
+<p>Each <code>dump/rankresults/*.csv</code> file is a thin per-<span class="math inline">\(\lambda\)</span> slice: one row per firm (or per industry for the <code>btwn</code> model), keyed on <code>obs_idx</code>, with a single grade column <code>grades_lamb{lambda}</code>. The one exception is the <code>it == 0</code> file for each model, which is <strong>wide on disk</strong> — <code>generate_grades.py:62-80</code> appends <code>est</code>, <code>se</code>, <code>sic_combined</code>, <code>post_mean_beta</code>, <code>pmean_sq</code>, <code>lci</code>, and <code>uci</code> to <code>final_df</code> before writing, so the <span class="math inline">\(\lambda = 0\)</span> file carries the firm-level metadata that the downstream merge will pick up exactly once. The files are small (a few KB each) but numerous, reflecting the fine grid over <span class="math inline">\(\lambda\)</span>.</p>
+<p>A separate script, <code>combine_grades.py</code>, consumes the per-<span class="math inline">\(\lambda\)</span> files. For each <code>(model, loss, char)</code> triple it reads all 101 files, sets <code>obs_idx</code> as the index, and <code>pd.concat</code>s them column-wise into one wide DataFrame, written to <code>dump/ranking_results_{model}_{loss}_{char}.csv</code> (e.g.&nbsp;<code>ranking_results_log_dif_binary_race.csv</code>; <code>combine_grades.py:27-36</code>).</p>
+<p>Because the concatenation is on the <code>obs_idx</code> index, the metadata columns (<code>est</code>, <code>se</code>, <code>post_mean_beta</code>, <code>pmean_sq</code>, <code>lci</code>, <code>uci</code>, <code>sic_combined</code>) that <code>generate_grades.py:62-80</code> attached to the <span class="math inline">\(\lambda = 0\)</span> file ride along into the merged output exactly once, becoming the firm-level metadata that the report-card figures in Chapters 22–24 consume. The appended industry column is named <code>sic_combined</code> in the source — matching <code>data/theta_estimates_{race,gender}.csv</code>, not the <code>sic_grouped_code</code> used elsewhere in the firm dataset.</p>
+</section>
+<section id="sec-orig-sic" class="level2" data-number="22.7">
+<h2 data-number="22.7" class="anchored" data-anchor-id="sec-orig-sic"><span class="header-section-number">22.7</span> Original SIC Grading</h2>
+<p>A separate code block handles the robustness check using original SIC codes rather than the reclassified industry definitions. This block executes only when <span class="math inline">\(\lambda = 0.25\)</span> (i.e., <code>it == 25</code>), because the original-SIC comparison is reported only at the paper’s baseline <span class="math inline">\(\lambda\)</span>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> it <span class="op">==</span> <span class="dv">25</span>:</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    p_ij_orig <span class="op">=</span> pd.read_csv(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">'dump/Pi_groupfx1_</span><span class="sc">{}</span><span class="st">_orig_sic.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ... antisymmetry enforcement, cleaning ...</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    final_df_orig <span class="op">=</span> fit(p_ij_orig, it<span class="op">/</span><span class="dv">100</span>, add_cond<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    final_df_orig.to_csv(</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">'dump/ranking_results_industry_rfe_binary_</span><span class="sc">{}</span><span class="st">_orig_sic.csv'</span>.<span class="bu">format</span>(char))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>There are three key differences from the main pipeline. First, the Pi matrix comes from <code>Pi_groupfx1_{char}_orig_sic.csv</code>, which was computed using original SIC industry classifications rather than the paper’s reclassified groupings. Second, the Condorcet ranking is computed (<code>add_cond=True</code>), providing an additional comparison point. Third, the output is written to <code>dump/</code> rather than <code>dump/rankresults/</code>, since it is a single file rather than part of the <span class="math inline">\(\lambda\)</span> grid.</p>
+</section>
+<section id="sec-combine-grades" class="level2" data-number="22.8">
+<h2 data-number="22.8" class="anchored" data-anchor-id="sec-combine-grades"><span class="header-section-number">22.8</span> <code>combine_grades.py</code> Walkthrough</h2>
+<p>After all 101 array tasks complete, the script <code>combine_grades.py</code> aggregates the per-<span class="math inline">\(\lambda\)</span> files into combined DataFrames. This is a Tier 2 utility script that performs no optimization — it simply concatenates results.</p>
+<p>The script loops over all 6 model–characteristic combinations and concatenates the per-<span class="math inline">\(\lambda\)</span> files <strong>column-wise</strong> (not row-wise — each file already has one row per firm and a single grade column, so the goal is to put 101 grade columns side by side):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> model_names:</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> chars:</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        allg <span class="op">=</span> []</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> it <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">101</span>):</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> pd.read_csv(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                <span class="st">'dump/rankresults/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                    name, loss, char, it))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            allg.append(df)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        combined <span class="op">=</span> pd.concat(allg, axis<span class="op">=</span><span class="dv">1</span>).rename(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            columns<span class="op">=</span>{<span class="st">'grades_lamb1.0'</span>: <span class="st">'grades_lamb1'</span>})</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        combined.to_csv(</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">'dump/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(name, loss, char))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For each combination, the script reads all 101 per-<span class="math inline">\(\lambda\)</span> files from <code>dump/rankresults/</code>, concatenates them along <strong><code>axis=1</code></strong> so that each per-<span class="math inline">\(\lambda\)</span> grade column lands in its own column of the combined DataFrame, and renames the column produced by the <span class="math inline">\(\lambda = 1.0\)</span> file (which Python writes as <code>grades_lamb1.0</code>) to <code>grades_lamb1</code> for downstream consistency. The result is a wide table whose row count equals the number of firms (or industries for the <code>btwn</code> model) and whose column count is roughly <span class="math inline">\(1 + 101\)</span> (one identifier column plus one grade column per <span class="math inline">\(\lambda\)</span>). Row-wise concatenation would have produced a <span class="math inline">\(97 \times 101 = 9{,}797\)</span>-row long table instead, which is <strong>not</strong> what the downstream report-card figures expect. The 6 combined output files are:</p>
+<ul>
+<li><code>dump/ranking_results_log_dif_binary_race.csv</code></li>
+<li><code>dump/ranking_results_log_dif_binary_gender.csv</code></li>
+<li><code>dump/ranking_results_industry_rfe_binary_race.csv</code></li>
+<li><code>dump/ranking_results_industry_rfe_binary_gender.csv</code></li>
+<li><code>dump/ranking_results_btwn_binary_race.csv</code></li>
+<li><code>dump/ranking_results_btwn_binary_gender.csv</code></li>
+</ul>
+<p>These combined files serve as the primary input for the figure-generation scripts documented in Chapters 22–24. Each file contains the full <span class="math inline">\(\lambda\)</span>-indexed grade assignments, allowing downstream code to select any <span class="math inline">\(\lambda\)</span> value and visualize the resulting grade distribution without re-running the optimization.</p>
+</section>
+<section id="sec-grade-distribution" class="level2" data-number="22.9">
+<h2 data-number="22.9" class="anchored" data-anchor-id="sec-grade-distribution"><span class="header-section-number">22.9</span> Grade Distribution at <span class="math inline">\(\lambda = 0.25\)</span></h2>
+<p>The paper’s baseline results use <span class="math inline">\(\lambda = 0.25\)</span>, which balances information loss against reliability. At this <span class="math inline">\(\lambda\)</span>, the optimal grade structure varies across models and characteristics.</p>
+<p><strong>Race, baseline model (<code>log_dif</code>):</strong> The ILP assigns 3 grades to the 97 firms. The actual distribution from <code>dump/ranking_results_log_dif_binary_race.csv</code> at <span class="math inline">\(\lambda = 0.25\)</span> is <strong>2 / 81 / 14</strong>: 2 firms in Grade 1 (the worst, with the highest estimated discrimination), 81 firms in Grade 2 (the broad middle), and 14 firms in Grade 3 (the best, with the smallest gaps). The mass concentrates in the middle grade because the posterior distributions of most firms overlap substantially under the baseline model — the optimizer can only confidently separate the 2 most discriminatory and the 14 least discriminatory firms from the bulk.</p>
+<p><strong>Race, industry random effects (<code>industry_rfe</code>):</strong> With industry-adjusted posteriors, the optimizer finds more structure, assigning 4 grades to the 97 firms. The actual distribution from <code>dump/ranking_results_industry_rfe_binary_race.csv</code> at <span class="math inline">\(\lambda = 0.25\)</span> is <strong>9 / 17 / 60 / 11</strong>: the worst grade now contains 9 firms (up from 2 in the baseline), the middle Grade 3 still holds the largest block (60 firms), and Grade 4 (the best, 11 firms) is roughly comparable to the baseline’s Grade 3. The additional grade arises because controlling for industry effects sharpens the posterior distributions, allowing the optimizer to make finer distinctions while maintaining reliability.</p>
+<p><strong>Gender, baseline (<code>log_dif</code>):</strong> From <code>dump/ranking_results_log_dif_binary_gender.csv</code> at <span class="math inline">\(\lambda = 0.25\)</span>, the distribution is <strong>1 / 3 / 89 / 4</strong> across 4 grades for the 97 firms — even more concentrated in the middle than the race baseline, reflecting the smaller and noisier gender contact gaps. The industry random-effects model for gender produces 5 grades distributed <strong>1 / 2 / 88 / 3 / 3</strong>.</p>
+<p>The between-industry model (<code>btwn</code>) grades approximately 19 industries rather than 97 firms. With fewer units to classify, the ILP typically finds a different number of optimal grades, and the computational cost per solve is substantially lower.</p>
+</section>
+<section id="sec-grade-summary" class="level2" data-number="22.10">
+<h2 data-number="22.10" class="anchored" data-anchor-id="sec-grade-summary"><span class="header-section-number">22.10</span> Summary</h2>
+<p>The grade assignment pipeline translates the continuous posterior information from Chapter 19 into discrete letter grades through constrained optimization. The key architectural features are:</p>
+<ol type="1">
+<li><p><strong>SLURM array parallelism.</strong> Each of the 101 <span class="math inline">\(\lambda\)</span> values is processed as an independent array task, enabling the full grid of <span class="math inline">\(3 \times 2 \times 101 = 606\)</span> optimizations to run in parallel across cluster nodes. Each individual ILP solve takes approximately 1–5 minutes depending on the firm count (97 for firm-level models, approximately 19 for the between-industry model).</p></li>
+<li><p><strong>Three model variants.</strong> The baseline, industry random effects, and between-industry models each contribute a different perspective on discrimination patterns. The Pi matrices differ in both construction and dimension, but the optimization machinery is identical.</p></li>
+<li><p><strong>Pi matrix preprocessing.</strong> Antisymmetry enforcement, diagonal normalization, and zero replacement ensure that the input to <code>drrank.fit()</code> satisfies the theoretical constraints required by the ILP formulation.</p></li>
+<li><p><strong>Two-stage output.</strong> The per-<span class="math inline">\(\lambda\)</span> files in <code>dump/rankresults/</code> preserve the full granularity of the computation, while the combined files provide convenient single-file access for downstream figure generation (Chapters 22–24).</p></li>
+<li><p><strong>Original SIC robustness.</strong> A targeted check at <span class="math inline">\(\lambda = 0.25\)</span> verifies that the grade assignments are not sensitive to the choice of industry classification scheme.</p></li>
+</ol>
+<p>The combined output files produced by <code>combine_grades.py</code> represent the final data inputs to the visualization pipeline. Chapter 22 uses these files to construct the information–reliability frontier across the full <span class="math inline">\(\lambda\)</span> grid, Chapter 23 generates the baseline report card figures, and Chapter 24 produces the industry-adjusted report cards that form the paper’s primary empirical contribution.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./parts/part6-reportcards.html" class="pagination-link" aria-label="Report Cards">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Report Cards</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./22-frontier.html" class="pagination-link" aria-label="Information-Reliability Frontier">
+        <span class="nav-page-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Grade Optimization Algorithm"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-grade-overview}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the grade assignment pipeline that transforms pairwise posterior probability matrices (Chapter 19) into letter grades for each firm. The grading algorithm solves an integer linear program (ILP) for each value of the tuning parameter $\lambda$, which controls the trade-off between information loss and reliability (Chapters 3--4). The pipeline runs 606 independent optimizations across a SLURM cluster, producing a complete mapping from $\lambda$ to optimal grade assignments. Combined output files then feed into the figure-generation chapters (Chapters 22--24).</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scripts <span class="pp">|</span> <span class="in">`generate_grades.py`</span> (Tier 1), <span class="in">`combine_grades.py`</span> (Tier 2) <span class="pp">|</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Sections 3 and 6 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> 606 per-$\lambda$ grade files in <span class="in">`dump/rankresults/`</span>, 6 combined ranking files <span class="pp">|</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> <span class="pp">|</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>: Chapter metadata {#tbl-grade-meta}</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>The grading computation is the most computationally intensive Python step in the pipeline. Each ILP solve takes approximately 1--5 minutes depending on the number of firms, and the full grid of 101 $\lambda$ values across 3 models and 2 characteristics yields 606 independent optimizations. The SLURM array architecture parallelizes these solves across cluster nodes, making the total wall-clock time manageable despite the combinatorial nature of each individual problem.</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## SLURM Array Mechanism {#sec-slurm-array}</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>The script <span class="in">`generate_grades.py`</span> is designed to run as a SLURM array job. Each array task handles a single value of $\lambda$, indexed by an integer:</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>it <span class="op">=</span> <span class="bu">int</span>(os.getenv(<span class="st">'SLURM_ARRAY_TASK_ID'</span>))</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>The SLURM submission script launches array tasks with indices 0 through 100. Each task converts its integer index to a $\lambda$ value by dividing by 100, so the array covers $\lambda \in <span class="sc">\{</span>0.00, 0.01, 0.02, \ldots, 1.00<span class="sc">\}</span>$. This produces 101 evenly spaced values spanning the full range of the information--reliability trade-off parameter.</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>The array architecture is essential because the 101 ILP solves for a given model--characteristic pair are entirely independent of one another. Different $\lambda$ values change the objective function weights but do not alter the constraint structure, so no communication between tasks is required. SLURM schedules these tasks across available nodes, and each task writes its output to a separate file. This embarrassingly parallel design allows the full $\lambda$ grid to be computed in approximately the time required for a single solve, given sufficient cluster resources.</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a><span class="fu">## Three Model Variants {#sec-model-variants}</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>Within each array task, the script loops over three model specifications:</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>model_names <span class="op">=</span> [<span class="st">'log_dif'</span>, <span class="st">'industry_rfe'</span>, <span class="st">'btwn'</span>]</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>Each model corresponds to a different treatment of industry effects in the deconvolution stage (Chapters 17--18), and consequently produces a different pairwise probability matrix:</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`log_dif` (baseline model):** The deconvolution ignores industry affiliation and estimates a single prior distribution across all firms. The Pi matrix has dimension $97 \times 97$, with one row and column per firm. This corresponds to the baseline columns in Table 3 of @KRW2024.</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`industry_rfe` (industry random effects):** The deconvolution includes industry random effects, allowing the prior mean to vary across industries while estimating a common within-industry variance. The Pi matrix is again $97 \times 97$, but the pairwise probabilities now reflect industry-adjusted posteriors. This is the primary specification used in the paper's report cards.</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`btwn` (between-industry model):** Rather than grading individual firms, this model grades industry-level means. The Pi matrix is reduced to approximately $19 \times 19$ (one entry per industry), and the resulting grades characterize industries rather than firms. The smaller matrix makes each ILP solve substantially faster.</span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>The script also loops over two protected characteristics (<span class="in">`race`</span> and <span class="in">`gender`</span>) and two loss functions (<span class="in">`binary`</span>), though only the binary loss is used in practice. This produces $3 \times 2 = 6$ model--characteristic combinations per $\lambda$ value.</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pi Matrix Loading {#sec-pi-loading}</span></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>The pairwise probability matrix $\Pi$ is the sole data input to the grading optimization. Each entry $\pi_{ij}$ encodes the posterior probability that firm $i$ discriminates more than firm $j$, computed in the posterior stage (Chapter 19). The loading logic selects the correct file based on the model variant:</span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> name <span class="op">==</span> <span class="st">'log_dif'</span>:</span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_groupfx0_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> name <span class="op">==</span> <span class="st">'industry_rfe'</span>:</span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_groupfx1_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> name <span class="op">==</span> <span class="st">'btwn'</span>:</span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a>    p_ij <span class="op">=</span> pd.read_csv(<span class="st">'dump/Pi_bar_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a>                        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Subset to unique industry representatives</span></span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>The file naming convention follows from the deconvolution scripts: <span class="in">`Pi_groupfx0`</span> corresponds to <span class="in">`group_fx=0`</span> (baseline), <span class="in">`Pi_groupfx1`</span> to <span class="in">`group_fx=1`</span> (industry random effects), and <span class="in">`Pi_bar`</span> to the between-industry aggregation. For the <span class="in">`btwn`</span> model, the script subsets the matrix to retain only unique industry representative rows and columns, reducing the $97 \times 97$ matrix to the smaller industry-level matrix.</span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a><span class="fu">### Antisymmetry enforcement</span></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>After loading, the script enforces the theoretical constraint that $\pi_{ij} + \pi_{ji} = 1$ for all $i \neq j$. This antisymmetry is a consequence of the definition --- the probability that $\theta_i &gt; \theta_j$ and the probability that $\theta_j &gt; \theta_i$ must sum to one (ignoring the zero-probability event of exact equality). Due to numerical precision in the posterior computation, this identity may not hold exactly in the loaded matrix, so the script enforces it explicitly:</span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>upper_tri <span class="op">=</span> np.triu_indices(n, k<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a>p_ij.T[upper_tri] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> p_ij[upper_tri]</span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a>This overwrites the upper triangle of the transposed matrix with one minus the corresponding lower triangle entries, guaranteeing that the matrix satisfies $\pi_{ji} = 1 - \pi_{ij}$ exactly.</span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a>Two additional adjustments handle edge cases. The diagonal entries are set to 0.5, reflecting the convention that a firm is equally likely to discriminate more or less than itself. Exact-zero entries are then replaced with $10^{-7}$ as a numerical-stability precaution. The grading loss is linear in the $\pi_{ij}$ entries, with no logarithmic terms, so this substitution is not required for correctness. It simply guards against the degenerate Gurobi coefficients that can arise from exact zeros in the sparse problem setup:</span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(p_ij, <span class="fl">0.5</span>)</span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a>p_ij[p_ij <span class="op">==</span> <span class="dv">0</span>] <span class="op">=</span> <span class="fl">1e-7</span></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grade Computation via `drrank.fit()` {#sec-grade-computation}</span></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a>With the cleaned Pi matrix in hand, the script calls the core optimization routine from the <span class="in">`drrank`</span> package (Chapter 5):</span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a>final_df <span class="op">=</span> fit(p_ij, it<span class="op">/</span><span class="dv">100</span>, add_cond<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a>The <span class="in">`fit()`</span> function encapsulates the full ILP pipeline documented in Chapters 3--5. Internally it performs three steps:</span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Call <span class="in">`clean_data()`</span> (<span class="in">`drrank.py:23-56`</span>) to copy the Pi matrix, overwrite the diagonal with zero, emit a warning if <span class="in">`p_ij`</span> is not numerically equal to <span class="in">`1 - p_ij.T`</span>, and convert the matrix to Gurobi coordinate form.</span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Construct a Gurobi ILP model with binary assignment variables, transitivity constraints, and the $\lambda$-weighted objective function.</span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Solve the ILP to optimality using Gurobi's branch-and-bound solver.</span>
+<span id="cb10-104"><a href="#cb10-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-105"><a href="#cb10-105" aria-hidden="true" tabindex="-1"></a>Note that antisymmetry enforcement, the zero-to-$\varepsilon$ substitution, and the diagonal-0.5 fill are all handled upstream by <span class="in">`generate_grades.py`</span> itself (<span class="in">`generate_grades.py:46,55-56`</span>) *before* the matrix reaches `fit()` --- `clean_data()` only checks symmetry, it does **not** repair it.</span>
+<span id="cb10-106"><a href="#cb10-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-107"><a href="#cb10-107" aria-hidden="true" tabindex="-1"></a>The returned DataFrame is narrow: one row per firm, with columns <span class="in">`obs_idx`</span> and the grade column for the current $\lambda$ (e.g. <span class="in">`grades_lamb0.25`</span>). When <span class="in">`add_cond=True`</span> (not used here), it also includes a column literally named **`condorcet_rank`** holding the dense rank of firms under the $\lambda = 1$ solve (see `drrank.py:195-214`). It does **not** store the objective function value, posterior means, raw estimates, or Gurobi solver diagnostics. On the <span class="in">`it == 0`</span> iteration only, <span class="in">`generate_grades.py`</span> appends those metadata columns to <span class="in">`final_df`</span> before writing it to disk (see <span class="in">`generate_grades.py:62-80`</span>); on every other iteration the file is written exactly as <span class="in">`fit()`</span> returned it (see @sec-grade-output-files).</span>
+<span id="cb10-108"><a href="#cb10-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-109"><a href="#cb10-109" aria-hidden="true" tabindex="-1"></a>The argument <span class="in">`it/100`</span> converts the SLURM array index to the $\lambda$ parameter, which trades the discordance penalty against the rank-correlation reward in the Bayes-risk objective $(1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}$ (the $\lambda$ mechanics are derived once in @sec-role-lambda, Chapter 3). At $\lambda = 1$ the ILP returns its finest feasible assignment, the closest approximation to the Kemeny ranking it can produce, though transitivity constraints can still force residual ties (see the "Gender Condorcet rank has a residual tie" callout in Chapter 23 for the empirical count). The paper's baseline results use $\lambda = 0.25$, which produces a handful of grades for each specification: empirically 3 grades at the race baseline and similar small numbers elsewhere (see @tbl-comparison-metrics in Chapter 24).</span>
+<span id="cb10-110"><a href="#cb10-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-111"><a href="#cb10-111" aria-hidden="true" tabindex="-1"></a>The <span class="in">`add_cond=False`</span> flag controls whether the $\lambda = 1$ Condorcet grades are merged into the returned DataFrame as a separate <span class="in">`condorcet_rank`</span> column. It does **not** skip the Condorcet solve itself: because the default <span class="in">`warmstart=True`</span> is in effect, <span class="in">`report_cards()`</span> still performs the $\lambda = 1$ solve to build the warmstart feasible point (see <span class="in">`drrank.py:122-127`</span>). What <span class="in">`add_cond=False`</span> actually suppresses is the post-solve merge step that adds the Condorcet dense rank as an extra output column (see <span class="in">`drrank.py:195-214`</span>). The Condorcet column is only needed for the original-SIC robustness check (see @sec-orig-sic below), so skipping the merge keeps the 606 per-$\lambda$ output files narrow without changing the solver's internal work.</span>
+<span id="cb10-112"><a href="#cb10-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-113"><a href="#cb10-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-114"><a href="#cb10-114" aria-hidden="true" tabindex="-1"></a><span class="fu">## Output File Structure {#sec-grade-output-files}</span></span>
+<span id="cb10-115"><a href="#cb10-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-116"><a href="#cb10-116" aria-hidden="true" tabindex="-1"></a>Each array task writes its results to a uniquely named file in the <span class="in">`dump/rankresults/`</span> directory:</span>
+<span id="cb10-117"><a href="#cb10-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-118"><a href="#cb10-118" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-119"><a href="#cb10-119" aria-hidden="true" tabindex="-1"></a>final_df.to_csv(</span>
+<span id="cb10-120"><a href="#cb10-120" aria-hidden="true" tabindex="-1"></a>    <span class="st">'dump/rankresults/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(</span>
+<span id="cb10-121"><a href="#cb10-121" aria-hidden="true" tabindex="-1"></a>        name, loss, char, it))</span>
+<span id="cb10-122"><a href="#cb10-122" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-123"><a href="#cb10-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-124"><a href="#cb10-124" aria-hidden="true" tabindex="-1"></a>The naming convention is <span class="in">`ranking_results_{model}_{loss}_{char}_{lambda_index}.csv`</span>, where <span class="in">`lambda_index`</span> is the integer 0--100. For example, <span class="in">`ranking_results_industry_rfe_binary_race_25.csv`</span> contains the grade assignments for the industry random effects model, race characteristic, at $\lambda = 0.25$.</span>
+<span id="cb10-125"><a href="#cb10-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-126"><a href="#cb10-126" aria-hidden="true" tabindex="-1"></a>The total file count follows directly from the combinatorics:</span>
+<span id="cb10-127"><a href="#cb10-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-128"><a href="#cb10-128" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-129"><a href="#cb10-129" aria-hidden="true" tabindex="-1"></a>3 \text{ models} \times 2 \text{ characteristics} \times 101\ \lambda\text{ values} = 606 \text{ files}</span>
+<span id="cb10-130"><a href="#cb10-130" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb10-131"><a href="#cb10-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-132"><a href="#cb10-132" aria-hidden="true" tabindex="-1"></a>Each <span class="in">`dump/rankresults/*.csv`</span> file is a thin per-$\lambda$ slice: one row per firm (or per industry for the <span class="in">`btwn`</span> model), keyed on <span class="in">`obs_idx`</span>, with a single grade column <span class="in">`grades_lamb{lambda}`</span>. The one exception is the <span class="in">`it == 0`</span> file for each model, which is **wide on disk** --- <span class="in">`generate_grades.py:62-80`</span> appends <span class="in">`est`</span>, <span class="in">`se`</span>, <span class="in">`sic_combined`</span>, <span class="in">`post_mean_beta`</span>, <span class="in">`pmean_sq`</span>, <span class="in">`lci`</span>, and <span class="in">`uci`</span> to <span class="in">`final_df`</span> before writing, so the $\lambda = 0$ file carries the firm-level metadata that the downstream merge will pick up exactly once. The files are small (a few KB each) but numerous, reflecting the fine grid over $\lambda$.</span>
+<span id="cb10-133"><a href="#cb10-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-134"><a href="#cb10-134" aria-hidden="true" tabindex="-1"></a>A separate script, <span class="in">`combine_grades.py`</span>, consumes the per-$\lambda$ files. For each <span class="in">`(model, loss, char)`</span> triple it reads all 101 files, sets <span class="in">`obs_idx`</span> as the index, and <span class="in">`pd.concat`</span>s them column-wise into one wide DataFrame, written to <span class="in">`dump/ranking_results_{model}_{loss}_{char}.csv`</span> (e.g. <span class="in">`ranking_results_log_dif_binary_race.csv`</span>; <span class="in">`combine_grades.py:27-36`</span>).</span>
+<span id="cb10-135"><a href="#cb10-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-136"><a href="#cb10-136" aria-hidden="true" tabindex="-1"></a>Because the concatenation is on the <span class="in">`obs_idx`</span> index, the metadata columns (<span class="in">`est`</span>, <span class="in">`se`</span>, <span class="in">`post_mean_beta`</span>, <span class="in">`pmean_sq`</span>, <span class="in">`lci`</span>, <span class="in">`uci`</span>, <span class="in">`sic_combined`</span>) that <span class="in">`generate_grades.py:62-80`</span> attached to the $\lambda = 0$ file ride along into the merged output exactly once, becoming the firm-level metadata that the report-card figures in Chapters 22--24 consume. The appended industry column is named <span class="in">`sic_combined`</span> in the source --- matching <span class="in">`data/theta_estimates_{race,gender}.csv`</span>, not the <span class="in">`sic_grouped_code`</span> used elsewhere in the firm dataset.</span>
+<span id="cb10-137"><a href="#cb10-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-138"><a href="#cb10-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-139"><a href="#cb10-139" aria-hidden="true" tabindex="-1"></a><span class="fu">## Original SIC Grading {#sec-orig-sic}</span></span>
+<span id="cb10-140"><a href="#cb10-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-141"><a href="#cb10-141" aria-hidden="true" tabindex="-1"></a>A separate code block handles the robustness check using original SIC codes rather than the reclassified industry definitions. This block executes only when $\lambda = 0.25$ (i.e., <span class="in">`it == 25`</span>), because the original-SIC comparison is reported only at the paper's baseline $\lambda$:</span>
+<span id="cb10-142"><a href="#cb10-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-143"><a href="#cb10-143" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-144"><a href="#cb10-144" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> it <span class="op">==</span> <span class="dv">25</span>:</span>
+<span id="cb10-145"><a href="#cb10-145" aria-hidden="true" tabindex="-1"></a>    p_ij_orig <span class="op">=</span> pd.read_csv(</span>
+<span id="cb10-146"><a href="#cb10-146" aria-hidden="true" tabindex="-1"></a>        <span class="st">'dump/Pi_groupfx1_</span><span class="sc">{}</span><span class="st">_orig_sic.csv'</span>.<span class="bu">format</span>(char),</span>
+<span id="cb10-147"><a href="#cb10-147" aria-hidden="true" tabindex="-1"></a>        header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb10-148"><a href="#cb10-148" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ... antisymmetry enforcement, cleaning ...</span></span>
+<span id="cb10-149"><a href="#cb10-149" aria-hidden="true" tabindex="-1"></a>    final_df_orig <span class="op">=</span> fit(p_ij_orig, it<span class="op">/</span><span class="dv">100</span>, add_cond<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-150"><a href="#cb10-150" aria-hidden="true" tabindex="-1"></a>    final_df_orig.to_csv(</span>
+<span id="cb10-151"><a href="#cb10-151" aria-hidden="true" tabindex="-1"></a>        <span class="st">'dump/ranking_results_industry_rfe_binary_</span><span class="sc">{}</span><span class="st">_orig_sic.csv'</span>.<span class="bu">format</span>(char))</span>
+<span id="cb10-152"><a href="#cb10-152" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-153"><a href="#cb10-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-154"><a href="#cb10-154" aria-hidden="true" tabindex="-1"></a>There are three key differences from the main pipeline. First, the Pi matrix comes from <span class="in">`Pi_groupfx1_{char}_orig_sic.csv`</span>, which was computed using original SIC industry classifications rather than the paper's reclassified groupings. Second, the Condorcet ranking is computed (<span class="in">`add_cond=True`</span>), providing an additional comparison point. Third, the output is written to <span class="in">`dump/`</span> rather than <span class="in">`dump/rankresults/`</span>, since it is a single file rather than part of the $\lambda$ grid.</span>
+<span id="cb10-155"><a href="#cb10-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-156"><a href="#cb10-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-157"><a href="#cb10-157" aria-hidden="true" tabindex="-1"></a><span class="fu">## `combine_grades.py` Walkthrough {#sec-combine-grades}</span></span>
+<span id="cb10-158"><a href="#cb10-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-159"><a href="#cb10-159" aria-hidden="true" tabindex="-1"></a>After all 101 array tasks complete, the script <span class="in">`combine_grades.py`</span> aggregates the per-$\lambda$ files into combined DataFrames. This is a Tier 2 utility script that performs no optimization --- it simply concatenates results.</span>
+<span id="cb10-160"><a href="#cb10-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-161"><a href="#cb10-161" aria-hidden="true" tabindex="-1"></a>The script loops over all 6 model--characteristic combinations and concatenates the per-$\lambda$ files **column-wise** (not row-wise — each file already has one row per firm and a single grade column, so the goal is to put 101 grade columns side by side):</span>
+<span id="cb10-162"><a href="#cb10-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-163"><a href="#cb10-163" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb10-164"><a href="#cb10-164" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> model_names:</span>
+<span id="cb10-165"><a href="#cb10-165" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> char <span class="kw">in</span> chars:</span>
+<span id="cb10-166"><a href="#cb10-166" aria-hidden="true" tabindex="-1"></a>        allg <span class="op">=</span> []</span>
+<span id="cb10-167"><a href="#cb10-167" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> it <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">101</span>):</span>
+<span id="cb10-168"><a href="#cb10-168" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> pd.read_csv(</span>
+<span id="cb10-169"><a href="#cb10-169" aria-hidden="true" tabindex="-1"></a>                <span class="st">'dump/rankresults/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(</span>
+<span id="cb10-170"><a href="#cb10-170" aria-hidden="true" tabindex="-1"></a>                    name, loss, char, it))</span>
+<span id="cb10-171"><a href="#cb10-171" aria-hidden="true" tabindex="-1"></a>            allg.append(df)</span>
+<span id="cb10-172"><a href="#cb10-172" aria-hidden="true" tabindex="-1"></a>        combined <span class="op">=</span> pd.concat(allg, axis<span class="op">=</span><span class="dv">1</span>).rename(</span>
+<span id="cb10-173"><a href="#cb10-173" aria-hidden="true" tabindex="-1"></a>            columns<span class="op">=</span>{<span class="st">'grades_lamb1.0'</span>: <span class="st">'grades_lamb1'</span>})</span>
+<span id="cb10-174"><a href="#cb10-174" aria-hidden="true" tabindex="-1"></a>        combined.to_csv(</span>
+<span id="cb10-175"><a href="#cb10-175" aria-hidden="true" tabindex="-1"></a>            <span class="st">'dump/ranking_results_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">_</span><span class="sc">{}</span><span class="st">.csv'</span>.<span class="bu">format</span>(name, loss, char))</span>
+<span id="cb10-176"><a href="#cb10-176" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb10-177"><a href="#cb10-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-178"><a href="#cb10-178" aria-hidden="true" tabindex="-1"></a>For each combination, the script reads all 101 per-$\lambda$ files from <span class="in">`dump/rankresults/`</span>, concatenates them along **`axis=1`** so that each per-$\lambda$ grade column lands in its own column of the combined DataFrame, and renames the column produced by the $\lambda = 1.0$ file (which Python writes as `grades_lamb1.0`) to `grades_lamb1` for downstream consistency. The result is a wide table whose row count equals the number of firms (or industries for the `btwn` model) and whose column count is roughly $1 + 101$ (one identifier column plus one grade column per $\lambda$). Row-wise concatenation would have produced a $97 \times 101 = 9{,}797$-row long table instead, which is **not** what the downstream report-card figures expect. The 6 combined output files are:</span>
+<span id="cb10-179"><a href="#cb10-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-180"><a href="#cb10-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_log_dif_binary_race.csv`</span></span>
+<span id="cb10-181"><a href="#cb10-181" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_log_dif_binary_gender.csv`</span></span>
+<span id="cb10-182"><a href="#cb10-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_industry_rfe_binary_race.csv`</span></span>
+<span id="cb10-183"><a href="#cb10-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_industry_rfe_binary_gender.csv`</span></span>
+<span id="cb10-184"><a href="#cb10-184" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_btwn_binary_race.csv`</span></span>
+<span id="cb10-185"><a href="#cb10-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dump/ranking_results_btwn_binary_gender.csv`</span></span>
+<span id="cb10-186"><a href="#cb10-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-187"><a href="#cb10-187" aria-hidden="true" tabindex="-1"></a>These combined files serve as the primary input for the figure-generation scripts documented in Chapters 22--24. Each file contains the full $\lambda$-indexed grade assignments, allowing downstream code to select any $\lambda$ value and visualize the resulting grade distribution without re-running the optimization.</span>
+<span id="cb10-188"><a href="#cb10-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-189"><a href="#cb10-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-190"><a href="#cb10-190" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grade Distribution at $\lambda = 0.25$ {#sec-grade-distribution}</span></span>
+<span id="cb10-191"><a href="#cb10-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-192"><a href="#cb10-192" aria-hidden="true" tabindex="-1"></a>The paper's baseline results use $\lambda = 0.25$, which balances information loss against reliability. At this $\lambda$, the optimal grade structure varies across models and characteristics.</span>
+<span id="cb10-193"><a href="#cb10-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-194"><a href="#cb10-194" aria-hidden="true" tabindex="-1"></a>**Race, baseline model (`log_dif`):** The ILP assigns 3 grades to the 97 firms. The actual distribution from `dump/ranking_results_log_dif_binary_race.csv` at $\lambda = 0.25$ is **2 / 81 / 14**: 2 firms in Grade 1 (the worst, with the highest estimated discrimination), 81 firms in Grade 2 (the broad middle), and 14 firms in Grade 3 (the best, with the smallest gaps). The mass concentrates in the middle grade because the posterior distributions of most firms overlap substantially under the baseline model — the optimizer can only confidently separate the 2 most discriminatory and the 14 least discriminatory firms from the bulk.</span>
+<span id="cb10-195"><a href="#cb10-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-196"><a href="#cb10-196" aria-hidden="true" tabindex="-1"></a>**Race, industry random effects (`industry_rfe`):** With industry-adjusted posteriors, the optimizer finds more structure, assigning 4 grades to the 97 firms. The actual distribution from `dump/ranking_results_industry_rfe_binary_race.csv` at $\lambda = 0.25$ is **9 / 17 / 60 / 11**: the worst grade now contains 9 firms (up from 2 in the baseline), the middle Grade 3 still holds the largest block (60 firms), and Grade 4 (the best, 11 firms) is roughly comparable to the baseline's Grade 3. The additional grade arises because controlling for industry effects sharpens the posterior distributions, allowing the optimizer to make finer distinctions while maintaining reliability.</span>
+<span id="cb10-197"><a href="#cb10-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-198"><a href="#cb10-198" aria-hidden="true" tabindex="-1"></a>**Gender, baseline (`log_dif`):** From `dump/ranking_results_log_dif_binary_gender.csv` at $\lambda = 0.25$, the distribution is **1 / 3 / 89 / 4** across 4 grades for the 97 firms — even more concentrated in the middle than the race baseline, reflecting the smaller and noisier gender contact gaps. The industry random-effects model for gender produces 5 grades distributed **1 / 2 / 88 / 3 / 3**.</span>
+<span id="cb10-199"><a href="#cb10-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-200"><a href="#cb10-200" aria-hidden="true" tabindex="-1"></a>The between-industry model (<span class="in">`btwn`</span>) grades approximately 19 industries rather than 97 firms. With fewer units to classify, the ILP typically finds a different number of optimal grades, and the computational cost per solve is substantially lower.</span>
+<span id="cb10-201"><a href="#cb10-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-202"><a href="#cb10-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-203"><a href="#cb10-203" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-grade-summary}</span></span>
+<span id="cb10-204"><a href="#cb10-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-205"><a href="#cb10-205" aria-hidden="true" tabindex="-1"></a>The grade assignment pipeline translates the continuous posterior information from Chapter 19 into discrete letter grades through constrained optimization. The key architectural features are:</span>
+<span id="cb10-206"><a href="#cb10-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-207"><a href="#cb10-207" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**SLURM array parallelism.** Each of the 101 $\lambda$ values is processed as an independent array task, enabling the full grid of $3 \times 2 \times 101 = 606$ optimizations to run in parallel across cluster nodes. Each individual ILP solve takes approximately 1--5 minutes depending on the firm count (97 for firm-level models, approximately 19 for the between-industry model).</span>
+<span id="cb10-208"><a href="#cb10-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-209"><a href="#cb10-209" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Three model variants.** The baseline, industry random effects, and between-industry models each contribute a different perspective on discrimination patterns. The Pi matrices differ in both construction and dimension, but the optimization machinery is identical.</span>
+<span id="cb10-210"><a href="#cb10-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-211"><a href="#cb10-211" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Pi matrix preprocessing.** Antisymmetry enforcement, diagonal normalization, and zero replacement ensure that the input to <span class="in">`drrank.fit()`</span> satisfies the theoretical constraints required by the ILP formulation.</span>
+<span id="cb10-212"><a href="#cb10-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-213"><a href="#cb10-213" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Two-stage output.** The per-$\lambda$ files in <span class="in">`dump/rankresults/`</span> preserve the full granularity of the computation, while the combined files provide convenient single-file access for downstream figure generation (Chapters 22--24).</span>
+<span id="cb10-214"><a href="#cb10-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-215"><a href="#cb10-215" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Original SIC robustness.** A targeted check at $\lambda = 0.25$ verifies that the grade assignments are not sensitive to the choice of industry classification scheme.</span>
+<span id="cb10-216"><a href="#cb10-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-217"><a href="#cb10-217" aria-hidden="true" tabindex="-1"></a>The combined output files produced by <span class="in">`combine_grades.py`</span> represent the final data inputs to the visualization pipeline. Chapter 22 uses these files to construct the information--reliability frontier across the full $\lambda$ grid, Chapter 23 generates the baseline report card figures, and Chapter 24 produces the industry-adjusted report cards that form the paper's primary empirical contribution.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

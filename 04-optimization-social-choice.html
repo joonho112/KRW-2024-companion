@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Optimization, Transitivity, and Social Choice – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-drrank-package.html" rel="next">
+<link href="./03-loss-risk.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part2-decision.html">The Decision Problem</a></li><li class="breadcrumb-item"><a href="./04-optimization-social-choice.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-optimization" id="toc-sec-optimization" class="nav-link active" data-scroll-target="#sec-optimization"><span class="header-section-number">5.1</span> Overview</a></li>
+  <li><a href="#sec-transitivity" id="toc-sec-transitivity" class="nav-link" data-scroll-target="#sec-transitivity"><span class="header-section-number">5.2</span> Transitivity Constraints</a>
+  <ul class="collapse">
+  <li><a href="#pairwise-indicators" id="toc-pairwise-indicators" class="nav-link" data-scroll-target="#pairwise-indicators"><span class="header-section-number">5.2.1</span> Pairwise indicators</a></li>
+  <li><a href="#transitivity-constraints-equation-6" id="toc-transitivity-constraints-equation-6" class="nav-link" data-scroll-target="#transitivity-constraints-equation-6"><span class="header-section-number">5.2.2</span> Transitivity constraints (Equation 6)</a></li>
+  <li><a href="#lp-reformulation-equation-5" id="toc-lp-reformulation-equation-5" class="nav-link" data-scroll-target="#lp-reformulation-equation-5"><span class="header-section-number">5.2.3</span> LP reformulation (Equation 5)</a></li>
+  <li><a href="#grade-reconstruction" id="toc-grade-reconstruction" class="nav-link" data-scroll-target="#grade-reconstruction"><span class="header-section-number">5.2.4</span> Grade reconstruction</a></li>
+  <li><a href="#sec-notation-vs-csv" id="toc-sec-notation-vs-csv" class="nav-link" data-scroll-target="#sec-notation-vs-csv"><span class="header-section-number">5.2.5</span> Notation vs.&nbsp;exported CSV labels</a></li>
+  </ul></li>
+  <li><a href="#sec-gurobi" id="toc-sec-gurobi" class="nav-link" data-scroll-target="#sec-gurobi"><span class="header-section-number">5.3</span> Gurobi Implementation</a>
+  <ul class="collapse">
+  <li><a href="#decision-variables" id="toc-decision-variables" class="nav-link" data-scroll-target="#decision-variables"><span class="header-section-number">5.3.1</span> Decision variables</a></li>
+  <li><a href="#indicator-constraints-instead-of-explicit-transitivity" id="toc-indicator-constraints-instead-of-explicit-transitivity" class="nav-link" data-scroll-target="#indicator-constraints-instead-of-explicit-transitivity"><span class="header-section-number">5.3.2</span> Indicator constraints instead of explicit transitivity</a></li>
+  <li><a href="#objective-function" id="toc-objective-function" class="nav-link" data-scroll-target="#objective-function"><span class="header-section-number">5.3.3</span> Objective function</a></li>
+  <li><a href="#warmstart-strategy" id="toc-warmstart-strategy" class="nav-link" data-scroll-target="#warmstart-strategy"><span class="header-section-number">5.3.4</span> Warmstart strategy</a></li>
+  <li><a href="#grade-extraction" id="toc-grade-extraction" class="nav-link" data-scroll-target="#grade-extraction"><span class="header-section-number">5.3.5</span> Grade extraction</a></li>
+  </ul></li>
+  <li><a href="#sec-kemeny" id="toc-sec-kemeny" class="nav-link" data-scroll-target="#sec-kemeny"><span class="header-section-number">5.4</span> Kemeny Distance and Condorcet Voting</a>
+  <ul class="collapse">
+  <li><a href="#kemeny-distance" id="toc-kemeny-distance" class="nav-link" data-scroll-target="#kemeny-distance"><span class="header-section-number">5.4.1</span> Kemeny distance</a></li>
+  <li><a href="#connection-to-the-bayes-risk-at-lambda-1" id="toc-connection-to-the-bayes-risk-at-lambda-1" class="nav-link" data-scroll-target="#connection-to-the-bayes-risk-at-lambda-1"><span class="header-section-number">5.4.2</span> Connection to the Bayes risk at <span class="math inline">\(\lambda = 1\)</span></a></li>
+  <li><a href="#condorcet-voting" id="toc-condorcet-voting" class="nav-link" data-scroll-target="#condorcet-voting"><span class="header-section-number">5.4.3</span> Condorcet voting</a></li>
+  </ul></li>
+  <li><a href="#sec-three-firm-example" id="toc-sec-three-firm-example" class="nav-link" data-scroll-target="#sec-three-firm-example"><span class="header-section-number">5.5</span> Example: Three Firms with Normal Posteriors</a>
+  <ul class="collapse">
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup"><span class="header-section-number">5.5.1</span> Setup</a></li>
+  <li><a href="#a-condorcet-like-cycle-in-indifferences" id="toc-a-condorcet-like-cycle-in-indifferences" class="nav-link" data-scroll-target="#a-condorcet-like-cycle-in-indifferences"><span class="header-section-number">5.5.2</span> A Condorcet-like cycle in indifferences</a></li>
+  </ul></li>
+  <li><a href="#sec-propositions" id="toc-sec-propositions" class="nav-link" data-scroll-target="#sec-propositions"><span class="header-section-number">5.6</span> Propositions 1–3: Axiomatic Properties</a>
+  <ul class="collapse">
+  <li><a href="#proposition-1-lambda-condorcet-criterion" id="toc-proposition-1-lambda-condorcet-criterion" class="nav-link" data-scroll-target="#proposition-1-lambda-condorcet-criterion"><span class="header-section-number">5.6.1</span> Proposition 1: <span class="math inline">\(\lambda\)</span>-Condorcet Criterion</a></li>
+  <li><a href="#proposition-2-lambda-smith-criterion" id="toc-proposition-2-lambda-smith-criterion" class="nav-link" data-scroll-target="#proposition-2-lambda-smith-criterion"><span class="header-section-number">5.6.2</span> Proposition 2: <span class="math inline">\(\lambda\)</span>-Smith Criterion</a></li>
+  <li><a href="#proposition-3-unordered-lambda-smith-candidates" id="toc-proposition-3-unordered-lambda-smith-candidates" class="nav-link" data-scroll-target="#proposition-3-unordered-lambda-smith-candidates"><span class="header-section-number">5.6.3</span> Proposition 3: Unordered <span class="math inline">\(\lambda\)</span>-Smith Candidates</a></li>
+  </ul></li>
+  <li><a href="#sec-weighted-loss" id="toc-sec-weighted-loss" class="nav-link" data-scroll-target="#sec-weighted-loss"><span class="header-section-number">5.7</span> Weighted Loss Extension</a>
+  <ul class="collapse">
+  <li><a href="#square-weighted-loss-equation-12" id="toc-square-weighted-loss-equation-12" class="nav-link" data-scroll-target="#square-weighted-loss-equation-12"><span class="header-section-number">5.7.1</span> Square-weighted loss (Equation 12)</a></li>
+  <li><a href="#connection-to-the-code" id="toc-connection-to-the-code" class="nav-link" data-scroll-target="#connection-to-the-code"><span class="header-section-number">5.7.2</span> Connection to the code</a></li>
+  <li><a href="#transitivity-under-weighted-loss" id="toc-transitivity-under-weighted-loss" class="nav-link" data-scroll-target="#transitivity-under-weighted-loss"><span class="header-section-number">5.7.3</span> Transitivity under weighted loss</a></li>
+  </ul></li>
+  <li><a href="#sec-optimization-summary" id="toc-sec-optimization-summary" class="nav-link" data-scroll-target="#sec-optimization-summary"><span class="header-section-number">5.8</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part2-decision.html">The Decision Problem</a></li><li class="breadcrumb-item"><a href="./04-optimization-social-choice.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-optimization" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-optimization"><span class="header-section-number">5.1</span> Overview</h2>
+<p>This chapter develops the optimization formulation that converts posterior beliefs into ordinal grades. Chapter 3 defined the Bayes risk objective; here we address the combinatorial problem of finding the grade assignment <span class="math inline">\(\mathbf{d}^*\)</span> that minimizes it. The core difficulty is <strong>transitivity</strong>: pairwise optimal decisions can conflict, and a globally consistent grading must resolve those conflicts.</p>
+<p>The material corresponds to Sections 3.5–3.6 and Appendix A of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. We cover the pairwise indicators and their transitivity constraints (the paper’s Equations 5–6), the integer linear programming formulation solved by Gurobi, the connection to Kemeny distances and Condorcet voting from social choice theory, and the extension to weighted loss functions.</p>
+<p><strong>Scripts documented.</strong> The central script is <code>drrank.py</code>, specifically the <code>report_cards()</code> function, which constructs and solves the mixed-integer program using Gurobi. The loss functions <code>dp()</code> and <code>tau()</code> from <code>drrank_loss.py</code> (covered in Chapter 3) provide the objective.</p>
+<p><strong>How it fits.</strong> The deconvolution machinery of Chapters 16–20 produces the posterior pairwise probabilities <span class="math inline">\(\pi_{ij}\)</span>. Those probabilities enter the objective function defined in Chapter 3. This chapter describes how the optimizer finds the grade assignment that minimizes that objective subject to consistency constraints. The resulting grades appear in the report card tables of Chapters 23–24.</p>
+</section>
+<section id="sec-transitivity" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-transitivity"><span class="header-section-number">5.2</span> Transitivity Constraints</h2>
+<section id="pairwise-indicators" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="pairwise-indicators"><span class="header-section-number">5.2.1</span> Pairwise indicators</h3>
+<p>The grade assignment problem operates on pairwise indicators derived from the grades <span class="math inline">\(\mathbf{d} = (d_1, \ldots, d_n)\)</span>. For each pair of firms <span class="math inline">\((i, j)\)</span>, define:</p>
+<ul>
+<li><span class="math inline">\(d_{ij} = \mathbf{1}\{d_i &gt; d_j\}\)</span>: firm <span class="math inline">\(i\)</span> is ranked strictly worse than firm <span class="math inline">\(j\)</span> (receives a higher grade, indicating more discrimination).</li>
+<li><span class="math inline">\(e_{ij} = \mathbf{1}\{d_i = d_j\}\)</span>: firms <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> are tied (receive the same grade).</li>
+</ul>
+<p>These indicators are not free: they must be <strong>logically consistent</strong> and <strong>transitive</strong>. Logical consistency requires that for every pair <span class="math inline">\((i, j)\)</span>, exactly one of the three possibilities holds:</p>
+<p><span id="eq-logical-consistency"><span class="math display">\[
+e_{ij} + d_{ij} + d_{ji} = 1
+\tag{5.1}\]</span></span></p>
+<p>That is, either <span class="math inline">\(i\)</span> is ranked above <span class="math inline">\(j\)</span>, <span class="math inline">\(j\)</span> is ranked above <span class="math inline">\(i\)</span>, or they are tied. There is no fourth option.</p>
+</section>
+<section id="transitivity-constraints-equation-6" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="transitivity-constraints-equation-6"><span class="header-section-number">5.2.2</span> Transitivity constraints (Equation 6)</h3>
+<p>Transitivity requires that the pairwise comparisons are mutually consistent across all triples. For any three firms <span class="math inline">\((i, j, k)\)</span>, the strict ordering indicators must satisfy:</p>
+<p><span id="eq-transitivity"><span class="math display">\[
+d_{ij} + d_{jk} \leq 1 + d_{ik}
+\tag{5.2}\]</span></span></p>
+<p>This says: if <span class="math inline">\(i\)</span> is ranked worse than <span class="math inline">\(j\)</span> (<span class="math inline">\(d_{ij} = 1\)</span>) and <span class="math inline">\(j\)</span> is ranked worse than <span class="math inline">\(k\)</span> (<span class="math inline">\(d_{jk} = 1\)</span>), then <span class="math inline">\(i\)</span> must also be ranked worse than <span class="math inline">\(k\)</span> (<span class="math inline">\(d_{ik} = 1\)</span>). Analogous constraints apply to the other orderings and to the tie indicators:</p>
+<p><span class="math display">\[
+d_{ik} + (1 - d_{jk}) \leq 1 + d_{ij}
+\]</span></p>
+<p><span class="math display">\[
+e_{ij} + e_{jk} \leq 1 + e_{ik}
+\]</span></p>
+<p>The last constraint ensures that ties are transitive: if <span class="math inline">\(i\)</span> is tied with <span class="math inline">\(j\)</span> and <span class="math inline">\(j\)</span> is tied with <span class="math inline">\(k\)</span>, then <span class="math inline">\(i\)</span> must be tied with <span class="math inline">\(k\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why transitivity is non-trivial
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Without transitivity constraints, the pairwise optimal rule from Chapter 3—rank <span class="math inline">\(i\)</span> above <span class="math inline">\(j\)</span> whenever <span class="math inline">\(\pi_{ij} &gt; 1/(1+\lambda)\)</span>—can produce cycles. Firm <span class="math inline">\(A\)</span> might be confidently above <span class="math inline">\(C\)</span>, but <span class="math inline">\(A\)</span> vs.&nbsp;<span class="math inline">\(B\)</span> and <span class="math inline">\(B\)</span> vs.&nbsp;<span class="math inline">\(C\)</span> might each fall below the threshold, producing a tie for both pairs while simultaneously requiring <span class="math inline">\(A &gt; C\)</span>. The transitivity constraints force a globally consistent resolution of such conflicts. Section <a href="#sec-three-firm-example" class="quarto-xref"><span>Section 5.5</span></a> below gives an explicit example.</p>
+</div>
+</div>
+</section>
+<section id="lp-reformulation-equation-5" class="level3" data-number="5.2.3">
+<h3 data-number="5.2.3" class="anchored" data-anchor-id="lp-reformulation-equation-5"><span class="header-section-number">5.2.3</span> LP reformulation (Equation 5)</h3>
+<p>Using the pairwise indicators, the Bayes risk minimization becomes a linear program over the binary variables <span class="math inline">\(\{d_{ij}, e_{ij}\}\)</span>. The objective (Equation 5 in the paper) is:</p>
+<p><span id="eq-LP-objective"><span class="math display">\[
+\min_{\{d_{ij}, e_{ij}\}} \sum_{i=2}^{n}\sum_{j=1}^{i-1}\left[\pi_{ji}d_{ij} + \pi_{ij}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ji}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ij}d_{ij}\right]
+\tag{5.3}\]</span></span></p>
+<p>subject to the transitivity constraints (<a href="#eq-transitivity" class="quarto-xref">Equation&nbsp;<span>5.2</span></a>) and the logical consistency constraint (<a href="#eq-logical-consistency" class="quarto-xref">Equation&nbsp;<span>5.1</span></a>) for every pair and triple. Each term in the summation accounts for the expected cost of the pairwise decision between firms <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>: the first two terms capture discordance losses and the last two capture the concordance reward scaled by <span class="math inline">\(\lambda\)</span>.</p>
+</section>
+<section id="grade-reconstruction" class="level3" data-number="5.2.4">
+<h3 data-number="5.2.4" class="anchored" data-anchor-id="grade-reconstruction"><span class="header-section-number">5.2.4</span> Grade reconstruction</h3>
+<p>Once the optimal pairwise indicators <span class="math inline">\(\{d_{ij}^*, e_{ij}^*\}\)</span> are found, the paper recovers the ordinal grade for each firm <span class="math inline">\(i\)</span> via</p>
+<p><span id="eq-grade-reconstruction"><span class="math display">\[
+d_i^* = 1 + \sum_{j \in [n]} d_{ji}^*
+\tag{5.4}\]</span></span></p>
+<p>This is the <strong>paper’s ordinal notation</strong>. We treat it carefully and quarantine it from the code-level discussion below: the replication code uses a different index order (it computes <span class="math inline">\(\sum_j D_{ij}\)</span>, not <span class="math inline">\(\sum_j D_{ji}\)</span>), and the two sums are not equal in general because <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are independent binary variables in the Gurobi model. The next callout is the canonical reference for resolving this distinction.</p>
+</section>
+<section id="sec-notation-vs-csv" class="level3" data-number="5.2.5">
+<h3 data-number="5.2.5" class="anchored" data-anchor-id="sec-notation-vs-csv"><span class="header-section-number">5.2.5</span> Notation vs.&nbsp;exported CSV labels</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Three distinct objects circulate under the umbrella term “grade.” They are related but not identical, and conflating them produces sign errors that propagate downstream. <strong>This callout is the single source of truth for grade direction in the companion</strong>; later chapters cross-reference it via <code>@sec-notation-vs-csv</code> rather than re-deriving the mapping.</p>
+<section id="object-1-paper-ordinal-notation" class="level4" data-number="5.2.5.1">
+<h4 data-number="5.2.5.1" class="anchored" data-anchor-id="object-1-paper-ordinal-notation"><span class="header-section-number">5.2.5.1</span> Object 1 — Paper ordinal notation</h4>
+<p>The paper writes the integer grade as <a href="#eq-grade-reconstruction" class="quarto-xref">Equation&nbsp;<span>5.4</span></a> above. Under the paper’s convention <span class="math inline">\(d_{ji}^* \in \{0,1\}\)</span> is an indicator that the optimal partial order ranks <span class="math inline">\(j\)</span> strictly above <span class="math inline">\(i\)</span>, so <span class="math inline">\(d_i^* = 1\)</span> corresponds to the <em>top</em> of the partial order. We use this notation <strong>only when explicitly attributing a quantity to KRW (2024)</strong>, and never mix it with the code-level expressions below.</p>
+</section>
+<section id="object-2-archive-d_ij-win-counts" class="level4" data-number="5.2.5.2">
+<h4 data-number="5.2.5.2" class="anchored" data-anchor-id="object-2-archive-d_ij-win-counts"><span class="header-section-number">5.2.5.2</span> Object 2 — Archive <code>D_ij</code> win counts</h4>
+<p>The replication code (<code>drrank.py:182-186</code>) materializes the Gurobi solution as a DataFrame indexed by tuples <code>(i,j)</code> with column <code>D_ij</code>, then computes</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'obs_idx'</span>]  <span class="op">=</span> df.i_j.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x[<span class="dv">0</span>])      <span class="co"># FIRST tuple element = i</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>df_groups      <span class="op">=</span> df.groupby(<span class="st">'obs_idx'</span>).D_ij.<span class="bu">sum</span>()  <span class="co"># sum over j with i fixed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Because <code>obs_idx</code> is the <strong>first</strong> element of the tuple <span class="math inline">\((i,j)\)</span>, the <code>groupby(...).D_ij.sum()</code> step computes</p>
+<p><span id="eq-code-sum"><span class="math display">\[
+S_i \;=\; \sum_{j} D_{ij},
+\tag{5.5}\]</span></span></p>
+<p>i.e.&nbsp;it sums the <strong>second</strong> index <span class="math inline">\(j\)</span> while holding the <strong>first</strong> index <span class="math inline">\(i\)</span> fixed. Crucially, this is <strong>not</strong> <span class="math inline">\(\sum_j D_{ji}\)</span>. The two sums are distinct because <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are <strong>independent</strong> Gurobi binary variables, tied together only by the logical-consistency constraint <span class="math inline">\(D_{ij} + D_{ji} + E_{ij} = 1\)</span> (where <span class="math inline">\(E_{ij}\)</span> is the tie indicator). When chapters elsewhere in this book write <span class="math inline">\(\sum_j D_{ij}\)</span>, they refer to the code’s actual computation; when they write <span class="math inline">\(\sum_j d_{ji}^*\)</span> (with a star and lowercase <span class="math inline">\(d\)</span>), they refer to the paper’s <a href="#eq-grade-reconstruction" class="quarto-xref">Equation&nbsp;<span>5.4</span></a>.</p>
+<p>The constraint <code>Dij[(i,j)] == 1 ⟹ grades[i] &gt; grades[j]</code> means <span class="math inline">\(D_{ij} = 1\)</span> encodes “the integer Gurobi grade of <span class="math inline">\(i\)</span> is strictly larger than that of <span class="math inline">\(j\)</span>.” Combined with the loss function <span class="math inline">\((1-\lambda)\,\mathrm{dp} - \lambda\,\tau\)</span> on the pairwise posterior <span class="math inline">\(P_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>, the optimizer is rewarded for setting <span class="math inline">\(D_{ij} = 1\)</span> when <span class="math inline">\(P_{ij}\)</span> is large. Therefore:</p>
+<blockquote class="blockquote">
+<p><strong>Larger <code>grades[i]</code> in the integer Gurobi scale corresponds to larger <span class="math inline">\(\theta_i\)</span>.</strong></p>
+</blockquote>
+<p>For firms, <span class="math inline">\(\theta_i\)</span> is discrimination intensity (large = more discriminatory). For names, <span class="math inline">\(\theta_i\)</span> is the posterior contact rate (large = higher callback probability for that name).</p>
+<p>Equivalently, <span class="math inline">\(S_i\)</span> counts the number of firms (or names) <span class="math inline">\(j\)</span> for which <span class="math inline">\(i\)</span> has a strictly larger <span class="math inline">\(\theta\)</span>. Most-extreme units have the <strong>largest</strong> <span class="math inline">\(S_i\)</span>.</p>
+</section>
+<section id="object-3-exported-dense-ranks-grades_lamb" class="level4" data-number="5.2.5.3">
+<h4 data-number="5.2.5.3" class="anchored" data-anchor-id="object-3-exported-dense-ranks-grades_lamb"><span class="header-section-number">5.2.5.3</span> Object 3 — Exported dense ranks <code>grades_lamb*</code></h4>
+<p>The final line of the extraction block applies</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df_groups[<span class="st">'groups'</span>] <span class="op">=</span> df_groups.D_ij.rank(method<span class="op">=</span><span class="st">'dense'</span>, ascending<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>so the unit with the <strong>largest</strong> <span class="math inline">\(S_i\)</span> receives the <strong>smallest</strong> exported label, namely grade <span class="math inline">\(\mathbf{1}\)</span>. Exported grade <span class="math inline">\(1\)</span> therefore labels the most-extreme unit in whichever direction the application’s underlying <span class="math inline">\(\theta\)</span> points.</p>
+</section>
+<section id="domain-interpretation" class="level4" data-number="5.2.5.4">
+<h4 data-number="5.2.5.4" class="anchored" data-anchor-id="domain-interpretation"><span class="header-section-number">5.2.5.4</span> Domain interpretation</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th><span class="math inline">\(\theta_i\)</span> direction</th>
+<th>Exported grade <span class="math inline">\(1\)</span> means</th>
+<th>Empirical check (<span class="math inline">\(\lambda = 0.25\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Firms (race)</strong></td>
+<td>larger <span class="math inline">\(\theta_i\)</span> = more discriminatory</td>
+<td><strong>worst</strong> firms</td>
+<td>Grade 1: 2 firms, Grade 2: 81, Grade 3: 14 (best)</td>
+</tr>
+<tr class="even">
+<td><strong>Names</strong></td>
+<td>larger <span class="math inline">\(\theta_i\)</span> = higher posterior contact rate</td>
+<td><strong>best-treated</strong> names</td>
+<td>Grade 1: 53 names (35 W + 18 B), posterior <span class="math inline">\(p = 0.244\)</span> (probability scale) or <span class="math inline">\(\theta = 0.516\)</span> (arcsine scale); Grade 2: 23 names (3 W + 20 B), posterior <span class="math inline">\(p = 0.231\)</span> or <span class="math inline">\(\theta = 0.501\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The two domains assign <strong>opposite welfare meaning</strong> to the same numeric label <code>1</code>: for firms it is the worst outcome for workers (most discrimination), and for names it is the best outcome for the bearer (highest callback rate). The optimization machinery is identical; only the welfare interpretation of <span class="math inline">\(\theta\)</span> flips. See <code>@tbl-grades-race</code> in <a href="09-names-grading.html#sec-demographics" class="quarto-xref"><span>Section 10.9</span></a> (Chapter 9) for the full names cross-tab and posterior values.</p>
+</section>
+<section id="style-rules-for-the-rest-of-the-book" class="level4" data-number="5.2.5.5">
+<h4 data-number="5.2.5.5" class="anchored" data-anchor-id="style-rules-for-the-rest-of-the-book"><span class="header-section-number">5.2.5.5</span> Style rules for the rest of the book</h4>
+<p>When discussing grade direction in any later chapter or appendix:</p>
+<ul>
+<li>Say “<strong>more discriminatory</strong>” or “<strong>higher posterior contact rate</strong>” or “ranks higher in the integer <code>grades[i]</code> scale.” <strong>Avoid</strong> “beats”, “wins against”, or “dominates,” which are ambiguous about direction.</li>
+<li>When citing the code-level sum, write <span class="math inline">\(\sum_j D_{ij}\)</span>, <strong>never</strong> <span class="math inline">\(\sum_j D_{ji}\)</span>. The replication code computes the former.</li>
+<li>When citing <a href="#eq-grade-reconstruction" class="quarto-xref">Equation&nbsp;<span>5.4</span></a>, attribute it explicitly to KRW (2024) and do <strong>not</strong> mix it with code-level <span class="math inline">\(D_{ij}\)</span> expressions in the same line.</li>
+<li>Cross-reference this callout with <code>@sec-notation-vs-csv</code> instead of restating the definition.</li>
+</ul>
+<p><strong>Policy</strong>. This callout is canonical. Any future change to grade-direction notation must be made here first and propagated outward via <code>@sec-notation-vs-csv</code> references; chapter-local redefinitions are not permitted.</p>
+</section>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-gurobi" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-gurobi"><span class="header-section-number">5.3</span> Gurobi Implementation</h2>
+<section id="decision-variables" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="decision-variables"><span class="header-section-number">5.3.1</span> Decision variables</h3>
+<p>The <code>report_cards()</code> function in <code>drrank.py</code> implements the optimization using Gurobi. The decision variables are defined at lines 97–100:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Control variables (lines 97-100)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>Dij <span class="op">=</span> model.addVars(i_j, vtype<span class="op">=</span>GRB.BINARY, name<span class="op">=</span><span class="st">"Dij"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>grades <span class="op">=</span> model.addVars(<span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, n_firms)),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        lb<span class="op">=</span><span class="dv">1</span>, ub<span class="op">=</span>n_firms<span class="op">-</span><span class="dv">1</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        vtype<span class="op">=</span>GRB.INTEGER, name<span class="op">=</span><span class="st">"grades"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Two sets of variables are created:</p>
+<ul>
+<li><strong><code>Dij</code></strong>: Binary variables indexed by all pairs <span class="math inline">\((i, j)\)</span>. <code>Dij[(i,j)] = 1</code> means firm <span class="math inline">\(i\)</span> is ranked strictly worse than firm <span class="math inline">\(j\)</span> (i.e., <span class="math inline">\(d_i &gt; d_j\)</span>).</li>
+<li><strong><code>grades</code></strong>: Integer variables, one per firm, with bounds <span class="math inline">\([1, n-1]\)</span>. These represent the ordinal grades directly.</li>
+</ul>
+</section>
+<section id="indicator-constraints-instead-of-explicit-transitivity" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="indicator-constraints-instead-of-explicit-transitivity"><span class="header-section-number">5.3.2</span> Indicator constraints instead of explicit transitivity</h3>
+<p>A key implementation insight is that the code does <strong>not</strong> write out the <span class="math inline">\(O(n^3)\)</span> explicit transitivity constraints from <a href="#eq-transitivity" class="quarto-xref">Equation&nbsp;<span>5.2</span></a>. Instead, it uses Gurobi’s <strong>indicator constraints</strong> (lines 106–109):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Indicator constraints (lines 104-109)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n_firms):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n_firms):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        model.addConstr(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            (Dij[(i,j)] <span class="op">==</span> <span class="dv">1</span>) <span class="op">&gt;&gt;</span> (grades[i] <span class="op">-</span> grades[j] <span class="op">&gt;=</span> <span class="dv">1</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        model.addConstr(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            (Dij[(i,j)] <span class="op">==</span> <span class="dv">0</span>) <span class="op">&gt;&gt;</span> (grades[j] <span class="op">-</span> grades[i] <span class="op">&gt;=</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>&gt;&gt;</code> operator in Gurobi is the indicator constraint syntax. The two constraints say:</p>
+<ul>
+<li>If <code>Dij[(i,j)] == 1</code> (firm <span class="math inline">\(i\)</span> ranked worse than firm <span class="math inline">\(j\)</span>), then <code>grades[i] &gt;= grades[j] + 1</code>. The integer grade of <span class="math inline">\(i\)</span> must be strictly higher.</li>
+<li>If <code>Dij[(i,j)] == 0</code> (firm <span class="math inline">\(i\)</span> is <em>not</em> ranked strictly worse than <span class="math inline">\(j\)</span>), then <code>grades[j] &gt;= grades[i]</code>. Firm <span class="math inline">\(j\)</span>’s grade is at least as high as <span class="math inline">\(i\)</span>’s, meaning either they are tied or <span class="math inline">\(j\)</span> is ranked worse.</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Equivalence of the two formulations
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The indicator-constraint formulation is <strong>equivalent</strong> to the explicit transitivity formulation in the paper but more computationally efficient. Transitivity is automatically enforced because the <code>grades</code> variables are integers: if <code>grades[i] &gt;= grades[j] + 1</code> and <code>grades[j] &gt;= grades[k] + 1</code>, then necessarily <code>grades[i] &gt;= grades[k] + 2 &gt;= grades[k] + 1</code>, so the corresponding transitivity constraint holds. The tie indicator <span class="math inline">\(e_{ij}\)</span> is implicitly defined by <span class="math inline">\(e_{ij} = 1 - d_{ij} - d_{ji}\)</span>, which holds whenever <code>grades[i] == grades[j]</code>. This reformulation replaces <span class="math inline">\(O(n^3)\)</span> explicit transitivity constraints with <span class="math inline">\(O(n^2)\)</span> indicator constraints plus <span class="math inline">\(n\)</span> integer variables.</p>
+</div>
+</div>
+</section>
+<section id="objective-function" class="level3" data-number="5.3.3">
+<h3 data-number="5.3.3" class="anchored" data-anchor-id="objective-function"><span class="header-section-number">5.3.3</span> Objective function</h3>
+<p>The objective is assembled from the <code>dp()</code> and <code>tau()</code> functions defined in <code>drrank_loss.py</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Objective (lines 113-119)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>loss_condorcet <span class="op">=</span> <span class="op">-</span>tau(i_j, Pij, Dij)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> lamb <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> (<span class="dv">1</span><span class="op">-</span>lamb)<span class="op">*</span>dp(i_j, Pij, Dij) <span class="op">-</span> lamb<span class="op">*</span>tau(i_j, Pij, Dij)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> DR <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> loss_condorcet</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When <span class="math inline">\(\lambda\)</span> is supplied, the code directly minimizes the Bayes risk <span class="math inline">\((1-\lambda) \cdot DP - \lambda \cdot \tau\)</span>, matching <a href="03-loss-risk.html#eq-bayes-risk" class="quarto-xref">Equation&nbsp;<span>4.9</span></a> from Chapter 3. When a target discordance rate <code>DR</code> is supplied instead, the code minimizes <span class="math inline">\(-\tau\)</span> (the Condorcet objective) subject to a constraint that <span class="math inline">\(DP \leq DR \cdot n_{\text{pairs}}\)</span>.</p>
+<p>The Condorcet loss <code>loss_condorcet</code> is always computed because it serves double duty: as the warmstart objective and, optionally, as the Condorcet ranking that is reported alongside the <span class="math inline">\(\lambda\)</span>-optimal grades.</p>
+</section>
+<section id="warmstart-strategy" class="level3" data-number="5.3.4">
+<h3 data-number="5.3.4" class="anchored" data-anchor-id="warmstart-strategy"><span class="header-section-number">5.3.4</span> Warmstart strategy</h3>
+<p>Solving a mixed-integer program (MIP) from scratch can be slow, especially for large <span class="math inline">\(n\)</span>. The code employs a <strong>warmstart</strong> strategy to provide good initial solutions:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Warmstart (lines 122-134)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> warmstart <span class="kw">is</span> <span class="kw">not</span> <span class="va">False</span>:</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Step 1: solve at lambda=1 (Condorcet solution)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    model.setObjective(loss_condorcet, GRB.MINIMIZE)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    model.update()</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    model.optimize()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    D_ij_hat_cond <span class="op">=</span> model.getAttr(<span class="st">'x'</span>, Dij)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> warmstart <span class="kw">is</span> <span class="kw">not</span> <span class="va">True</span>:</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Step 2 (optional): solve at intermediate lambda</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        loss_tmp <span class="op">=</span> (<span class="dv">1</span><span class="op">-</span>warmstart)<span class="op">*</span>dp(i_j, Pij, Dij) <span class="op">\</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                   <span class="op">-</span> warmstart<span class="op">*</span>tau(i_j, Pij, Dij)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        model.setObjective(loss_tmp, GRB.MINIMIZE)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        model.update()</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        model.optimize()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The warmstart proceeds in stages:</p>
+<ol type="1">
+<li><strong>Solve at <span class="math inline">\(\lambda = 1\)</span></strong> (the Condorcet solution). This maximizes expected Kendall’s <span class="math inline">\(\tau\)</span> without any discordance penalty, and is typically the cheapest sub-problem to solve (see callout below). The resulting assignment provides an initial feasible point for the next step.</li>
+<li><strong>Optionally solve at an intermediate <span class="math inline">\(\lambda\)</span></strong>. If <code>warmstart</code> is set to a float (e.g., 0.5) rather than <code>True</code>, the code solves at that intermediate value, further refining the initial point.</li>
+<li><strong>Solve at the target <span class="math inline">\(\lambda\)</span></strong>. The final optimization uses the solution from the previous stage as a warmstart. Gurobi retains the incumbent solution and branching information from earlier solves, significantly reducing solve time.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why warmstart helps
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The Condorcet solution (<span class="math inline">\(\lambda = 1\)</span>) is the finest grade assignment the optimizer returns — usually close to a complete ordering, though transitivity constraints can leave some firms tied even at this endpoint. As <span class="math inline">\(\lambda\)</span> decreases, the optimal grading collapses further distinctions into ties. Starting from the <span class="math inline">\(\lambda = 1\)</span> solution gives the solver a high-quality feasible point from which to search for the optimal coarsening. Without warmstart, the solver must discover both the ranking and the coarsening simultaneously.</p>
+</div>
+</div>
+</section>
+<section id="grade-extraction" class="level3" data-number="5.3.5">
+<h3 data-number="5.3.5" class="anchored" data-anchor-id="grade-extraction"><span class="header-section-number">5.3.5</span> Grade extraction</h3>
+<p>After optimization, grades are reconstructed from the pairwise indicators following <a href="#eq-grade-reconstruction" class="quarto-xref">Equation&nbsp;<span>5.4</span></a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Grade extraction (lines 183-186)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'obs_idx'</span>] <span class="op">=</span> df.i_j.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x[<span class="dv">0</span>])</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>df_groups <span class="op">=</span> df.groupby(<span class="st">'obs_idx'</span>).D_ij.<span class="bu">sum</span>().to_frame().reset_index()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>df_groups[<span class="st">'groups'</span>] <span class="op">=</span> df_groups.D_ij.rank(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        method<span class="op">=</span><span class="st">'dense'</span>, ascending<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For each firm <span class="math inline">\(i\)</span>, the code sums <span class="math inline">\(\sum_j D_{ij}\)</span> — the number of firms <span class="math inline">\(j\)</span> for which the integer Gurobi grade <code>grades[i]</code> is strictly larger than <code>grades[j]</code>, equivalently the number of firms that <span class="math inline">\(i\)</span> is more discriminatory than. The <code>rank(method='dense', ascending=False)</code> step then assigns the smallest exported label (grade <span class="math inline">\(1\)</span>) to the firm with the <strong>largest</strong> <span class="math inline">\(S_i\)</span>, i.e.&nbsp;the most discriminatory firm. See the canonical notation callout in <a href="#sec-notation-vs-csv" class="quarto-xref"><span>Section 5.2.5</span></a> for the full mapping between paper notation, code-level <span class="math inline">\(D_{ij}\)</span>, and exported <code>grades_lamb*</code> labels, and for the domain-specific interpretation in firms versus names data.</p>
+</section>
+</section>
+<section id="sec-kemeny" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-kemeny"><span class="header-section-number">5.4</span> Kemeny Distance and Condorcet Voting</h2>
+<section id="kemeny-distance" class="level3" data-number="5.4.1">
+<h3 data-number="5.4.1" class="anchored" data-anchor-id="kemeny-distance"><span class="header-section-number">5.4.1</span> Kemeny distance</h3>
+<p>The Kemeny distance between two rankings measures how many pairwise comparisons they disagree on. For a true parameter ordering <span class="math inline">\(\boldsymbol{\theta}\)</span> and a grade assignment <span class="math inline">\(\mathbf{d}\)</span>, the Kemeny distance is:</p>
+<p><span id="eq-kemeny-distance"><span class="math display">\[
+K(\boldsymbol{\theta}, \mathbf{d}) = \sum_{i &gt; j} \mathbf{1}\{\text{$\boldsymbol{\theta}$ and $\mathbf{d}$ disagree on the ordering of $i, j$}\}
+\tag{5.6}\]</span></span></p>
+<p>This counts the number of discordant pairs—pairs where the grades say <span class="math inline">\(i\)</span> is ranked above <span class="math inline">\(j\)</span> but the true parameters say otherwise, or vice versa.</p>
+</section>
+<section id="connection-to-the-bayes-risk-at-lambda-1" class="level3" data-number="5.4.2">
+<h3 data-number="5.4.2" class="anchored" data-anchor-id="connection-to-the-bayes-risk-at-lambda-1"><span class="header-section-number">5.4.2</span> Connection to the Bayes risk at <span class="math inline">\(\lambda = 1\)</span></h3>
+<p>When <span class="math inline">\(\lambda = 1\)</span>, the Bayes risk from <a href="03-loss-risk.html#eq-bayes-risk" class="quarto-xref">Equation&nbsp;<span>4.9</span></a> reduces to <span class="math inline">\(-\bar{\tau}(\mathbf{d})\)</span>, the negative expected Kendall’s tau. Minimizing this is equivalent to minimizing the <strong>expected Kemeny distance</strong> between the grades and the true ranking:</p>
+<p><span id="eq-kemeny-minimizer"><span class="math display">\[
+\mathbf{d}^*(1) = \arg\min_{\mathbf{d}} \; \mathbb{E}[K(\boldsymbol{\theta}, \mathbf{d}) \mid \text{data}]
+\tag{5.7}\]</span></span></p>
+<p>This is precisely the <strong>Kemeny rule</strong> from social choice theory <span class="citation" data-cites="Kemeny1959">(<a href="references.html#ref-Kemeny1959" role="doc-biblioref">Kemeny 1959</a>)</span>. Given a “profile” of pairwise comparisons (here, the posterior probabilities <span class="math inline">\(\pi_{ij}\)</span>), the Kemeny rule selects the ranking that minimizes the total number of disagreements. The problem is known to be NP-hard in general, which is why the integer programming formulation and Gurobi solver are essential.</p>
+</section>
+<section id="condorcet-voting" class="level3" data-number="5.4.3">
+<h3 data-number="5.4.3" class="anchored" data-anchor-id="condorcet-voting"><span class="header-section-number">5.4.3</span> Condorcet voting</h3>
+<p>The connection runs deeper. <span class="citation" data-cites="YoungLevenglick1978">Young and Levenglick (<a href="references.html#ref-YoungLevenglick1978" role="doc-biblioref">1978</a>)</span> proved that the Kemeny rule is the unique ranking rule satisfying several desirable axioms, including the <strong>Condorcet criterion</strong>: if one candidate (firm) beats every other candidate in pairwise majority voting, it should be ranked first. In the report card context, if <span class="math inline">\(\pi_{ij} &gt; 0.5\)</span> for all <span class="math inline">\(j \neq i\)</span>, then firm <span class="math inline">\(i\)</span> should receive the highest (worst) grade.</p>
+<p>When <span class="math inline">\(\lambda = 1\)</span>, the <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> optimization is therefore equivalent to finding the Condorcet-consistent ranking, which is why the code calls this solution the “Condorcet solution” and stores it in the <code>condorcet_rank</code> column.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Condorcet vs.&nbsp;Borda
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An alternative aggregation rule is <strong>Borda voting</strong>, where each candidate’s score is its average rank across all pairwise comparisons. In the report card context, the Borda score of firm <span class="math inline">\(i\)</span> would be the posterior mean rank <span class="math inline">\(\sum_j \pi_{ij}\)</span>. Borda voting is simpler to compute (no integer program needed) but does not satisfy the Condorcet criterion. <span class="citation" data-cites="Young1995">Young (<a href="references.html#ref-Young1995" role="doc-biblioref">1995</a>)</span> provides an accessible overview of these voting rules and their axiomatic foundations. The Kemeny/Condorcet approach used by <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> has stronger theoretical properties but requires solving an NP-hard optimization.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-three-firm-example" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-three-firm-example"><span class="header-section-number">5.5</span> Example: Three Firms with Normal Posteriors</h2>
+<p>This worked example corresponds to Example 1 (“Three Firms,” independent normal beliefs) in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>: it shows how thresholding the pairwise probabilities at <span class="math inline">\(\lambda &lt; 1\)</span> can yield an intransitive, Condorcet-style cycle that the integer program must resolve.</p>
+<section id="setup" class="level3" data-number="5.5.1">
+<h3 data-number="5.5.1" class="anchored" data-anchor-id="setup"><span class="header-section-number">5.5.1</span> Setup</h3>
+<p>Consider three firms with latent discrimination parameters <span class="math inline">\(\theta_i \sim N(\omega_i, 1)\)</span>, independently distributed. The posterior pairwise probabilities take a simple closed form:</p>
+<p><span id="eq-normal-pairwise"><span class="math display">\[
+\pi_{ij} = \Phi\left(\frac{\omega_i - \omega_j}{\sqrt{2}}\right)
+\tag{5.8}\]</span></span></p>
+<p>where <span class="math inline">\(\Phi\)</span> is the standard normal CDF. This follows because <span class="math inline">\(\theta_i - \theta_j \sim N(\omega_i - \omega_j, 2)\)</span> under the posterior, and <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data}) = \Pr(\theta_i - \theta_j &gt; 0 \mid \text{data})\)</span>.</p>
+</section>
+<section id="a-condorcet-like-cycle-in-indifferences" class="level3" data-number="5.5.2">
+<h3 data-number="5.5.2" class="anchored" data-anchor-id="a-condorcet-like-cycle-in-indifferences"><span class="header-section-number">5.5.2</span> A Condorcet-like cycle in indifferences</h3>
+<p>Fix <span class="math inline">\(\lambda = 1/4\)</span>, so the threshold for separating two firms is <span class="math inline">\(1/(1 + 1/4) = 0.8\)</span>. Fix the extreme firms at <span class="math inline">\((\omega_1, \omega_3) = (2, 0)\)</span>. Then:</p>
+<p><span class="math display">\[
+\pi_{13} = \Phi\left(\frac{2}{\sqrt{2}}\right) = \Phi(\sqrt{2}) \approx 0.921 &gt; 0.8
+\]</span></p>
+<p>The pairwise rule says firm 1 should be ranked strictly above firm 3. Now consider the middle firm with <span class="math inline">\(\omega_2 \in (0.81, 1.19)\)</span>. In this range:</p>
+<p><span class="math display">\[
+\pi_{12} = \Phi\left(\frac{2 - \omega_2}{\sqrt{2}}\right) &lt; 0.8, \qquad \pi_{23} = \Phi\left(\frac{\omega_2 - 0}{\sqrt{2}}\right) &lt; 0.8
+\]</span></p>
+<p>The pairwise rule says: tie firms 1 and 2, and tie firms 2 and 3. But we also have <span class="math inline">\(d_1 &gt; d_3\)</span>. This produces a <strong>contradiction</strong>: if <span class="math inline">\(d_1 = d_2\)</span> and <span class="math inline">\(d_2 = d_3\)</span>, then by transitivity <span class="math inline">\(d_1 = d_3\)</span>, contradicting <span class="math inline">\(d_1 &gt; d_3\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The transitivity constraints bind
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This example illustrates the fundamental problem that the optimization must solve. The unconstrained pairwise optimal decisions are <strong>intransitive</strong>: the tie relation is not transitive. The LP formulation resolves this by finding the globally optimal assignment that satisfies all transitivity constraints simultaneously. The solution must either separate firms 1 and 2, separate firms 2 and 3, or (less likely) pool firms 1 and 3—whichever deviation from the pairwise optimum incurs the smallest increase in Bayes risk.</p>
+<p>This is directly analogous to a <strong>Condorcet cycle</strong> in voting theory, where majority preferences are intransitive. The difference is that here the cycle arises in the indifference relation rather than the strict preference relation. The Kemeny-distance minimization framework resolves these cycles in a principled way.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-propositions" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="sec-propositions"><span class="header-section-number">5.6</span> Propositions 1–3: Axiomatic Properties</h2>
+<p>Section III of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> states three propositions that characterize the optimal grading, with the proofs given in the paper’s <strong>Online Appendix B</strong>. (Online Appendix A is a separate object — the extended family of power-weighted loss functions, discussed in <a href="#sec-weighted-loss" class="quarto-xref"><span>Section 5.7</span></a>.) These results connect the optimization to axiomatic social choice theory by showing that the <span class="math inline">\(\lambda\)</span>-optimal grades satisfy natural analogs of classical voting criteria. We state each proposition without proof.</p>
+<section id="proposition-1-lambda-condorcet-criterion" class="level3" data-number="5.6.1">
+<h3 data-number="5.6.1" class="anchored" data-anchor-id="proposition-1-lambda-condorcet-criterion"><span class="header-section-number">5.6.1</span> Proposition 1: <span class="math inline">\(\lambda\)</span>-Condorcet Criterion</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proposition 1 (<span class="math inline">\(\lambda\)</span>-Condorcet Criterion)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\(\pi_{ij} &gt; \frac{1}{1+\lambda}\)</span> for all <span class="math inline">\(j \neq i\)</span>, then firm <span class="math inline">\(i\)</span> receives a strictly higher grade than every other firm: <span class="math inline">\(d_i^* &gt; d_j^*\)</span> for all <span class="math inline">\(j \neq i\)</span>.</p>
+</div>
+</div>
+<p>This is the analog of the classical Condorcet criterion adapted to the grading context. If firm <span class="math inline">\(i\)</span> beats every other firm with posterior probability exceeding the <span class="math inline">\(\lambda\)</span>-threshold, then <span class="math inline">\(i\)</span> must be separated from all others. At <span class="math inline">\(\lambda = 1\)</span>, the threshold is 0.5, recovering the standard Condorcet winner. At the paper’s baseline <span class="math inline">\(\lambda = 0.25\)</span>, the threshold is 0.800, so a firm must beat every other firm with at least 80% posterior confidence to guarantee separation.</p>
+<p>The paper’s statement of Proposition 1 carries two further parts that the callout above abbreviates. First, a <strong>second-place analogue</strong>: if a firm <span class="math inline">\(k\)</span> in turn dominates all firms other than <span class="math inline">\(i\)</span> at the <span class="math inline">\(\lambda\)</span>-threshold, then <span class="math inline">\(d_i^* &gt; d_k^* &gt; d_j^*\)</span> for the remaining <span class="math inline">\(j\)</span> — the criterion extends to the runner-up. Second, by the symmetry of objective (5) under sign reversal of the ranked estimand, a <strong>Condorcet <em>loser</em></strong> — a firm <span class="math inline">\(i\)</span> with <span class="math inline">\(\pi_{ji} &gt; (1+\lambda)^{-1}\)</span> for all <span class="math inline">\(j \neq i\)</span> — must receive the <em>lowest</em> grade. The same symmetry underlies the loser-set version of Proposition 2.</p>
+</section>
+<section id="proposition-2-lambda-smith-criterion" class="level3" data-number="5.6.2">
+<h3 data-number="5.6.2" class="anchored" data-anchor-id="proposition-2-lambda-smith-criterion"><span class="header-section-number">5.6.2</span> Proposition 2: <span class="math inline">\(\lambda\)</span>-Smith Criterion</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proposition 2 (<span class="math inline">\(\lambda\)</span>-Smith Criterion)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(S \subseteq \{1, \ldots, n\}\)</span> be a set of firms such that <span class="math inline">\(\pi_{ij} &gt; \frac{1}{1+\lambda}\)</span> for all <span class="math inline">\(i \in S\)</span> and <span class="math inline">\(j \notin S\)</span>. Then the top-graded firms are contained in <span class="math inline">\(S\)</span>: every firm receiving the highest grade belongs to <span class="math inline">\(S\)</span>.</p>
+</div>
+</div>
+<p>The Smith criterion generalizes the Condorcet criterion from a single winner to a set. If there is a group of firms <span class="math inline">\(S\)</span> that collectively dominates all outsiders at the <span class="math inline">\(\lambda\)</span>-threshold, then the best grades must go to firms in <span class="math inline">\(S\)</span>. This ensures that the grading respects dominant coalitions, not just dominant individuals.</p>
+</section>
+<section id="proposition-3-unordered-lambda-smith-candidates" class="level3" data-number="5.6.3">
+<h3 data-number="5.6.3" class="anchored" data-anchor-id="proposition-3-unordered-lambda-smith-candidates"><span class="header-section-number">5.6.3</span> Proposition 3: Unordered <span class="math inline">\(\lambda\)</span>-Smith Candidates</h3>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Proposition 3 (Unordered <span class="math inline">\(\lambda\)</span>-Smith Candidates)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Under the conditions of Proposition 2, if additionally <span class="math inline">\(\pi_{ij} &lt; \frac{1}{1+\lambda}\)</span> for all <span class="math inline">\(i, j \in S\)</span>, then all firms in <span class="math inline">\(S\)</span> receive the same grade.</p>
+</div>
+</div>
+<p>This complements Proposition 2: if the dominant set <span class="math inline">\(S\)</span> also has the property that no firm within <span class="math inline">\(S\)</span> dominates any other at the <span class="math inline">\(\lambda\)</span>-threshold, then all firms in <span class="math inline">\(S\)</span> should be tied. The dominant set collectively beats the outsiders, but the evidence is insufficient to distinguish among its members. This is precisely what conservative grading should do—separate groups when the evidence is strong, pool within groups when it is not.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The three propositions together
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Propositions 1–3 provide a hierarchical characterization. Proposition 1 handles the strongest case (a single dominant firm). Proposition 2 handles the intermediate case (a dominant set). Proposition 3 handles the internal structure of the dominant set. Together, they show that the <span class="math inline">\(\lambda\)</span>-optimal grading inherits the axiomatic structure of well-studied voting rules, adapted to the report card setting where ties are a central feature of the solution rather than an edge case.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-weighted-loss" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="sec-weighted-loss"><span class="header-section-number">5.7</span> Weighted Loss Extension</h2>
+<section id="square-weighted-loss-equation-12" class="level3" data-number="5.7.1">
+<h3 data-number="5.7.1" class="anchored" data-anchor-id="square-weighted-loss-equation-12"><span class="header-section-number">5.7.1</span> Square-weighted loss (Equation 12)</h3>
+<p>Section 3.6 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> extends the baseline framework by allowing the loss to depend on the <strong>magnitude</strong> of the discrimination differences, not just their sign. The square-weighted compound loss is:</p>
+<p><span id="eq-square-weighted"><span class="math display">\[
+L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i&gt;j}|\theta_i - \theta_j|^2\left[\mathbf{1}\{\text{discordant}\} - \lambda \cdot \mathbf{1}\{\text{concordant}\}\right]
+\tag{5.9}\]</span></span></p>
+<p>Compared with the binary loss in <a href="03-loss-risk.html#eq-compound-loss" class="quarto-xref">Equation&nbsp;<span>4.3</span></a>, each pairwise term is now weighted by <span class="math inline">\(|\theta_i - \theta_j|^2\)</span>. Misranking two firms that are far apart in true discrimination is more costly than misranking two firms that are close together. This is intuitively appealing: confusing a highly discriminatory firm with a nearly non-discriminatory one is a worse error than confusing two firms with similar discrimination levels.</p>
+</section>
+<section id="connection-to-the-code" class="level3" data-number="5.7.2">
+<h3 data-number="5.7.2" class="anchored" data-anchor-id="connection-to-the-code"><span class="header-section-number">5.7.2</span> Connection to the code</h3>
+<p>The weighting enters through the <code>compute_pis()</code> method in <code>drrank_distribution.py</code>, which accepts a <code>power</code> parameter:</p>
+<ul>
+<li><strong><code>power=0</code></strong> (default): Computes binary pairwise probabilities <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>. This is the baseline used throughout the paper.</li>
+<li><strong><code>power=2</code></strong>: Computes weighted pairwise quantities <span class="math inline">\(\mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]\)</span>. These serve as the <span class="math inline">\(\pi_{ij}\)</span> inputs when using the square-weighted loss.</li>
+</ul>
+<p>The optimization code itself is unchanged—only the inputs differ. The same <code>report_cards()</code> function solves the same ILP structure; the weighting is entirely absorbed into the <span class="math inline">\(\pi_{ij}\)</span> matrix.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Where the results appear
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The paper’s baseline results use <code>power=0</code> (binary loss). The weighted-loss extension appears in Online Appendix A, and the square-weighted case (<span class="math inline">\(\text{power}=2\)</span>) is discussed in Chapter 25 of this companion. The binary and square-weighted results are qualitatively similar for the discrimination application, which is why the paper foregrounds the simpler binary version.</p>
+</div>
+</div>
+</section>
+<section id="transitivity-under-weighted-loss" class="level3" data-number="5.7.3">
+<h3 data-number="5.7.3" class="anchored" data-anchor-id="transitivity-under-weighted-loss"><span class="header-section-number">5.7.3</span> Transitivity under weighted loss</h3>
+<p>A natural concern is whether the optimal grading under weighted loss still satisfies transitivity. It does, but the guarantee comes from the optimization itself rather than from any special property of the weights: the indicator-constraint formulation in <a href="#sec-gurobi" class="quarto-xref"><span>Section 5.3</span></a> imposes transitivity directly, so the power-weighted <span class="math inline">\(\pi_{ij}\)</span> values enter exactly the same constraint structure and the optimal grades remain transitive regardless of the weighting. The broader question of which loss functions yield well-behaved ranking procedures is treated in the decision-theoretic ranking literature <span class="citation" data-cites="Sobel1990">(<a href="references.html#ref-Sobel1990" role="doc-biblioref">Sobel 1990</a>)</span>.</p>
+</section>
+</section>
+<section id="sec-optimization-summary" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="sec-optimization-summary"><span class="header-section-number">5.8</span> Summary</h2>
+<p>The grade assignment problem is a <strong>mixed-integer program</strong> solved by Gurobi. The key elements are:</p>
+<ol type="1">
+<li><p><strong>Transitivity constraints.</strong> The pairwise optimal decisions from Chapter 3 can produce intransitive cycles, especially in the tie relation. The optimization enforces global consistency through indicator constraints that link binary pairwise variables to integer grade variables. This is equivalent to the explicit transitivity constraints in the paper but computationally more efficient, replacing <span class="math inline">\(O(n^3)\)</span> constraints with <span class="math inline">\(O(n^2)\)</span> indicator constraints plus <span class="math inline">\(n\)</span> integer variables.</p></li>
+<li><p><strong>Social choice connections.</strong> At <span class="math inline">\(\lambda = 1\)</span>, the optimization is equivalent to minimizing the expected Kemeny distance—the Condorcet voting rule characterized by <span class="citation" data-cites="YoungLevenglick1978">Young and Levenglick (<a href="references.html#ref-YoungLevenglick1978" role="doc-biblioref">1978</a>)</span>. At general <span class="math inline">\(\lambda\)</span>, the <span class="math inline">\(\lambda\)</span>-threshold analogs of the Condorcet criterion (Proposition 1), the Smith criterion (Proposition 2), and the pooling of unordered Smith candidates (Proposition 3) provide axiomatic foundations for the grading.</p></li>
+<li><p><strong>Warmstart strategy.</strong> The code solves the easier <span class="math inline">\(\lambda = 1\)</span> problem first, then uses that solution as a starting point for the target <span class="math inline">\(\lambda\)</span>. This multi-stage warmstart significantly accelerates convergence for the more constrained problems.</p></li>
+<li><p><strong>Weighted loss extension.</strong> The square-weighted loss (<a href="#eq-square-weighted" class="quarto-xref">Equation&nbsp;<span>5.9</span></a>) penalizes misrankings in proportion to the squared distance between true discrimination parameters. The implementation requires only a change in the <span class="math inline">\(\pi_{ij}\)</span> inputs (<code>compute_pis(power=2)</code>); the optimization machinery is identical.</p></li>
+</ol>
+<p>With the optimization framework in place, the next chapter describes the <code>drrank</code> package architecture and the end-to-end pipeline from raw data to report cards.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-Kemeny1959" class="csl-entry" role="listitem">
+Kemeny, John G. 1959. <span>“Mathematics Without Numbers.”</span> <em>Daedalus</em> 88 (4): 577–91. <a href="https://www.jstor.org/stable/20026529">https://www.jstor.org/stable/20026529</a>.
+</div>
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+<div id="ref-Sobel1990" class="csl-entry" role="listitem">
+Sobel, Marc J. 1990. <span>“Complete Ranking Procedures with Appropriate Loss Functions.”</span> <em>Communications in Statistics – Theory and Methods</em> 19 (12): 4525–44. <a href="https://doi.org/10.1080/03610929008830456">https://doi.org/10.1080/03610929008830456</a>.
+</div>
+<div id="ref-Young1995" class="csl-entry" role="listitem">
+Young, H. Peyton. 1995. <span>“Optimal Voting Rules.”</span> <em>Journal of Economic Perspectives</em> 9 (1): 51–64. <a href="https://doi.org/10.1257/jep.9.1.51">https://doi.org/10.1257/jep.9.1.51</a>.
+</div>
+<div id="ref-YoungLevenglick1978" class="csl-entry" role="listitem">
+Young, H. Peyton, and Arthur Levenglick. 1978. <span>“A Consistent Extension of <span>C</span>ondorcet’s Election Principle.”</span> <em>SIAM Journal on Applied Mathematics</em> 35 (2): 285–300. <a href="https://doi.org/10.1137/0135023">https://doi.org/10.1137/0135023</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-loss-risk.html" class="pagination-link" aria-label="Loss Functions, Risk, and the Tuning Parameter">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-drrank-package.html" class="pagination-link" aria-label="DRrank: Core Concepts and Archive-Specific Differences">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Optimization, Transitivity, and Social Choice"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-optimization}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>This chapter develops the optimization formulation that converts posterior beliefs into ordinal grades. Chapter 3 defined the Bayes risk objective; here we address the combinatorial problem of finding the grade assignment $\mathbf{d}^*$ that minimizes it. The core difficulty is **transitivity**: pairwise optimal decisions can conflict, and a globally consistent grading must resolve those conflicts.</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>The material corresponds to Sections 3.5--3.6 and Appendix A of @KRW2024. We cover the pairwise indicators and their transitivity constraints (the paper's Equations 5--6), the integer linear programming formulation solved by Gurobi, the connection to Kemeny distances and Condorcet voting from social choice theory, and the extension to weighted loss functions.</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>**Scripts documented.** The central script is <span class="in">`drrank.py`</span>, specifically the <span class="in">`report_cards()`</span> function, which constructs and solves the mixed-integer program using Gurobi. The loss functions <span class="in">`dp()`</span> and <span class="in">`tau()`</span> from <span class="in">`drrank_loss.py`</span> (covered in Chapter 3) provide the objective.</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>**How it fits.** The deconvolution machinery of Chapters 16--20 produces the posterior pairwise probabilities $\pi_{ij}$. Those probabilities enter the objective function defined in Chapter 3. This chapter describes how the optimizer finds the grade assignment that minimizes that objective subject to consistency constraints. The resulting grades appear in the report card tables of Chapters 23--24.</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## Transitivity Constraints {#sec-transitivity}</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">### Pairwise indicators</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>The grade assignment problem operates on pairwise indicators derived from the grades $\mathbf{d} = (d_1, \ldots, d_n)$. For each pair of firms $(i, j)$, define:</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$d_{ij} = \mathbf{1}<span class="sc">\{</span>d_i &gt; d_j<span class="sc">\}</span>$: firm $i$ is ranked strictly worse than firm $j$ (receives a higher grade, indicating more discrimination).</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$e_{ij} = \mathbf{1}<span class="sc">\{</span>d_i = d_j<span class="sc">\}</span>$: firms $i$ and $j$ are tied (receive the same grade).</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>These indicators are not free: they must be **logically consistent** and **transitive**. Logical consistency requires that for every pair $(i, j)$, exactly one of the three possibilities holds:</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>e_{ij} + d_{ij} + d_{ji} = 1</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>$$ {#eq-logical-consistency}</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>That is, either $i$ is ranked above $j$, $j$ is ranked above $i$, or they are tied. There is no fourth option.</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">### Transitivity constraints (Equation 6)</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>Transitivity requires that the pairwise comparisons are mutually consistent across all triples. For any three firms $(i, j, k)$, the strict ordering indicators must satisfy:</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>d_{ij} + d_{jk} \leq 1 + d_{ik}</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>$$ {#eq-transitivity}</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>This says: if $i$ is ranked worse than $j$ ($d_{ij} = 1$) and $j$ is ranked worse than $k$ ($d_{jk} = 1$), then $i$ must also be ranked worse than $k$ ($d_{ik} = 1$). Analogous constraints apply to the other orderings and to the tie indicators:</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>d_{ik} + (1 - d_{jk}) \leq 1 + d_{ij}</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>e_{ij} + e_{jk} \leq 1 + e_{ik}</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>The last constraint ensures that ties are transitive: if $i$ is tied with $j$ and $j$ is tied with $k$, then $i$ must be tied with $k$.</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why transitivity is non-trivial</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>Without transitivity constraints, the pairwise optimal rule from Chapter 3---rank $i$ above $j$ whenever $\pi_{ij} &gt; 1/(1+\lambda)$---can produce cycles. Firm $A$ might be confidently above $C$, but $A$ vs. $B$ and $B$ vs. $C$ might each fall below the threshold, producing a tie for both pairs while simultaneously requiring $A &gt; C$. The transitivity constraints force a globally consistent resolution of such conflicts. Section @sec-three-firm-example below gives an explicit example.</span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="fu">### LP reformulation (Equation 5)</span></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>Using the pairwise indicators, the Bayes risk minimization becomes a linear program over the binary variables $<span class="sc">\{</span>d_{ij}, e_{ij}<span class="sc">\}</span>$. The objective (Equation 5 in the paper) is:</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>\min_{<span class="sc">\{</span>d_{ij}, e_{ij}<span class="sc">\}</span>} \sum_{i=2}^{n}\sum_{j=1}^{i-1}\left<span class="co">[</span><span class="ot">\pi_{ji}d_{ij} + \pi_{ij}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ji}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ij}d_{ij}\right</span><span class="co">]</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>$$ {#eq-LP-objective}</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>subject to the transitivity constraints (@eq-transitivity) and the logical consistency constraint (@eq-logical-consistency) for every pair and triple. Each term in the summation accounts for the expected cost of the pairwise decision between firms $i$ and $j$: the first two terms capture discordance losses and the last two capture the concordance reward scaled by $\lambda$.</span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="fu">### Grade reconstruction</span></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>Once the optimal pairwise indicators $<span class="sc">\{</span>d_{ij}^*, e_{ij}^*<span class="sc">\}</span>$ are found, the paper recovers the ordinal grade for each firm $i$ via</span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>d_i^* = 1 + \sum_{j \in <span class="co">[</span><span class="ot">n</span><span class="co">]</span>} d_{ji}^*</span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>$$ {#eq-grade-reconstruction}</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>This is the **paper's ordinal notation**. We treat it carefully and quarantine it from the code-level discussion below: the replication code uses a different index order (it computes $\sum_j D_{ij}$, not $\sum_j D_{ji}$), and the two sums are not equal in general because $D_{ij}$ and $D_{ji}$ are independent binary variables in the Gurobi model. The next callout is the canonical reference for resolving this distinction.</span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a><span class="fu">### Notation vs. exported CSV labels {#sec-notation-vs-csv}</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a>Three distinct objects circulate under the umbrella term "grade." They are related but not identical, and conflating them produces sign errors that propagate downstream. **This callout is the single source of truth for grade direction in the companion**; later chapters cross-reference it via <span class="in">`@sec-notation-vs-csv`</span> rather than re-deriving the mapping.</span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Object 1 — Paper ordinal notation</span></span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a>The paper writes the integer grade as @eq-grade-reconstruction above. Under the paper's convention $d_{ji}^* \in <span class="sc">\{</span>0,1<span class="sc">\}</span>$ is an indicator that the optimal partial order ranks $j$ strictly above $i$, so $d_i^* = 1$ corresponds to the *top* of the partial order. We use this notation **only when explicitly attributing a quantity to KRW (2024)**, and never mix it with the code-level expressions below.</span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Object 2 — Archive `D_ij` win counts</span></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a>The replication code (<span class="in">`drrank.py:182-186`</span>) materializes the Gurobi solution as a DataFrame indexed by tuples <span class="in">`(i,j)`</span> with column <span class="in">`D_ij`</span>, then computes</span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'obs_idx'</span>]  <span class="op">=</span> df.i_j.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x[<span class="dv">0</span>])      <span class="co"># FIRST tuple element = i</span></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>df_groups      <span class="op">=</span> df.groupby(<span class="st">'obs_idx'</span>).D_ij.<span class="bu">sum</span>()  <span class="co"># sum over j with i fixed</span></span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a>Because <span class="in">`obs_idx`</span> is the **first** element of the tuple $(i,j)$, the <span class="in">`groupby(...).D_ij.sum()`</span> step computes</span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a>S_i \;=\; \sum_{j} D_{ij},</span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a>$$ {#eq-code-sum}</span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a>i.e. it sums the **second** index $j$ while holding the **first** index $i$ fixed. Crucially, this is **not** $\sum_j D_{ji}$. The two sums are distinct because $D_{ij}$ and $D_{ji}$ are **independent** Gurobi binary variables, tied together only by the logical-consistency constraint $D_{ij} + D_{ji} + E_{ij} = 1$ (where $E_{ij}$ is the tie indicator). When chapters elsewhere in this book write $\sum_j D_{ij}$, they refer to the code's actual computation; when they write $\sum_j d_{ji}^*$ (with a star and lowercase $d$), they refer to the paper's @eq-grade-reconstruction.</span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a>The constraint <span class="in">`Dij[(i,j)] == 1 ⟹ grades[i] &gt; grades[j]`</span> means $D_{ij} = 1$ encodes "the integer Gurobi grade of $i$ is strictly larger than that of $j$." Combined with the loss function $(1-\lambda)\,\mathrm{dp} - \lambda\,\tau$ on the pairwise posterior $P_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$, the optimizer is rewarded for setting $D_{ij} = 1$ when $P_{ij}$ is large. Therefore:</span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; **Larger `grades[i]` in the integer Gurobi scale corresponds to larger $\theta_i$.**</span></span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>For firms, $\theta_i$ is discrimination intensity (large = more discriminatory). For names, $\theta_i$ is the posterior contact rate (large = higher callback probability for that name).</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>Equivalently, $S_i$ counts the number of firms (or names) $j$ for which $i$ has a strictly larger $\theta$. Most-extreme units have the **largest** $S_i$.</span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Object 3 — Exported dense ranks `grades_lamb*`</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>The final line of the extraction block applies</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a>df_groups[<span class="st">'groups'</span>] <span class="op">=</span> df_groups.D_ij.rank(method<span class="op">=</span><span class="st">'dense'</span>, ascending<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a>so the unit with the **largest** $S_i$ receives the **smallest** exported label, namely grade $\mathbf{1}$. Exported grade $1$ therefore labels the most-extreme unit in whichever direction the application's underlying $\theta$ points.</span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Domain interpretation</span></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Application <span class="pp">|</span> $\theta_i$ direction <span class="pp">|</span> Exported grade $1$ means <span class="pp">|</span> Empirical check ($\lambda = 0.25$) <span class="pp">|</span></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Firms (race)** | larger $\theta_i$ = more discriminatory | **worst** firms <span class="pp">|</span> Grade 1: 2 firms, Grade 2: 81, Grade 3: 14 (best) <span class="pp">|</span></span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Names** | larger $\theta_i$ = higher posterior contact rate | **best-treated** names <span class="pp">|</span> Grade 1: 53 names (35 W + 18 B), posterior $p = 0.244$ (probability scale) or $\theta = 0.516$ (arcsine scale); Grade 2: 23 names (3 W + 20 B), posterior $p = 0.231$ or $\theta = 0.501$ <span class="pp">|</span></span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a>The two domains assign **opposite welfare meaning** to the same numeric label <span class="in">`1`</span>: for firms it is the worst outcome for workers (most discrimination), and for names it is the best outcome for the bearer (highest callback rate). The optimization machinery is identical; only the welfare interpretation of $\theta$ flips. See <span class="in">`@tbl-grades-race`</span> in @sec-demographics (Chapter 9) for the full names cross-tab and posterior values.</span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Style rules for the rest of the book</span></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a>When discussing grade direction in any later chapter or appendix:</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Say "**more discriminatory**" or "**higher posterior contact rate**" or "ranks higher in the integer `grades[i]` scale." **Avoid** "beats", "wins against", or "dominates," which are ambiguous about direction.</span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>When citing the code-level sum, write $\sum_j D_{ij}$, **never** $\sum_j D_{ji}$. The replication code computes the former.</span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>When citing @eq-grade-reconstruction, attribute it explicitly to KRW (2024) and do **not** mix it with code-level $D_{ij}$ expressions in the same line.</span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Cross-reference this callout with <span class="in">`@sec-notation-vs-csv`</span> instead of restating the definition.</span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a>**Policy**. This callout is canonical. Any future change to grade-direction notation must be made here first and propagated outward via <span class="in">`@sec-notation-vs-csv`</span> references; chapter-local redefinitions are not permitted.</span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Gurobi Implementation {#sec-gurobi}</span></span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a><span class="fu">### Decision variables</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>The <span class="in">`report_cards()`</span> function in <span class="in">`drrank.py`</span> implements the optimization using Gurobi. The decision variables are defined at lines 97--100:</span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a><span class="co"># Control variables (lines 97-100)</span></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a>Dij <span class="op">=</span> model.addVars(i_j, vtype<span class="op">=</span>GRB.BINARY, name<span class="op">=</span><span class="st">"Dij"</span>)</span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a>grades <span class="op">=</span> model.addVars(<span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, n_firms)),</span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a>        lb<span class="op">=</span><span class="dv">1</span>, ub<span class="op">=</span>n_firms<span class="op">-</span><span class="dv">1</span>,</span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a>        vtype<span class="op">=</span>GRB.INTEGER, name<span class="op">=</span><span class="st">"grades"</span>)</span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>Two sets of variables are created:</span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`Dij`**: Binary variables indexed by all pairs $(i, j)$. <span class="in">`Dij[(i,j)] = 1`</span> means firm $i$ is ranked strictly worse than firm $j$ (i.e., $d_i &gt; d_j$).</span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`grades`**: Integer variables, one per firm, with bounds $<span class="co">[</span><span class="ot">1, n-1</span><span class="co">]</span>$. These represent the ordinal grades directly.</span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a><span class="fu">### Indicator constraints instead of explicit transitivity</span></span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>A key implementation insight is that the code does **not** write out the $O(n^3)$ explicit transitivity constraints from @eq-transitivity. Instead, it uses Gurobi's **indicator constraints** (lines 106--109):</span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a><span class="co"># Indicator constraints (lines 104-109)</span></span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n_firms):</span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n_firms):</span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a>        model.addConstr(</span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a>            (Dij[(i,j)] <span class="op">==</span> <span class="dv">1</span>) <span class="op">&gt;&gt;</span> (grades[i] <span class="op">-</span> grades[j] <span class="op">&gt;=</span> <span class="dv">1</span>))</span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>        model.addConstr(</span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a>            (Dij[(i,j)] <span class="op">==</span> <span class="dv">0</span>) <span class="op">&gt;&gt;</span> (grades[j] <span class="op">-</span> grades[i] <span class="op">&gt;=</span> <span class="dv">0</span>))</span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a>The <span class="in">`&gt;&gt;`</span> operator in Gurobi is the indicator constraint syntax. The two constraints say:</span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>If <span class="in">`Dij[(i,j)] == 1`</span> (firm $i$ ranked worse than firm $j$), then <span class="in">`grades[i] &gt;= grades[j] + 1`</span>. The integer grade of $i$ must be strictly higher.</span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>If <span class="in">`Dij[(i,j)] == 0`</span> (firm $i$ is *not* ranked strictly worse than $j$), then <span class="in">`grades[j] &gt;= grades[i]`</span>. Firm $j$'s grade is at least as high as $i$'s, meaning either they are tied or $j$ is ranked worse.</span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a><span class="fu">### Equivalence of the two formulations</span></span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>The indicator-constraint formulation is **equivalent** to the explicit transitivity formulation in the paper but more computationally efficient. Transitivity is automatically enforced because the <span class="in">`grades`</span> variables are integers: if <span class="in">`grades[i] &gt;= grades[j] + 1`</span> and <span class="in">`grades[j] &gt;= grades[k] + 1`</span>, then necessarily <span class="in">`grades[i] &gt;= grades[k] + 2 &gt;= grades[k] + 1`</span>, so the corresponding transitivity constraint holds. The tie indicator $e_{ij}$ is implicitly defined by $e_{ij} = 1 - d_{ij} - d_{ji}$, which holds whenever <span class="in">`grades[i] == grades[j]`</span>. This reformulation replaces $O(n^3)$ explicit transitivity constraints with $O(n^2)$ indicator constraints plus $n$ integer variables.</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a><span class="fu">### Objective function</span></span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a>The objective is assembled from the <span class="in">`dp()`</span> and <span class="in">`tau()`</span> functions defined in <span class="in">`drrank_loss.py`</span>:</span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a><span class="co"># Objective (lines 113-119)</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a>loss_condorcet <span class="op">=</span> <span class="op">-</span>tau(i_j, Pij, Dij)</span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> lamb <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> (<span class="dv">1</span><span class="op">-</span>lamb)<span class="op">*</span>dp(i_j, Pij, Dij) <span class="op">-</span> lamb<span class="op">*</span>tau(i_j, Pij, Dij)</span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> DR <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> loss_condorcet</span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a>When $\lambda$ is supplied, the code directly minimizes the Bayes risk $(1-\lambda) \cdot DP - \lambda \cdot \tau$, matching @eq-bayes-risk from Chapter 3. When a target discordance rate <span class="in">`DR`</span> is supplied instead, the code minimizes $-\tau$ (the Condorcet objective) subject to a constraint that $DP \leq DR \cdot n_{\text{pairs}}$.</span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>The Condorcet loss <span class="in">`loss_condorcet`</span> is always computed because it serves double duty: as the warmstart objective and, optionally, as the Condorcet ranking that is reported alongside the $\lambda$-optimal grades.</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a><span class="fu">### Warmstart strategy</span></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>Solving a mixed-integer program (MIP) from scratch can be slow, especially for large $n$. The code employs a **warmstart** strategy to provide good initial solutions:</span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a><span class="co"># Warmstart (lines 122-134)</span></span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> warmstart <span class="kw">is</span> <span class="kw">not</span> <span class="va">False</span>:</span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Step 1: solve at lambda=1 (Condorcet solution)</span></span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>    model.setObjective(loss_condorcet, GRB.MINIMIZE)</span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a>    model.update()</span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a>    model.optimize()</span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>    D_ij_hat_cond <span class="op">=</span> model.getAttr(<span class="st">'x'</span>, Dij)</span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> warmstart <span class="kw">is</span> <span class="kw">not</span> <span class="va">True</span>:</span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Step 2 (optional): solve at intermediate lambda</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a>        loss_tmp <span class="op">=</span> (<span class="dv">1</span><span class="op">-</span>warmstart)<span class="op">*</span>dp(i_j, Pij, Dij) <span class="op">\</span></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a>                   <span class="op">-</span> warmstart<span class="op">*</span>tau(i_j, Pij, Dij)</span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a>        model.setObjective(loss_tmp, GRB.MINIMIZE)</span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a>        model.update()</span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a>        model.optimize()</span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a>The warmstart proceeds in stages:</span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Solve at $\lambda = 1$** (the Condorcet solution). This maximizes expected Kendall's $\tau$ without any discordance penalty, and is typically the cheapest sub-problem to solve (see callout below). The resulting assignment provides an initial feasible point for the next step.</span>
+<span id="cb8-229"><a href="#cb8-229" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Optionally solve at an intermediate $\lambda$**. If <span class="in">`warmstart`</span> is set to a float (e.g., 0.5) rather than <span class="in">`True`</span>, the code solves at that intermediate value, further refining the initial point.</span>
+<span id="cb8-230"><a href="#cb8-230" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Solve at the target $\lambda$**. The final optimization uses the solution from the previous stage as a warmstart. Gurobi retains the incumbent solution and branching information from earlier solves, significantly reducing solve time.</span>
+<span id="cb8-231"><a href="#cb8-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-232"><a href="#cb8-232" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-233"><a href="#cb8-233" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why warmstart helps</span></span>
+<span id="cb8-234"><a href="#cb8-234" aria-hidden="true" tabindex="-1"></a>The Condorcet solution ($\lambda = 1$) is the finest grade assignment the optimizer returns --- usually close to a complete ordering, though transitivity constraints can leave some firms tied even at this endpoint. As $\lambda$ decreases, the optimal grading collapses further distinctions into ties. Starting from the $\lambda = 1$ solution gives the solver a high-quality feasible point from which to search for the optimal coarsening. Without warmstart, the solver must discover both the ranking and the coarsening simultaneously.</span>
+<span id="cb8-235"><a href="#cb8-235" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-236"><a href="#cb8-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-237"><a href="#cb8-237" aria-hidden="true" tabindex="-1"></a><span class="fu">### Grade extraction</span></span>
+<span id="cb8-238"><a href="#cb8-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-239"><a href="#cb8-239" aria-hidden="true" tabindex="-1"></a>After optimization, grades are reconstructed from the pairwise indicators following @eq-grade-reconstruction:</span>
+<span id="cb8-240"><a href="#cb8-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-241"><a href="#cb8-241" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-242"><a href="#cb8-242" aria-hidden="true" tabindex="-1"></a><span class="co"># Grade extraction (lines 183-186)</span></span>
+<span id="cb8-243"><a href="#cb8-243" aria-hidden="true" tabindex="-1"></a>df[<span class="st">'obs_idx'</span>] <span class="op">=</span> df.i_j.<span class="bu">apply</span>(<span class="kw">lambda</span> x: x[<span class="dv">0</span>])</span>
+<span id="cb8-244"><a href="#cb8-244" aria-hidden="true" tabindex="-1"></a>df_groups <span class="op">=</span> df.groupby(<span class="st">'obs_idx'</span>).D_ij.<span class="bu">sum</span>().to_frame().reset_index()</span>
+<span id="cb8-245"><a href="#cb8-245" aria-hidden="true" tabindex="-1"></a>df_groups[<span class="st">'groups'</span>] <span class="op">=</span> df_groups.D_ij.rank(</span>
+<span id="cb8-246"><a href="#cb8-246" aria-hidden="true" tabindex="-1"></a>        method<span class="op">=</span><span class="st">'dense'</span>, ascending<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb8-247"><a href="#cb8-247" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-248"><a href="#cb8-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-249"><a href="#cb8-249" aria-hidden="true" tabindex="-1"></a>For each firm $i$, the code sums $\sum_j D_{ij}$ — the number of firms $j$ for which the integer Gurobi grade <span class="in">`grades[i]`</span> is strictly larger than <span class="in">`grades[j]`</span>, equivalently the number of firms that $i$ is more discriminatory than. The <span class="in">`rank(method='dense', ascending=False)`</span> step then assigns the smallest exported label (grade $1$) to the firm with the **largest** $S_i$, i.e. the most discriminatory firm. See the canonical notation callout in @sec-notation-vs-csv for the full mapping between paper notation, code-level $D_{ij}$, and exported <span class="in">`grades_lamb*`</span> labels, and for the domain-specific interpretation in firms versus names data.</span>
+<span id="cb8-250"><a href="#cb8-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-251"><a href="#cb8-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-252"><a href="#cb8-252" aria-hidden="true" tabindex="-1"></a><span class="fu">## Kemeny Distance and Condorcet Voting {#sec-kemeny}</span></span>
+<span id="cb8-253"><a href="#cb8-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-254"><a href="#cb8-254" aria-hidden="true" tabindex="-1"></a><span class="fu">### Kemeny distance</span></span>
+<span id="cb8-255"><a href="#cb8-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-256"><a href="#cb8-256" aria-hidden="true" tabindex="-1"></a>The Kemeny distance between two rankings measures how many pairwise comparisons they disagree on. For a true parameter ordering $\boldsymbol{\theta}$ and a grade assignment $\mathbf{d}$, the Kemeny distance is:</span>
+<span id="cb8-257"><a href="#cb8-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-258"><a href="#cb8-258" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-259"><a href="#cb8-259" aria-hidden="true" tabindex="-1"></a>K(\boldsymbol{\theta}, \mathbf{d}) = \sum_{i &gt; j} \mathbf{1}<span class="sc">\{</span>\text{$\boldsymbol{\theta}$ and $\mathbf{d}$ disagree on the ordering of $i, j$}<span class="sc">\}</span></span>
+<span id="cb8-260"><a href="#cb8-260" aria-hidden="true" tabindex="-1"></a>$$ {#eq-kemeny-distance}</span>
+<span id="cb8-261"><a href="#cb8-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-262"><a href="#cb8-262" aria-hidden="true" tabindex="-1"></a>This counts the number of discordant pairs---pairs where the grades say $i$ is ranked above $j$ but the true parameters say otherwise, or vice versa.</span>
+<span id="cb8-263"><a href="#cb8-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-264"><a href="#cb8-264" aria-hidden="true" tabindex="-1"></a><span class="fu">### Connection to the Bayes risk at $\lambda = 1$</span></span>
+<span id="cb8-265"><a href="#cb8-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-266"><a href="#cb8-266" aria-hidden="true" tabindex="-1"></a>When $\lambda = 1$, the Bayes risk from @eq-bayes-risk reduces to $-\bar{\tau}(\mathbf{d})$, the negative expected Kendall's tau. Minimizing this is equivalent to minimizing the **expected Kemeny distance** between the grades and the true ranking:</span>
+<span id="cb8-267"><a href="#cb8-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-268"><a href="#cb8-268" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-269"><a href="#cb8-269" aria-hidden="true" tabindex="-1"></a>\mathbf{d}^*(1) = \arg\min_{\mathbf{d}} \; \mathbb{E}<span class="co">[</span><span class="ot">K(\boldsymbol{\theta}, \mathbf{d}) \mid \text{data}</span><span class="co">]</span></span>
+<span id="cb8-270"><a href="#cb8-270" aria-hidden="true" tabindex="-1"></a>$$ {#eq-kemeny-minimizer}</span>
+<span id="cb8-271"><a href="#cb8-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-272"><a href="#cb8-272" aria-hidden="true" tabindex="-1"></a>This is precisely the **Kemeny rule** from social choice theory <span class="co">[</span><span class="ot">@Kemeny1959</span><span class="co">]</span>. Given a "profile" of pairwise comparisons (here, the posterior probabilities $\pi_{ij}$), the Kemeny rule selects the ranking that minimizes the total number of disagreements. The problem is known to be NP-hard in general, which is why the integer programming formulation and Gurobi solver are essential.</span>
+<span id="cb8-273"><a href="#cb8-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-274"><a href="#cb8-274" aria-hidden="true" tabindex="-1"></a><span class="fu">### Condorcet voting</span></span>
+<span id="cb8-275"><a href="#cb8-275" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-276"><a href="#cb8-276" aria-hidden="true" tabindex="-1"></a>The connection runs deeper. @YoungLevenglick1978 proved that the Kemeny rule is the unique ranking rule satisfying several desirable axioms, including the **Condorcet criterion**: if one candidate (firm) beats every other candidate in pairwise majority voting, it should be ranked first. In the report card context, if $\pi_{ij} &gt; 0.5$ for all $j \neq i$, then firm $i$ should receive the highest (worst) grade.</span>
+<span id="cb8-277"><a href="#cb8-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-278"><a href="#cb8-278" aria-hidden="true" tabindex="-1"></a>When $\lambda = 1$, the @KRW2024 optimization is therefore equivalent to finding the Condorcet-consistent ranking, which is why the code calls this solution the "Condorcet solution" and stores it in the <span class="in">`condorcet_rank`</span> column.</span>
+<span id="cb8-279"><a href="#cb8-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-280"><a href="#cb8-280" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-281"><a href="#cb8-281" aria-hidden="true" tabindex="-1"></a><span class="fu">### Condorcet vs. Borda</span></span>
+<span id="cb8-282"><a href="#cb8-282" aria-hidden="true" tabindex="-1"></a>An alternative aggregation rule is **Borda voting**, where each candidate's score is its average rank across all pairwise comparisons. In the report card context, the Borda score of firm $i$ would be the posterior mean rank $\sum_j \pi_{ij}$. Borda voting is simpler to compute (no integer program needed) but does not satisfy the Condorcet criterion. @Young1995 provides an accessible overview of these voting rules and their axiomatic foundations. The Kemeny/Condorcet approach used by @KRW2024 has stronger theoretical properties but requires solving an NP-hard optimization.</span>
+<span id="cb8-283"><a href="#cb8-283" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-284"><a href="#cb8-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-285"><a href="#cb8-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-286"><a href="#cb8-286" aria-hidden="true" tabindex="-1"></a><span class="fu">## Example: Three Firms with Normal Posteriors {#sec-three-firm-example}</span></span>
+<span id="cb8-287"><a href="#cb8-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-288"><a href="#cb8-288" aria-hidden="true" tabindex="-1"></a>This worked example corresponds to Example 1 ("Three Firms," independent normal beliefs) in @KRW2024: it shows how thresholding the pairwise probabilities at $\lambda &lt; 1$ can yield an intransitive, Condorcet-style cycle that the integer program must resolve.</span>
+<span id="cb8-289"><a href="#cb8-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-290"><a href="#cb8-290" aria-hidden="true" tabindex="-1"></a><span class="fu">### Setup</span></span>
+<span id="cb8-291"><a href="#cb8-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-292"><a href="#cb8-292" aria-hidden="true" tabindex="-1"></a>Consider three firms with latent discrimination parameters $\theta_i \sim N(\omega_i, 1)$, independently distributed. The posterior pairwise probabilities take a simple closed form:</span>
+<span id="cb8-293"><a href="#cb8-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-294"><a href="#cb8-294" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-295"><a href="#cb8-295" aria-hidden="true" tabindex="-1"></a>\pi_{ij} = \Phi\left(\frac{\omega_i - \omega_j}{\sqrt{2}}\right)</span>
+<span id="cb8-296"><a href="#cb8-296" aria-hidden="true" tabindex="-1"></a>$$ {#eq-normal-pairwise}</span>
+<span id="cb8-297"><a href="#cb8-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-298"><a href="#cb8-298" aria-hidden="true" tabindex="-1"></a>where $\Phi$ is the standard normal CDF. This follows because $\theta_i - \theta_j \sim N(\omega_i - \omega_j, 2)$ under the posterior, and $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data}) = \Pr(\theta_i - \theta_j &gt; 0 \mid \text{data})$.</span>
+<span id="cb8-299"><a href="#cb8-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-300"><a href="#cb8-300" aria-hidden="true" tabindex="-1"></a><span class="fu">### A Condorcet-like cycle in indifferences</span></span>
+<span id="cb8-301"><a href="#cb8-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-302"><a href="#cb8-302" aria-hidden="true" tabindex="-1"></a>Fix $\lambda = 1/4$, so the threshold for separating two firms is $1/(1 + 1/4) = 0.8$. Fix the extreme firms at $(\omega_1, \omega_3) = (2, 0)$. Then:</span>
+<span id="cb8-303"><a href="#cb8-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-304"><a href="#cb8-304" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-305"><a href="#cb8-305" aria-hidden="true" tabindex="-1"></a>\pi_{13} = \Phi\left(\frac{2}{\sqrt{2}}\right) = \Phi(\sqrt{2}) \approx 0.921 &gt; 0.8</span>
+<span id="cb8-306"><a href="#cb8-306" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-307"><a href="#cb8-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-308"><a href="#cb8-308" aria-hidden="true" tabindex="-1"></a>The pairwise rule says firm 1 should be ranked strictly above firm 3. Now consider the middle firm with $\omega_2 \in (0.81, 1.19)$. In this range:</span>
+<span id="cb8-309"><a href="#cb8-309" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-310"><a href="#cb8-310" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-311"><a href="#cb8-311" aria-hidden="true" tabindex="-1"></a>\pi_{12} = \Phi\left(\frac{2 - \omega_2}{\sqrt{2}}\right) &lt; 0.8, \qquad \pi_{23} = \Phi\left(\frac{\omega_2 - 0}{\sqrt{2}}\right) &lt; 0.8</span>
+<span id="cb8-312"><a href="#cb8-312" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-313"><a href="#cb8-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-314"><a href="#cb8-314" aria-hidden="true" tabindex="-1"></a>The pairwise rule says: tie firms 1 and 2, and tie firms 2 and 3. But we also have $d_1 &gt; d_3$. This produces a **contradiction**: if $d_1 = d_2$ and $d_2 = d_3$, then by transitivity $d_1 = d_3$, contradicting $d_1 &gt; d_3$.</span>
+<span id="cb8-315"><a href="#cb8-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-316"><a href="#cb8-316" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-317"><a href="#cb8-317" aria-hidden="true" tabindex="-1"></a><span class="fu">### The transitivity constraints bind</span></span>
+<span id="cb8-318"><a href="#cb8-318" aria-hidden="true" tabindex="-1"></a>This example illustrates the fundamental problem that the optimization must solve. The unconstrained pairwise optimal decisions are **intransitive**: the tie relation is not transitive. The LP formulation resolves this by finding the globally optimal assignment that satisfies all transitivity constraints simultaneously. The solution must either separate firms 1 and 2, separate firms 2 and 3, or (less likely) pool firms 1 and 3---whichever deviation from the pairwise optimum incurs the smallest increase in Bayes risk.</span>
+<span id="cb8-319"><a href="#cb8-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-320"><a href="#cb8-320" aria-hidden="true" tabindex="-1"></a>This is directly analogous to a **Condorcet cycle** in voting theory, where majority preferences are intransitive. The difference is that here the cycle arises in the indifference relation rather than the strict preference relation. The Kemeny-distance minimization framework resolves these cycles in a principled way.</span>
+<span id="cb8-321"><a href="#cb8-321" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-322"><a href="#cb8-322" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-323"><a href="#cb8-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-324"><a href="#cb8-324" aria-hidden="true" tabindex="-1"></a><span class="fu">## Propositions 1--3: Axiomatic Properties {#sec-propositions}</span></span>
+<span id="cb8-325"><a href="#cb8-325" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-326"><a href="#cb8-326" aria-hidden="true" tabindex="-1"></a>Section III of @KRW2024 states three propositions that characterize the optimal grading, with the proofs given in the paper's **Online Appendix B**. (Online Appendix A is a separate object --- the extended family of power-weighted loss functions, discussed in @sec-weighted-loss.) These results connect the optimization to axiomatic social choice theory by showing that the $\lambda$-optimal grades satisfy natural analogs of classical voting criteria. We state each proposition without proof.</span>
+<span id="cb8-327"><a href="#cb8-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-328"><a href="#cb8-328" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 1: $\lambda$-Condorcet Criterion</span></span>
+<span id="cb8-329"><a href="#cb8-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-330"><a href="#cb8-330" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb8-331"><a href="#cb8-331" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 1 ($\lambda$-Condorcet Criterion)</span></span>
+<span id="cb8-332"><a href="#cb8-332" aria-hidden="true" tabindex="-1"></a>If $\pi_{ij} &gt; \frac{1}{1+\lambda}$ for all $j \neq i$, then firm $i$ receives a strictly higher grade than every other firm: $d_i^* &gt; d_j^*$ for all $j \neq i$.</span>
+<span id="cb8-333"><a href="#cb8-333" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-334"><a href="#cb8-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-335"><a href="#cb8-335" aria-hidden="true" tabindex="-1"></a>This is the analog of the classical Condorcet criterion adapted to the grading context. If firm $i$ beats every other firm with posterior probability exceeding the $\lambda$-threshold, then $i$ must be separated from all others. At $\lambda = 1$, the threshold is 0.5, recovering the standard Condorcet winner. At the paper's baseline $\lambda = 0.25$, the threshold is 0.800, so a firm must beat every other firm with at least 80% posterior confidence to guarantee separation.</span>
+<span id="cb8-336"><a href="#cb8-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-337"><a href="#cb8-337" aria-hidden="true" tabindex="-1"></a>The paper's statement of Proposition 1 carries two further parts that the callout above abbreviates. First, a **second-place analogue**: if a firm $k$ in turn dominates all firms other than $i$ at the $\lambda$-threshold, then $d_i^* &gt; d_k^* &gt; d_j^*$ for the remaining $j$ --- the criterion extends to the runner-up. Second, by the symmetry of objective (5) under sign reversal of the ranked estimand, a **Condorcet *loser*** --- a firm $i$ with $\pi_{ji} &gt; (1+\lambda)^{-1}$ for all $j \neq i$ --- must receive the *lowest* grade. The same symmetry underlies the loser-set version of Proposition 2.</span>
+<span id="cb8-338"><a href="#cb8-338" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-339"><a href="#cb8-339" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 2: $\lambda$-Smith Criterion</span></span>
+<span id="cb8-340"><a href="#cb8-340" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-341"><a href="#cb8-341" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb8-342"><a href="#cb8-342" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 2 ($\lambda$-Smith Criterion)</span></span>
+<span id="cb8-343"><a href="#cb8-343" aria-hidden="true" tabindex="-1"></a>Let $S \subseteq <span class="sc">\{</span>1, \ldots, n<span class="sc">\}</span>$ be a set of firms such that $\pi_{ij} &gt; \frac{1}{1+\lambda}$ for all $i \in S$ and $j \notin S$. Then the top-graded firms are contained in $S$: every firm receiving the highest grade belongs to $S$.</span>
+<span id="cb8-344"><a href="#cb8-344" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-345"><a href="#cb8-345" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-346"><a href="#cb8-346" aria-hidden="true" tabindex="-1"></a>The Smith criterion generalizes the Condorcet criterion from a single winner to a set. If there is a group of firms $S$ that collectively dominates all outsiders at the $\lambda$-threshold, then the best grades must go to firms in $S$. This ensures that the grading respects dominant coalitions, not just dominant individuals.</span>
+<span id="cb8-347"><a href="#cb8-347" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-348"><a href="#cb8-348" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 3: Unordered $\lambda$-Smith Candidates</span></span>
+<span id="cb8-349"><a href="#cb8-349" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-350"><a href="#cb8-350" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb8-351"><a href="#cb8-351" aria-hidden="true" tabindex="-1"></a><span class="fu">### Proposition 3 (Unordered $\lambda$-Smith Candidates)</span></span>
+<span id="cb8-352"><a href="#cb8-352" aria-hidden="true" tabindex="-1"></a>Under the conditions of Proposition 2, if additionally $\pi_{ij} &lt; \frac{1}{1+\lambda}$ for all $i, j \in S$, then all firms in $S$ receive the same grade.</span>
+<span id="cb8-353"><a href="#cb8-353" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-354"><a href="#cb8-354" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-355"><a href="#cb8-355" aria-hidden="true" tabindex="-1"></a>This complements Proposition 2: if the dominant set $S$ also has the property that no firm within $S$ dominates any other at the $\lambda$-threshold, then all firms in $S$ should be tied. The dominant set collectively beats the outsiders, but the evidence is insufficient to distinguish among its members. This is precisely what conservative grading should do---separate groups when the evidence is strong, pool within groups when it is not.</span>
+<span id="cb8-356"><a href="#cb8-356" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-357"><a href="#cb8-357" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-358"><a href="#cb8-358" aria-hidden="true" tabindex="-1"></a><span class="fu">### The three propositions together</span></span>
+<span id="cb8-359"><a href="#cb8-359" aria-hidden="true" tabindex="-1"></a>Propositions 1--3 provide a hierarchical characterization. Proposition 1 handles the strongest case (a single dominant firm). Proposition 2 handles the intermediate case (a dominant set). Proposition 3 handles the internal structure of the dominant set. Together, they show that the $\lambda$-optimal grading inherits the axiomatic structure of well-studied voting rules, adapted to the report card setting where ties are a central feature of the solution rather than an edge case.</span>
+<span id="cb8-360"><a href="#cb8-360" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-361"><a href="#cb8-361" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-362"><a href="#cb8-362" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-363"><a href="#cb8-363" aria-hidden="true" tabindex="-1"></a><span class="fu">## Weighted Loss Extension {#sec-weighted-loss}</span></span>
+<span id="cb8-364"><a href="#cb8-364" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-365"><a href="#cb8-365" aria-hidden="true" tabindex="-1"></a><span class="fu">### Square-weighted loss (Equation 12)</span></span>
+<span id="cb8-366"><a href="#cb8-366" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-367"><a href="#cb8-367" aria-hidden="true" tabindex="-1"></a>Section 3.6 of @KRW2024 extends the baseline framework by allowing the loss to depend on the **magnitude** of the discrimination differences, not just their sign. The square-weighted compound loss is:</span>
+<span id="cb8-368"><a href="#cb8-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-369"><a href="#cb8-369" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-370"><a href="#cb8-370" aria-hidden="true" tabindex="-1"></a>L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i&gt;j}|\theta_i - \theta_j|^2\left<span class="co">[</span><span class="ot">\mathbf{1}\{\text{discordant}\} - \lambda \cdot \mathbf{1}\{\text{concordant}\}\right</span><span class="co">]</span></span>
+<span id="cb8-371"><a href="#cb8-371" aria-hidden="true" tabindex="-1"></a>$$ {#eq-square-weighted}</span>
+<span id="cb8-372"><a href="#cb8-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-373"><a href="#cb8-373" aria-hidden="true" tabindex="-1"></a>Compared with the binary loss in @eq-compound-loss, each pairwise term is now weighted by $|\theta_i - \theta_j|^2$. Misranking two firms that are far apart in true discrimination is more costly than misranking two firms that are close together. This is intuitively appealing: confusing a highly discriminatory firm with a nearly non-discriminatory one is a worse error than confusing two firms with similar discrimination levels.</span>
+<span id="cb8-374"><a href="#cb8-374" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-375"><a href="#cb8-375" aria-hidden="true" tabindex="-1"></a><span class="fu">### Connection to the code</span></span>
+<span id="cb8-376"><a href="#cb8-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-377"><a href="#cb8-377" aria-hidden="true" tabindex="-1"></a>The weighting enters through the <span class="in">`compute_pis()`</span> method in <span class="in">`drrank_distribution.py`</span>, which accepts a <span class="in">`power`</span> parameter:</span>
+<span id="cb8-378"><a href="#cb8-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-379"><a href="#cb8-379" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`power=0`** (default): Computes binary pairwise probabilities $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$. This is the baseline used throughout the paper.</span>
+<span id="cb8-380"><a href="#cb8-380" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`power=2`**: Computes weighted pairwise quantities $\mathbb{E}<span class="co">[</span><span class="ot">\max(\theta_i - \theta_j, 0)^2 \mid \text{data}</span><span class="co">]</span>$. These serve as the $\pi_{ij}$ inputs when using the square-weighted loss.</span>
+<span id="cb8-381"><a href="#cb8-381" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-382"><a href="#cb8-382" aria-hidden="true" tabindex="-1"></a>The optimization code itself is unchanged---only the inputs differ. The same <span class="in">`report_cards()`</span> function solves the same ILP structure; the weighting is entirely absorbed into the $\pi_{ij}$ matrix.</span>
+<span id="cb8-383"><a href="#cb8-383" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-384"><a href="#cb8-384" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-385"><a href="#cb8-385" aria-hidden="true" tabindex="-1"></a><span class="fu">### Where the results appear</span></span>
+<span id="cb8-386"><a href="#cb8-386" aria-hidden="true" tabindex="-1"></a>The paper's baseline results use <span class="in">`power=0`</span> (binary loss). The weighted-loss extension appears in Online Appendix A, and the square-weighted case ($\text{power}=2$) is discussed in Chapter 25 of this companion. The binary and square-weighted results are qualitatively similar for the discrimination application, which is why the paper foregrounds the simpler binary version.</span>
+<span id="cb8-387"><a href="#cb8-387" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-388"><a href="#cb8-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-389"><a href="#cb8-389" aria-hidden="true" tabindex="-1"></a><span class="fu">### Transitivity under weighted loss</span></span>
+<span id="cb8-390"><a href="#cb8-390" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-391"><a href="#cb8-391" aria-hidden="true" tabindex="-1"></a>A natural concern is whether the optimal grading under weighted loss still satisfies transitivity. It does, but the guarantee comes from the optimization itself rather than from any special property of the weights: the indicator-constraint formulation in @sec-gurobi imposes transitivity directly, so the power-weighted $\pi_{ij}$ values enter exactly the same constraint structure and the optimal grades remain transitive regardless of the weighting. The broader question of which loss functions yield well-behaved ranking procedures is treated in the decision-theoretic ranking literature <span class="co">[</span><span class="ot">@Sobel1990</span><span class="co">]</span>.</span>
+<span id="cb8-392"><a href="#cb8-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-393"><a href="#cb8-393" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-394"><a href="#cb8-394" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-optimization-summary}</span></span>
+<span id="cb8-395"><a href="#cb8-395" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-396"><a href="#cb8-396" aria-hidden="true" tabindex="-1"></a>The grade assignment problem is a **mixed-integer program** solved by Gurobi. The key elements are:</span>
+<span id="cb8-397"><a href="#cb8-397" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-398"><a href="#cb8-398" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Transitivity constraints.** The pairwise optimal decisions from Chapter 3 can produce intransitive cycles, especially in the tie relation. The optimization enforces global consistency through indicator constraints that link binary pairwise variables to integer grade variables. This is equivalent to the explicit transitivity constraints in the paper but computationally more efficient, replacing $O(n^3)$ constraints with $O(n^2)$ indicator constraints plus $n$ integer variables.</span>
+<span id="cb8-399"><a href="#cb8-399" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-400"><a href="#cb8-400" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Social choice connections.** At $\lambda = 1$, the optimization is equivalent to minimizing the expected Kemeny distance---the Condorcet voting rule characterized by @YoungLevenglick1978. At general $\lambda$, the $\lambda$-threshold analogs of the Condorcet criterion (Proposition 1), the Smith criterion (Proposition 2), and the pooling of unordered Smith candidates (Proposition 3) provide axiomatic foundations for the grading.</span>
+<span id="cb8-401"><a href="#cb8-401" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-402"><a href="#cb8-402" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Warmstart strategy.** The code solves the easier $\lambda = 1$ problem first, then uses that solution as a starting point for the target $\lambda$. This multi-stage warmstart significantly accelerates convergence for the more constrained problems.</span>
+<span id="cb8-403"><a href="#cb8-403" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-404"><a href="#cb8-404" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Weighted loss extension.** The square-weighted loss (@eq-square-weighted) penalizes misrankings in proportion to the squared distance between true discrimination parameters. The implementation requires only a change in the $\pi_{ij}$ inputs (<span class="in">`compute_pis(power=2)`</span>); the optimization machinery is identical.</span>
+<span id="cb8-405"><a href="#cb8-405" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-406"><a href="#cb8-406" aria-hidden="true" tabindex="-1"></a>With the optimization framework in place, the next chapter describes the <span class="in">`drrank`</span> package architecture and the end-to-end pipeline from raw data to report cards.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

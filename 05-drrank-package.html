@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; DRrank: Core Concepts and Archive-Specific Differences – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./parts/part3-names.html" rel="next">
+<link href="./04-optimization-social-choice.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part2-decision.html">The Decision Problem</a></li><li class="breadcrumb-item"><a href="./05-drrank-package.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-drrank-overview" id="toc-sec-drrank-overview" class="nav-link active" data-scroll-target="#sec-drrank-overview"><span class="header-section-number">6.1</span> Overview</a></li>
+  <li><a href="#sec-workflow" id="toc-sec-workflow" class="nav-link" data-scroll-target="#sec-workflow"><span class="header-section-number">6.2</span> A Concrete Workflow</a></li>
+  <li><a href="#sec-loss-recap" id="toc-sec-loss-recap" class="nav-link" data-scroll-target="#sec-loss-recap"><span class="header-section-number">6.3</span> <code>drrank_loss.py</code>: Loss Functions (Recap)</a></li>
+  <li><a href="#sec-drrank-main" id="toc-sec-drrank-main" class="nav-link" data-scroll-target="#sec-drrank-main"><span class="header-section-number">6.4</span> <code>drrank.py</code>: Grade Optimization</a>
+  <ul class="collapse">
+  <li><a href="#sec-clean-data" id="toc-sec-clean-data" class="nav-link" data-scroll-target="#sec-clean-data"><span class="header-section-number">6.4.1</span> <code>clean_data(pi)</code></a></li>
+  <li><a href="#sec-report-cards" id="toc-sec-report-cards" class="nav-link" data-scroll-target="#sec-report-cards"><span class="header-section-number">6.4.2</span> <code>report_cards(i_j, Pij, lamb, ...)</code></a></li>
+  <li><a href="#sec-fit" id="toc-sec-fit" class="nav-link" data-scroll-target="#sec-fit"><span class="header-section-number">6.4.3</span> <code>fit(Pij, lamb, ...)</code></a></li>
+  <li><a href="#sec-fit-multiple" id="toc-sec-fit-multiple" class="nav-link" data-scroll-target="#sec-fit-multiple"><span class="header-section-number">6.4.4</span> <code>fit_multiple(Pij, lamb_list, ncores, ...)</code></a></li>
+  <li><a href="#sec-fig-ranks" id="toc-sec-fig-ranks" class="nav-link" data-scroll-target="#sec-fig-ranks"><span class="header-section-number">6.4.5</span> <code>fig_ranks(ranking, posterior_features, ...)</code></a></li>
+  </ul></li>
+  <li><a href="#sec-distribution" id="toc-sec-distribution" class="nav-link" data-scroll-target="#sec-distribution"><span class="header-section-number">6.5</span> <code>drrank_distribution.py</code>: Deconvolution and Posteriors</a>
+  <ul class="collapse">
+  <li><a href="#sec-constructor" id="toc-sec-constructor" class="nav-link" data-scroll-target="#sec-constructor"><span class="header-section-number">6.5.1</span> Constructor: <code>prior_estimate(thetas, s, transform)</code></a></li>
+  <li><a href="#sec-estimate-prior" id="toc-sec-estimate-prior" class="nav-link" data-scroll-target="#sec-estimate-prior"><span class="header-section-number">6.5.2</span> <code>estimate_prior(supp_points, spline_order, seed)</code></a></li>
+  <li><a href="#sec-compute-posteriors" id="toc-sec-compute-posteriors" class="nav-link" data-scroll-target="#sec-compute-posteriors"><span class="header-section-number">6.5.3</span> <code>compute_posteriors(alpha)</code></a></li>
+  <li><a href="#sec-compute-pis" id="toc-sec-compute-pis" class="nav-link" data-scroll-target="#sec-compute-pis"><span class="header-section-number">6.5.4</span> <code>compute_pis(ncores, power)</code></a></li>
+  <li><a href="#sec-plot-estimates" id="toc-sec-plot-estimates" class="nav-link" data-scroll-target="#sec-plot-estimates"><span class="header-section-number">6.5.5</span> <code>plot_estimates()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-prior-module" id="toc-sec-prior-module" class="nav-link" data-scroll-target="#sec-prior-module"><span class="header-section-number">6.6</span> <code>drrank_prior.py</code>: Penalized Likelihood Engine</a>
+  <ul class="collapse">
+  <li><a href="#sec-minimgap" id="toc-sec-minimgap" class="nav-link" data-scroll-target="#sec-minimgap"><span class="header-section-number">6.6.1</span> <code>minimgap(c, P, Q, alpha_0, ...)</code></a></li>
+  <li><a href="#sec-likelihood" id="toc-sec-likelihood" class="nav-link" data-scroll-target="#sec-likelihood"><span class="header-section-number">6.6.2</span> <code>likelihood(alpha, P, Q, c, optimization=True)</code></a></li>
+  <li><a href="#sec-logsumexp" id="toc-sec-logsumexp" class="nav-link" data-scroll-target="#sec-logsumexp"><span class="header-section-number">6.6.3</span> <code>logsumexp(x, axis)</code></a></li>
+  </ul></li>
+  <li><a href="#sec-utils" id="toc-sec-utils" class="nav-link" data-scroll-target="#sec-utils"><span class="header-section-number">6.7</span> <code>drrank_utils.py</code></a></li>
+  <li><a href="#sec-version-comparison" id="toc-sec-version-comparison" class="nav-link" data-scroll-target="#sec-version-comparison"><span class="header-section-number">6.8</span> Archive vs.&nbsp;Library: Complete Comparison</a></li>
+  <li><a href="#sec-drrank-summary" id="toc-sec-drrank-summary" class="nav-link" data-scroll-target="#sec-drrank-summary"><span class="header-section-number">6.9</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part2-decision.html">The Decision Problem</a></li><li class="breadcrumb-item"><a href="./05-drrank-package.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-drrank-overview" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-drrank-overview"><span class="header-section-number">6.1</span> Overview</h2>
+<p>This chapter provides a conceptual walkthrough of the <code>drrank</code> Python package that implements the methodology of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. The package is compact—roughly 837 lines across five modules—but it encodes the full pipeline from raw estimates to printed report cards. Understanding its architecture is essential before diving into the application-specific chapters that follow.</p>
+<p>The five modules are:</p>
+<ol type="1">
+<li><strong><code>drrank.py</code></strong> – Grade optimization via Gurobi (the core solver).</li>
+<li><strong><code>drrank_distribution.py</code></strong> – The <code>prior_estimate</code> class: deconvolution, posteriors, and pairwise probabilities.</li>
+<li><strong><code>drrank_loss.py</code></strong> – Loss functions (expected Kendall’s <span class="math inline">\(\tau\)</span> and discordance proportion) as Gurobi linear expressions.</li>
+<li><strong><code>drrank_prior.py</code></strong> – Penalized log-likelihood maximization and penalty selection for the prior.</li>
+<li><strong><code>drrank_utils.py</code></strong> – A single utility function (<code>isfloat()</code>).</li>
+</ol>
+<p>Two versions of the package exist: the <strong>replication archive</strong> bundled with the paper’s code, and the <strong>pip-installable library</strong> published separately. They share the same algorithmic core but differ in interface details, default behaviors, and—in one case—correctness. This chapter documents both versions and flags every difference that matters for replication.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Terminology: <em>conceptual analogue</em> vs.&nbsp;<em>implemented analogue</em>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Throughout this book, when we compare the Python and Matlab code paths we distinguish two senses of “analogue”:</p>
+<ul>
+<li>A <strong>conceptual analogue</strong> is a module or function that targets the same mathematical object (e.g., the same posterior, the same estimator) but may differ in computational details (discrete grid vs.&nbsp;simulation, analytic vs.&nbsp;numerical gradient, etc.). Two conceptual analogues can agree on outputs without sharing a single line of code.</li>
+<li>An <strong>implemented analogue</strong> is a module or function that is meant to be a drop-in replacement for another across the full pipeline it supports — same inputs, same outputs, same edge-case handling — so that a user could reasonably swap one for the other in practice.</li>
+</ul>
+<p>We use <em>conceptual analogue</em> when comparing algorithm families (e.g., the Python one-level posterior is a conceptual analogue of the Matlab one-level analytical branch) and <em>implemented analogue</em> only when the two paths are genuinely interchangeable on the scope of interest. The phrase “Python has no implemented analogue of the Matlab two-level simulation posterior” is the most important application of this distinction in the book; see <a href="19-posteriors.html#sec-python-comparison" class="quarto-xref"><span>Section 20.6</span></a> in Chapter 19.</p>
+</div>
+</div>
+<p><strong>Scope boundary.</strong> The goal here is conceptual: what each module does, how the pieces connect, and where the versions diverge. Exhaustive function-by-function API documentation with full parameter tables lives in <a href="30-drrank-api.html#sec-drrank-api" class="quarto-xref"><span>Section 31.1</span></a> (Chapter 30).</p>
+<p><strong>How it fits.</strong> The loss functions from <code>drrank_loss.py</code> were already covered in depth in <a href="03-loss-risk.html#sec-loss-overview" class="quarto-xref"><span>Section 4.1</span></a> (Chapter 3). The optimization formulation and Gurobi implementation from <code>drrank.py</code> were treated in <a href="04-optimization-social-choice.html#sec-optimization" class="quarto-xref"><span>Section 5.1</span></a> (Chapter 4). The deconvolution theory behind <code>drrank_distribution.py</code> and <code>drrank_prior.py</code> is developed in <a href="16-deconv-theory.html#sec-deconv-theory" class="quarto-xref"><span>Section 17.1</span></a> (Chapter 16) and the posterior computations in Chapter 19. This chapter ties those threads together at the code level.</p>
+</section>
+<section id="sec-workflow" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-workflow"><span class="header-section-number">6.2</span> A Concrete Workflow</h2>
+<p>Before examining individual modules, it helps to see the complete pipeline. The script <code>results_names.py</code> (documented in Chapter 6) processes the names-based discrimination estimates through all five steps. Here is the conceptual flow:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> drrank_distribution <span class="im">as</span> ddist</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> drrank <span class="im">import</span> fit_multiple, fit</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 1: Create prior_estimate object ---</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># thetas: vector of variance-stabilized estimates</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># s: corresponding standard errors</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># transform: arcsine square-root inverse (back-transforms posteriors)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> ddist.prior_estimate(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    thetas, s,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    transform<span class="op">=</span><span class="kw">lambda</span> x: np.power(np.sin(x), <span class="dv">2</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 2: Estimate prior distribution G ---</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>G.estimate_prior(supp_points<span class="op">=</span><span class="dv">5000</span>, spline_order<span class="op">=</span><span class="dv">5</span>, seed<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 3: Compute posteriors ---</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>G.compute_posteriors(alpha<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 4: Compute pairwise probabilities pi_ij ---</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>pis <span class="op">=</span> G.compute_pis(ncores<span class="op">=-</span><span class="dv">1</span>, power<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 5: Assign grades ---</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>grades <span class="op">=</span> fit_multiple(pis, <span class="bu">list</span>(np.arange(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.01</span>)) <span class="op">+</span> [<span class="dv">1</span>], ncores<span class="op">=-</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Step 1 stores the raw data and the back-transformation function. Step 2 runs the deconvolution (penalized log-spline MLE) to recover the prior density <span class="math inline">\(g(\theta)\)</span>. Step 3 applies Bayes’ rule to obtain posterior means and credible intervals. Step 4 computes the <span class="math inline">\(n \times n\)</span> matrix of pairwise posterior probabilities <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>. Step 5 solves the integer linear program from Chapter 4 to assign ordinal grades.</p>
+<p>The rest of this chapter walks through each module in the order a reader would encounter them.</p>
+</section>
+<section id="sec-loss-recap" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-loss-recap"><span class="header-section-number">6.3</span> <code>drrank_loss.py</code>: Loss Functions (Recap)</h2>
+<p>This module was covered in detail in <a href="03-loss-risk.html#sec-loss-overview" class="quarto-xref"><span>Section 4.1</span></a>. A brief recap suffices here.</p>
+<p>The file contains exactly two functions, totaling about 35 lines:</p>
+<ul>
+<li><strong><code>tau(i_j, Pij, Dij)</code></strong> returns the expected Kendall’s <span class="math inline">\(\tau\)</span> as a Gurobi <code>quicksum</code> linear expression. It sums concordant minus discordant pair contributions weighted by the posterior probabilities <span class="math inline">\(\pi_{ij}\)</span>.</li>
+<li><strong><code>dp(i_j, Pij, Dij)</code></strong> returns the expected discordance proportion, again as a Gurobi <code>quicksum</code>. It sums only the discordant contributions.</li>
+</ul>
+<p>Both functions take the same three arguments: <code>i_j</code> (the coordinate index set), <code>Pij</code> (the Gurobi multidict of posterior probabilities), and <code>Dij</code> (the Gurobi binary decision variables). They return Gurobi <code>LinExpr</code> objects that plug directly into the optimizer’s objective function. The combined loss used in <code>report_cards()</code> is:</p>
+<p><span class="math display">\[
+\text{loss} = (1 - \lambda) \cdot \text{dp} - \lambda \cdot \tau
+\]</span></p>
+<p>This is the Bayes-risk objective of Equation (3) of the paper — the same quantity the integer program of Equation (5) minimizes — rewritten in terms of the two functions. The archive and library versions of <code>drrank_loss.py</code> are identical.</p>
+</section>
+<section id="sec-drrank-main" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-drrank-main"><span class="header-section-number">6.4</span> <code>drrank.py</code>: Grade Optimization</h2>
+<p>This is the core module. It takes a matrix of pairwise probabilities and returns ordinal grades. Four public functions handle different entry points and use cases.</p>
+<section id="sec-clean-data" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="sec-clean-data"><span class="header-section-number">6.4.1</span> <code>clean_data(pi)</code></h3>
+<p>The <code>clean_data()</code> function preprocesses the <span class="math inline">\(n \times n\)</span> numpy matrix of pairwise probabilities before it enters the optimizer. It performs three operations:</p>
+<ol type="1">
+<li><strong>Zero the diagonal.</strong> Sets <span class="math inline">\(\pi_{ii} = 0\)</span> for all <span class="math inline">\(i\)</span>, since ranking a firm against itself carries no information.</li>
+<li><strong>Symmetry check.</strong> Verifies that <span class="math inline">\(\pi_{ij} + \pi_{ji} \approx 1\)</span> for all off-diagonal pairs.</li>
+<li><strong>Format conversion.</strong> Flattens the matrix into coordinate representation and constructs a Gurobi <code>multidict</code> (the <code>(i_j, Pij)</code> pair that all downstream functions expect).</li>
+</ol>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Diagonal discrepancy in the symmetry check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The symmetry check is where the archive and library versions diverge. After zeroing the diagonal, the check tests whether <code>pi + correction</code> equals <code>(1 - pi).T</code>. The correction must account for the fact that the diagonal entries are now zero, not 0.5.</p>
+<p><strong>Library version (mathematically correct):</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> np.allclose(p_ij <span class="op">+</span> np.eye(p_ij.shape[<span class="dv">0</span>]), (<span class="dv">1</span><span class="op">-</span>p_ij).T):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Archive version (mathematically wrong and does produce spurious warnings):</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> np.allclose(p_ij <span class="op">+</span> <span class="fl">0.5</span><span class="op">*</span>np.eye(p_ij.shape[<span class="dv">0</span>]), (<span class="dv">1</span><span class="op">-</span>p_ij).T):</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After <code>np.fill_diagonal(p_ij, 0)</code>, the diagonal of <code>p_ij</code> is 0 and the diagonal of <code>(1 - p_ij).T</code> is 1. For the check <code>p_ij + c*I == (1 - p_ij).T</code> to hold on the diagonal, we need <span class="math inline">\(0 + c = 1\)</span>, so <span class="math inline">\(c = 1.0\)</span>. The library’s <strong><code>np.eye(n)</code></strong> is therefore the mathematically correct identity correction.</p>
+<p>The archive’s <strong><code>0.5*np.eye(n)</code></strong> is wrong, and on a perfectly antisymmetric input matrix it produces a diagonal mismatch of <span class="math inline">\(|0.5 - 1.0| = 0.5\)</span> that <code>np.allclose</code> will not tolerate under its default tolerances. In other words, every valid antisymmetric <span class="math inline">\(\Pi\)</span> matrix passed through the archive <code>clean_data()</code> will <em>fail</em> the diagonal portion of the symmetry check and print the (misspelled) “Warrning” message, along with a maximum deviation of 0.5.</p>
+<p><strong>No output is affected.</strong> The check is a pure diagnostic: it prints a warning and continues. The subsequent Gurobi ILP uses <code>p_ij</code> (with zeroed diagonal) directly, and the computed grades, pairwise probabilities, and all downstream outputs are identical to what the library version produces. The only practical consequence is that users running the archive code on any valid input see a warning that appears to indicate corrupted data when in fact the matrix is fine.</p>
+<p><strong>For replication:</strong> use the archive code as-is to match published results — the spurious warning is cosmetic. If you see it, check that the off-diagonal entries satisfy <span class="math inline">\(\pi_{ij} + \pi_{ji} \approx 1\)</span> (they will) and then ignore the diagonal complaint. The library version eliminates the warning on valid input.</p>
+</div>
+</div>
+<p>The function also prints a “Warrning” (sic) message if the check fails, along with the maximum deviation.</p>
+</section>
+<section id="sec-report-cards" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="sec-report-cards"><span class="header-section-number">6.4.2</span> <code>report_cards(i_j, Pij, lamb, ...)</code></h3>
+<p>This is the main solver, documented in detail in <a href="04-optimization-social-choice.html#sec-gurobi" class="quarto-xref"><span>Section 5.3</span></a> (Chapter 4). Here we summarize its structure from the code perspective.</p>
+<p><strong>Model construction.</strong> The function creates a Gurobi model with two sets of variables: binary indicators <code>Dij</code> (one per ordered pair) and integer grade variables <code>grades[i]</code> (one per firm, bounded between 1 and <span class="math inline">\(n-1\)</span>). It adds indicator constraints linking the two:</p>
+<ul>
+<li><code>Dij[(i,j)] == 1</code> implies <code>grades[i] - grades[j] &gt;= 1</code></li>
+<li><code>Dij[(i,j)] == 0</code> implies <code>grades[j] - grades[i] &gt;= 0</code></li>
+</ul>
+<p>These enforce transitivity without explicit triple constraints, as discussed in <a href="04-optimization-social-choice.html#sec-transitivity" class="quarto-xref"><span>Section 5.2</span></a>.</p>
+<p><strong>Warmstart strategy.</strong> Solving the MIP at a target <span class="math inline">\(\lambda\)</span> can be expensive. The warmstart approach provides the solver with a good initial feasible solution:</p>
+<ol type="1">
+<li>First, solve at <span class="math inline">\(\lambda = 1\)</span> (the Condorcet/Kemeny problem). This is computationally easier because the objective collapses to maximizing pairwise concordance, which is the simplest of the family. <strong>Note:</strong> the resulting solution is <strong>not</strong> guaranteed to be a strict full ranking. Transitivity constraints can force ties even at <span class="math inline">\(\lambda = 1\)</span> when the posterior pairwise probabilities are exactly balanced for some triple — the paper itself flags this in <code>aer_v3.tex:251-257</code>. Empirically, the race baseline file <code>dump/ranking_results_log_dif_binary_race.csv</code> has 97 unique <code>grades_lamb1</code> values for its 97 firms (a complete ordering), but the gender baseline file <code>dump/ranking_results_log_dif_binary_gender.csv</code> has only 96 unique values for its 97 firms — one residual tie. Treat the <span class="math inline">\(\lambda = 1\)</span> output as the <strong>finest</strong> grade assignment the optimizer returns, not as a guaranteed permutation.</li>
+<li>Optionally, if <code>warmstart</code> is a float value (archive only), solve at that intermediate <span class="math inline">\(\lambda\)</span> to produce a solution closer to the target.</li>
+<li>Finally, solve at the target <span class="math inline">\(\lambda\)</span>, using the previous solution as a warm start.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Warmstart differences between versions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the replication archive, the <code>warmstart</code> parameter accepts <code>True</code>, <code>False</code>, or a <strong>float</strong> (an intermediate <span class="math inline">\(\lambda\)</span> value). The code checks <code>if warmstart is not True</code> to detect the float case and runs an additional intermediate solve. In the library version, <code>warmstart</code> is boolean only—it either warm-starts at <span class="math inline">\(\lambda = 1\)</span> or does not warm-start at all. The intermediate-<span class="math inline">\(\lambda\)</span> warm-start option is not available.</p>
+</div>
+</div>
+<p><strong>Objective specification.</strong> When <code>lamb</code> is provided, the objective is the combined loss <span class="math inline">\((1-\lambda)\text{dp} - \lambda\tau\)</span>. When <code>DR</code> is provided instead, the objective is the Condorcet loss <span class="math inline">\(-\tau\)</span> subject to a constraint that the discordance proportion does not exceed <code>DR</code>. This dual interface corresponds to the primal and constrained formulations discussed in the paper.</p>
+<p><strong>Grade extraction.</strong> After optimization, grades are recovered from the binary indicators by computing, for each firm <span class="math inline">\(i\)</span>, the sum</p>
+<p><span class="math display">\[
+S_i \;=\; \sum_{j} D_{ij}
+\]</span></p>
+<p>i.e.&nbsp;summing the <strong>second</strong> index <span class="math inline">\(j\)</span> while holding the <strong>first</strong> index <span class="math inline">\(i\)</span> fixed. This is what <code>df.groupby('obs_idx').D_ij.sum()</code> produces in <code>drrank.py:182-186</code>, since <code>obs_idx</code> is the first element of the tuple <span class="math inline">\((i,j)\)</span>. Note that this sum is <strong>not</strong> <span class="math inline">\(\sum_j D_{ji}\)</span>: <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are independent Gurobi binary variables, related only by the logical-consistency constraint <span class="math inline">\(D_{ij} + D_{ji} + E_{ij} = 1\)</span>, so the two sums differ in general. The code then applies <code>rank(method='dense', ascending=False)</code> to <span class="math inline">\(S_i\)</span>, which assigns the smallest exported label (grade <span class="math inline">\(\mathbf{1}\)</span>) to the firm (or name) with the <strong>largest</strong> <span class="math inline">\(S_i\)</span> — i.e.&nbsp;the most discriminatory firm in the firms application or the name with the highest posterior contact rate in the names application. See the canonical notation callout in <a href="04-optimization-social-choice.html#sec-notation-vs-csv" class="quarto-xref"><span>Section 5.2.5</span></a> (Chapter 4) for the full mapping between paper notation, the code-level <span class="math inline">\(\sum_j D_{ij}\)</span>, and the exported <code>grades_lamb*</code> labels, including the firms-versus-names sign-flip.</p>
+<p><strong>Condorcet ranks.</strong> If <code>add_cond</code> is <code>True</code> (the default in the archive), the function also extracts the Condorcet ranking—the solution at <span class="math inline">\(\lambda = 1\)</span>—and merges it into the output. If warmstart was enabled, the Condorcet solution was already computed in the warmstart phase, so it is reused without an additional solve.</p>
+</section>
+<section id="sec-fit" class="level3" data-number="6.4.3">
+<h3 data-number="6.4.3" class="anchored" data-anchor-id="sec-fit"><span class="header-section-number">6.4.3</span> <code>fit(Pij, lamb, ...)</code></h3>
+<p>The <code>fit()</code> function is a convenience wrapper that chains <code>clean_data()</code> and <code>report_cards()</code>. It accepts a raw numpy matrix <code>Pij</code>, preprocesses it, and returns the grade dataframe.</p>
+<p>The two versions differ in exposed parameters:</p>
+<ul>
+<li><strong>Archive:</strong> exposes <code>warmstart</code> (with float support) and <code>add_cond</code> parameters, passing them through to <code>report_cards()</code>.</li>
+<li><strong>Library:</strong> does not expose <code>warmstart</code> or <code>add_cond</code>. These default to <code>True</code> internally but cannot be overridden by the caller.</li>
+</ul>
+</section>
+<section id="sec-fit-multiple" class="level3" data-number="6.4.4">
+<h3 data-number="6.4.4" class="anchored" data-anchor-id="sec-fit-multiple"><span class="header-section-number">6.4.4</span> <code>fit_multiple(Pij, lamb_list, ncores, ...)</code></h3>
+<p>This function computes grades across a list of <span class="math inline">\(\lambda\)</span> values in parallel. It calls <code>clean_data()</code> once, then dispatches <code>report_cards()</code> for each <span class="math inline">\(\lambda\)</span> via a <code>ThreadPool</code>. The results are merged into a single dataframe with one column per <span class="math inline">\(\lambda\)</span>.</p>
+<p>Setting <code>ncores=-1</code> uses all available CPU cores. The function always sets <code>add_cond=False</code> for the individual solves (since the Condorcet solution is the same for all <span class="math inline">\(\lambda\)</span> values and would be redundant).</p>
+</section>
+<section id="sec-fig-ranks" class="level3" data-number="6.4.5">
+<h3 data-number="6.4.5" class="anchored" data-anchor-id="sec-fig-ranks"><span class="header-section-number">6.4.5</span> <code>fig_ranks(ranking, posterior_features, ...)</code></h3>
+<p>The visualization function produces the report card figures (e.g., Figure 2 in the paper). It takes the grade dataframe from <code>fit()</code> and the posterior features from the <code>prior_estimate</code> class, sorts firms by Condorcet rank, and plots posterior means with credible intervals, color-coded by grade group.</p>
+<p>The archive and library versions differ in several cosmetic details:</p>
+<ul>
+<li><strong>Markers:</strong> The archive cycles through 14 distinct marker types (<code>'o'</code>, <code>'^'</code>, <code>'P'</code>, <code>'x'</code>, <code>'D'</code>, etc.) to distinguish grade groups. The library uses the same <code>'o'</code> marker for all groups.</li>
+<li><strong>Federal contractor coloring:</strong> The archive checks for a <code>contractor</code> column and grays out non-contractor firm labels. The library omits this feature.</li>
+<li><strong>Output format:</strong> The archive saves as PDF (<code>format='pdf'</code>); the library saves as JPG (<code>format='jpg'</code>).</li>
+<li><strong>Additional parameters:</strong> The archive accepts <code>reverse_labels</code> and <code>addvline</code> arguments not present in the library.</li>
+</ul>
+</section>
+</section>
+<section id="sec-distribution" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-distribution"><span class="header-section-number">6.5</span> <code>drrank_distribution.py</code>: Deconvolution and Posteriors</h2>
+<p>This module contains the <code>prior_estimate</code> class, which implements the entire statistical pipeline from raw estimates to pairwise probabilities. It is the longest module in the package and the most conceptually rich.</p>
+<section id="sec-constructor" class="level3" data-number="6.5.1">
+<h3 data-number="6.5.1" class="anchored" data-anchor-id="sec-constructor"><span class="header-section-number">6.5.1</span> Constructor: <code>prior_estimate(thetas, s, transform)</code></h3>
+<p>The constructor stores three inputs:</p>
+<ul>
+<li><strong><code>thetas</code></strong>: the vector of <span class="math inline">\(n\)</span> point estimates <span class="math inline">\(\hat{\theta}_i\)</span>.</li>
+<li><strong><code>s</code></strong>: the vector of <span class="math inline">\(n\)</span> standard errors.</li>
+<li><strong><code>transform</code></strong>: a function applied to posterior quantities for back-transformation. Despite the parameter name suggesting a forward transform, the stored attribute is named <code>self.inv_transform</code>, and it is used to map from the (possibly transformed) estimation space back to the original scale.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The transform parameter in the names application
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For the names-based analysis, the estimates are variance-stabilized via the arcsine square-root transformation: <span class="math inline">\(\tilde{\theta} = \arcsin(\sqrt{\hat{\theta}})\)</span>. The <code>transform</code> argument receives the <em>inverse</em>: <code>lambda x: np.power(np.sin(x), 2)</code>, which maps <span class="math inline">\(\tilde{\theta}\)</span> back to the original probability scale <span class="math inline">\(\theta = \sin^2(\tilde{\theta})\)</span>. This inverse is applied when computing posterior means and credible intervals so that the final output is on the interpretable scale.</p>
+</div>
+</div>
+</section>
+<section id="sec-estimate-prior" class="level3" data-number="6.5.2">
+<h3 data-number="6.5.2" class="anchored" data-anchor-id="sec-estimate-prior"><span class="header-section-number">6.5.2</span> <code>estimate_prior(supp_points, spline_order, seed)</code></h3>
+<p>This method implements the nonparametric deconvolution of <span class="citation" data-cites="Efron2016">Efron (<a href="references.html#ref-Efron2016" role="doc-biblioref">2016</a>)</span>. The full theory is developed in <a href="16-deconv-theory.html#sec-deconv-theory" class="quarto-xref"><span>Section 17.1</span></a> (Chapter 16); here we describe the computational steps.</p>
+<p><strong>Step 1: Support grid.</strong> A linearly spaced grid of <code>supp_points</code> (default 5000) values <span class="math inline">\(\theta_1, \ldots, \theta_M\)</span> is created spanning <span class="math inline">\([\min(\hat{\theta}), \max(\hat{\theta})]\)</span>.</p>
+<p><strong>Step 2: P matrix.</strong> The likelihood matrix <span class="math inline">\(P\)</span> is constructed with entries:</p>
+<p><span class="math display">\[
+P_{im} = \frac{1}{s_i} \varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right)
+\]</span></p>
+<p>where <span class="math inline">\(\varphi\)</span> is the standard normal density. Each row corresponds to a firm, each column to a support point. <span class="math inline">\(P_{im}\)</span> is the likelihood of observing <span class="math inline">\(\hat{\theta}_i\)</span> if the true parameter were <span class="math inline">\(\theta_m\)</span>.</p>
+<p><strong>Step 3: Bias-corrected moments.</strong> The method computes the bias-corrected mean and standard deviation of the <span class="math inline">\(\theta\)</span> distribution:</p>
+<p><span class="math display">\[
+\bar{\theta} = \frac{1}{n}\sum_i \hat{\theta}_i, \qquad \hat{\sigma}_\theta = \sqrt{\text{Var}(\hat{\theta}) - \frac{1}{n}\sum_i s_i^2}
+\]</span></p>
+<p>The second term subtracts the average estimation variance to obtain an estimate of the true dispersion. The variance-covariance matrix of these moment estimates is also computed for use in penalty selection.</p>
+<p><strong>Step 4: Spline basis.</strong> A natural cubic spline basis <span class="math inline">\(Q\)</span> with <code>spline_order</code> degrees of freedom is constructed on the support grid. The code first attempts to use R’s <code>ns()</code> function via <code>rpy2</code> for exact replication; if <code>rpy2</code> is unavailable, it falls back to <code>patsy.dmatrix("cr(x, df=T)-1", ...)</code> — a cubic-regression-spline basis from <code>patsy.cr()</code>, not <code>patsy.BSpline</code> (<code>drrank_distribution.py:117</code>). Chapter 30’s API documentation describes the same fallback. The basis is then standardized (centered and scaled so each column has unit norm).</p>
+<p><strong>Step 5: Penalty selection.</strong> The penalization parameter <span class="math inline">\(c\)</span> is selected by minimizing the Wald-statistic gap between the moments of the estimated prior and the bias-corrected sample moments. This is handled by <code>minimgap()</code> in <code>drrank_prior.py</code> (described below), called via <code>scipy.optimize.minimize_scalar</code> with bounded search over <span class="math inline">\([0, 0.1]\)</span>.</p>
+<p><strong>Step 6: Likelihood maximization.</strong> With <span class="math inline">\(c\)</span> fixed, the penalized negative log-likelihood is minimized over the spline coefficients <span class="math inline">\(\alpha\)</span> using conjugate gradient (<code>method='CG'</code>). The estimated prior density is:</p>
+<p><span class="math display">\[
+g(\theta_m) = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}
+\]</span></p>
+<p>This log-spline parameterization ensures <span class="math inline">\(g \geq 0\)</span> and <span class="math inline">\(\sum g = 1\)</span> automatically. The result is stored in <code>self.prior_g</code>.</p>
+</section>
+<section id="sec-compute-posteriors" class="level3" data-number="6.5.3">
+<h3 data-number="6.5.3" class="anchored" data-anchor-id="sec-compute-posteriors"><span class="header-section-number">6.5.3</span> <code>compute_posteriors(alpha)</code></h3>
+<p>This method wraps two internal steps:</p>
+<ol type="1">
+<li><strong><code>compute_posterior_distributions()</code></strong> applies Bayes’ rule to obtain the full posterior distribution for each firm:</li>
+</ol>
+<p><span class="math display">\[
+\Pr(\theta = \theta_m \mid \hat{\theta}_i) = \frac{\frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right) g(\theta_m)}{\sum_{m'} \frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_{m'}}{s_i}\right) g(\theta_{m'})}
+\]</span></p>
+<p>The result is an <span class="math inline">\(M \times n\)</span> matrix of posterior weights stored in <code>self.post_dist</code>.</p>
+<ol start="2" type="1">
+<li><strong><code>posterior_features()</code></strong> extracts summary statistics from the posterior distributions:
+<ul>
+<li><strong>Posterior means</strong>: <span class="math inline">\(E[\theta_i \mid \text{data}] = \sum_m \theta_m \cdot \Pr(\theta = \theta_m \mid \hat{\theta}_i)\)</span></li>
+<li><strong>Back-transformed posterior means</strong>: applying <code>self.inv_transform</code> to the support before computing the weighted sum.</li>
+<li><strong>Credible intervals</strong>: the <span class="math inline">\(\alpha/2\)</span> and <span class="math inline">\(1 - \alpha/2\)</span> quantiles of the posterior CDF.</li>
+<li><strong>Back-transformed credible intervals</strong>: applying <code>self.inv_transform</code> to the quantile endpoints.</li>
+</ul></li>
+</ol>
+<p>The results are assembled into a pandas DataFrame (<code>self.posterior_df</code>) with columns <code>pmean</code>, <code>pmean_trans</code>, <code>lci</code>, <code>uci</code>, <code>lci_trans</code>, <code>uci_trans</code>.</p>
+</section>
+<section id="sec-compute-pis" class="level3" data-number="6.5.4">
+<h3 data-number="6.5.4" class="anchored" data-anchor-id="sec-compute-pis"><span class="header-section-number">6.5.4</span> <code>compute_pis(ncores, power)</code></h3>
+<p>This method computes the <span class="math inline">\(n \times n\)</span> matrix of pairwise posterior quantities. The <code>power</code> parameter controls what is computed:</p>
+<ul>
+<li><strong><code>power=0</code></strong>: <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span> — the binary ordering probabilities used in the standard report card.</li>
+<li><strong><code>power=2</code></strong>: <span class="math inline">\(E[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]\)</span> — the square-weighted pairwise loss components used in the extension of <a href="25-square-weighted.html#sec-square-weighted" class="quarto-xref"><span>Section 26.1</span></a> (Chapter 25).</li>
+</ul>
+<p>The computation uses outer products of posterior distributions. For each pair <span class="math inline">\((i, j)\)</span>:</p>
+<p><span class="math display">\[
+\pi_{ij} = \sum_{m} \sum_{m'} \mathbf{1}\{\theta_m &gt; \theta_{m'}\} \cdot (\theta_m - \theta_{m'})^{\text{power}} \cdot \Pr(\theta_i = \theta_m \mid \text{data}) \cdot \Pr(\theta_j = \theta_{m'} \mid \text{data})
+\]</span></p>
+<p>The <code>gaps</code> matrix (the indicator-times-power-difference component) is precomputed once and reused for all pairs. Parallelization over columns uses <code>joblib.Parallel</code> with <code>n_jobs=ncores</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Symmetry exploitation (commented out)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The code contains a commented-out optimization: when <code>power=0</code>, <span class="math inline">\(\pi_{ij} = 1 - \pi_{ji}\)</span>, so only the upper triangle needs to be computed. The condition <code>if power == 0 and i &gt; j and 0 == 1</code> is always false (since <code>0 == 1</code> is <code>False</code>), effectively disabling this shortcut. The full matrix is computed for all powers. After <code>compute_pis()</code> returns, the calling script (<code>results_names.py</code>) manually enforces symmetry: <code>pis.T[np.triu_indices(...)] = 1 - pis[np.triu_indices(...)]</code>.</p>
+</div>
+</div>
+</section>
+<section id="sec-plot-estimates" class="level3" data-number="6.5.5">
+<h3 data-number="6.5.5" class="anchored" data-anchor-id="sec-plot-estimates"><span class="header-section-number">6.5.5</span> <code>plot_estimates()</code></h3>
+<p>This method plots the estimated prior density overlaid on a histogram of the raw estimates. The archive version hardcodes histogram parameters (<code>binwidth=0.0025</code>, <code>stat='probability'</code>). The library version accepts <code>**kwargs</code> for more flexible customization, though the specific parameters accepted are not documented.</p>
+</section>
+</section>
+<section id="sec-prior-module" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="sec-prior-module"><span class="header-section-number">6.6</span> <code>drrank_prior.py</code>: Penalized Likelihood Engine</h2>
+<p>This module contains the mathematical core of the deconvolution: three functions that implement the penalized maximum likelihood estimation.</p>
+<section id="sec-minimgap" class="level3" data-number="6.6.1">
+<h3 data-number="6.6.1" class="anchored" data-anchor-id="sec-minimgap"><span class="header-section-number">6.6.1</span> <code>minimgap(c, P, Q, alpha_0, ...)</code></h3>
+<p>For a given penalty parameter <span class="math inline">\(c\)</span>, this function:</p>
+<ol type="1">
+<li>Solves the penalized MLE by calling <code>likelihood()</code> with CG optimization.</li>
+<li>Extracts the estimated prior density <span class="math inline">\(g(\theta)\)</span>.</li>
+<li>Computes the implied mean and standard deviation of the prior.</li>
+<li>Returns the Wald-statistic gap between the estimated and bias-corrected moments:</li>
+</ol>
+<p><span class="math display">\[
+\text{gap} = (\boldsymbol{\delta})^\top \hat{\Sigma}^{-1} (\boldsymbol{\delta})
+\]</span></p>
+<p>where <span class="math inline">\(\boldsymbol{\delta} = (\hat{\mu}_G - \bar{\theta},\; \hat{\sigma}_\theta - \hat{\sigma}_G)\)</span> and <span class="math inline">\(\hat{\Sigma}\)</span> is the estimated variance-covariance matrix of the bias-corrected moments. The scalar minimizer in <code>estimate_prior()</code> searches over <span class="math inline">\(c\)</span> to minimize this gap, selecting the penalty that best matches the prior’s moments to the data’s moments.</p>
+</section>
+<section id="sec-likelihood" class="level3" data-number="6.6.2">
+<h3 data-number="6.6.2" class="anchored" data-anchor-id="sec-likelihood"><span class="header-section-number">6.6.2</span> <code>likelihood(alpha, P, Q, c, optimization=True)</code></h3>
+<p>This function evaluates the penalized negative log-likelihood and its gradient. The prior is parameterized as a log-spline:</p>
+<p><span class="math display">\[
+g_m = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}
+\]</span></p>
+<p>The objective is:</p>
+<p><span class="math display">\[
+\ell(\alpha) = -\sum_{i=1}^{n} \log\left(\sum_m P_{im} g_m\right) + c \cdot \|\alpha\|_2
+\]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>L2 norm, not L2 squared
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The penalty term is <span class="math inline">\(c \cdot \sqrt{\alpha^\top \alpha}\)</span>, the L2 <strong>norm</strong> of <span class="math inline">\(\alpha\)</span>. This is not the more common L2 squared penalty (<span class="math inline">\(c \cdot \alpha^\top \alpha\)</span>) used in ridge regression. The L2 norm penalty is non-differentiable at <span class="math inline">\(\alpha = 0\)</span>, but in practice the optimizer never reaches that point. The gradient of the penalty is <span class="math inline">\(c \cdot \alpha / \|\alpha\|_2\)</span>, which the code computes explicitly.</p>
+</div>
+</div>
+<p>When <code>optimization=True</code>, the function returns the tuple <code>(logL, dlogL)</code> for use by the CG optimizer. When <code>optimization=False</code>, it additionally returns the prior density vector <code>g</code> for inspection.</p>
+</section>
+<section id="sec-logsumexp" class="level3" data-number="6.6.3">
+<h3 data-number="6.6.3" class="anchored" data-anchor-id="sec-logsumexp"><span class="header-section-number">6.6.3</span> <code>logsumexp(x, axis)</code></h3>
+<p>A numerically stable implementation of <span class="math inline">\(\log\sum\exp(x)\)</span>, ported from Michael Chen’s MATLAB code. It subtracts the column-wise maximum before exponentiating to avoid overflow, then adds it back in log space. This is used in the log-spline normalization to prevent numerical issues when the spline coefficients produce large values.</p>
+</section>
+</section>
+<section id="sec-utils" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="sec-utils"><span class="header-section-number">6.7</span> <code>drrank_utils.py</code></h2>
+<p>This module contains a single function:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> isfloat(num):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">float</span>(num)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It tests whether a value can be converted to a float. This utility is used by data-loading scripts to parse mixed-type CSV columns, not by the core drrank machinery.</p>
+</section>
+<section id="sec-version-comparison" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="sec-version-comparison"><span class="header-section-number">6.8</span> Archive vs.&nbsp;Library: Complete Comparison</h2>
+<p>The replication archive and the pip-installable library share the same algorithmic foundation but differ in interface, defaults, and a few implementation details. The table below collects every difference documented in this chapter.</p>
+<div id="tbl-version-comparison" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-version-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Differences between the pip-installable library and the replication archive.
+</figcaption>
+<div aria-describedby="tbl-version-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 51%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>Library (<code>pip install drrank</code>)</th>
+<th>Replication archive</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clean_data</code> symmetry check</td>
+<td><code>np.eye(n)</code></td>
+<td><code>0.5*np.eye(n)</code></td>
+</tr>
+<tr class="even">
+<td><code>warmstart</code> parameter type</td>
+<td>Boolean only</td>
+<td>Boolean or float</td>
+</tr>
+<tr class="odd">
+<td><code>fit()</code> exposed parameters</td>
+<td>Fewer (no <code>warmstart</code>, <code>add_cond</code>)</td>
+<td>Full (<code>warmstart</code>, <code>add_cond</code>)</td>
+</tr>
+<tr class="even">
+<td><code>fig_ranks()</code> output format</td>
+<td>JPG</td>
+<td>PDF</td>
+</tr>
+<tr class="odd">
+<td><code>fig_ranks()</code> markers</td>
+<td>Single marker type for all groups</td>
+<td>Cycling through 14 marker types</td>
+</tr>
+<tr class="even">
+<td><code>fig_ranks()</code> contractor coloring</td>
+<td>Absent</td>
+<td>Grays out non-contractor labels</td>
+</tr>
+<tr class="odd">
+<td><code>fig_ranks()</code> extra parameters</td>
+<td>None</td>
+<td><code>reverse_labels</code>, <code>addvline</code></td>
+</tr>
+<tr class="even">
+<td><code>plot_estimates()</code></td>
+<td><code>**kwargs</code> passthrough</td>
+<td>Hardcoded histogram parameters</td>
+</tr>
+<tr class="odd">
+<td><code>tqdm</code> progress bars</td>
+<td>Yes (constraint building loop)</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><code>simul_pij.py</code></td>
+<td>Present (simulation utilities)</td>
+<td>Absent</td>
+</tr>
+<tr class="odd">
+<td><code>__init__.py</code></td>
+<td>Present (package initialization)</td>
+<td>Absent</td>
+</tr>
+<tr class="even">
+<td>Import mechanism</td>
+<td><code>pip install drrank</code> then <code>import drrank</code></td>
+<td><code>sys.path.append('code/drrank')</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>For replication of the published results, the archive version should be used. For new projects that do not require exact replication, either version works, but users should be aware of the <code>warmstart</code> limitation in the library version.</p>
+</section>
+<section id="sec-drrank-summary" class="level2" data-number="6.9">
+<h2 data-number="6.9" class="anchored" data-anchor-id="sec-drrank-summary"><span class="header-section-number">6.9</span> Summary</h2>
+<p>The <code>drrank</code> package implements the full <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> pipeline in five modules totaling roughly 837 lines of Python. The workflow proceeds through a well-defined sequence: construct the <code>prior_estimate</code> object, estimate the prior via penalized deconvolution, compute posteriors and pairwise probabilities, and solve the grade optimization problem via Gurobi.</p>
+<p>Key architectural points to carry forward:</p>
+<ul>
+<li>The <strong>log-spline parameterization</strong> with L2 norm penalty in <code>drrank_prior.py</code> ensures a smooth, non-negative prior density. The penalty is selected by matching moments, not by cross-validation.</li>
+<li>The <strong>indicator-constraint formulation</strong> in <code>drrank.py</code> avoids explicit transitivity constraints by linking binary indicators directly to integer grade variables.</li>
+<li>The <strong>warmstart strategy</strong> dramatically reduces solve times by providing a good initial feasible solution from the <span class="math inline">\(\lambda = 1\)</span> (Condorcet) problem.</li>
+<li>The <code>transform</code>/<code>inv_transform</code> mechanism allows the deconvolution to operate in a variance-stabilized space while reporting results on the original scale.</li>
+</ul>
+<p>The deconvolution theory behind <code>estimate_prior()</code> is developed formally in <a href="16-deconv-theory.html#sec-deconv-theory" class="quarto-xref"><span>Section 17.1</span></a> (Chapter 16). The posterior computation details appear in Chapter 19. The grade optimization formulation is covered in <a href="04-optimization-social-choice.html#sec-optimization" class="quarto-xref"><span>Section 5.1</span></a> (Chapter 4). The full API reference with parameter tables for every function is in <a href="30-drrank-api.html#sec-drrank-api" class="quarto-xref"><span>Section 31.1</span></a> (Chapter 30).</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-Efron2016" class="csl-entry" role="listitem">
+Efron, Bradley. 2016. <span>“Empirical <span>B</span>ayes Deconvolution Estimates.”</span> <em>Biometrika</em> 103 (1): 1–20. <a href="https://doi.org/10.1093/biomet/asv068">https://doi.org/10.1093/biomet/asv068</a>.
+</div>
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./04-optimization-social-choice.html" class="pagination-link" aria-label="Optimization, Transitivity, and Social Choice">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./parts/part3-names.html" class="pagination-link" aria-label="Ranking Names">
+        <span class="nav-page-text">Ranking Names</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "DRrank: Core Concepts and Archive-Specific Differences"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-drrank-overview}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>This chapter provides a conceptual walkthrough of the <span class="in">`drrank`</span> Python package that implements the methodology of @KRW2024. The package is compact---roughly 837 lines across five modules---but it encodes the full pipeline from raw estimates to printed report cards. Understanding its architecture is essential before diving into the application-specific chapters that follow.</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>The five modules are:</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**`drrank.py`** -- Grade optimization via Gurobi (the core solver).</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**`drrank_distribution.py`** -- The <span class="in">`prior_estimate`</span> class: deconvolution, posteriors, and pairwise probabilities.</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**`drrank_loss.py`** -- Loss functions (expected Kendall's $\tau$ and discordance proportion) as Gurobi linear expressions.</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**`drrank_prior.py`** -- Penalized log-likelihood maximization and penalty selection for the prior.</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**`drrank_utils.py`** -- A single utility function (<span class="in">`isfloat()`</span>).</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>Two versions of the package exist: the **replication archive** bundled with the paper's code, and the **pip-installable library** published separately. They share the same algorithmic core but differ in interface details, default behaviors, and---in one case---correctness. This chapter documents both versions and flags every difference that matters for replication.</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">### Terminology: *conceptual analogue* vs. *implemented analogue*</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>Throughout this book, when we compare the Python and Matlab code paths we distinguish two senses of "analogue":</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **conceptual analogue** is a module or function that targets the same mathematical object (e.g., the same posterior, the same estimator) but may differ in computational details (discrete grid vs. simulation, analytic vs. numerical gradient, etc.). Two conceptual analogues can agree on outputs without sharing a single line of code.</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>An **implemented analogue** is a module or function that is meant to be a drop-in replacement for another across the full pipeline it supports --- same inputs, same outputs, same edge-case handling --- so that a user could reasonably swap one for the other in practice.</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>We use *conceptual analogue* when comparing algorithm families (e.g., the Python one-level posterior is a conceptual analogue of the Matlab one-level analytical branch) and *implemented analogue* only when the two paths are genuinely interchangeable on the scope of interest. The phrase "Python has no implemented analogue of the Matlab two-level simulation posterior" is the most important application of this distinction in the book; see @sec-python-comparison in Chapter 19.</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>**Scope boundary.** The goal here is conceptual: what each module does, how the pieces connect, and where the versions diverge. Exhaustive function-by-function API documentation with full parameter tables lives in @sec-drrank-api (Chapter 30).</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>**How it fits.** The loss functions from <span class="in">`drrank_loss.py`</span> were already covered in depth in @sec-loss-overview (Chapter 3). The optimization formulation and Gurobi implementation from <span class="in">`drrank.py`</span> were treated in @sec-optimization (Chapter 4). The deconvolution theory behind <span class="in">`drrank_distribution.py`</span> and <span class="in">`drrank_prior.py`</span> is developed in @sec-deconv-theory (Chapter 16) and the posterior computations in Chapter 19. This chapter ties those threads together at the code level.</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## A Concrete Workflow {#sec-workflow}</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>Before examining individual modules, it helps to see the complete pipeline. The script <span class="in">`results_names.py`</span> (documented in Chapter 6) processes the names-based discrimination estimates through all five steps. Here is the conceptual flow:</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> drrank_distribution <span class="im">as</span> ddist</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> drrank <span class="im">import</span> fit_multiple, fit</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 1: Create prior_estimate object ---</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="co"># thetas: vector of variance-stabilized estimates</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a><span class="co"># s: corresponding standard errors</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="co"># transform: arcsine square-root inverse (back-transforms posteriors)</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> ddist.prior_estimate(</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    thetas, s,</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    transform<span class="op">=</span><span class="kw">lambda</span> x: np.power(np.sin(x), <span class="dv">2</span>)</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 2: Estimate prior distribution G ---</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>G.estimate_prior(supp_points<span class="op">=</span><span class="dv">5000</span>, spline_order<span class="op">=</span><span class="dv">5</span>, seed<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 3: Compute posteriors ---</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>G.compute_posteriors(alpha<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 4: Compute pairwise probabilities pi_ij ---</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>pis <span class="op">=</span> G.compute_pis(ncores<span class="op">=-</span><span class="dv">1</span>, power<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="co"># --- Step 5: Assign grades ---</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>grades <span class="op">=</span> fit_multiple(pis, <span class="bu">list</span>(np.arange(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.01</span>)) <span class="op">+</span> [<span class="dv">1</span>], ncores<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>Step 1 stores the raw data and the back-transformation function. Step 2 runs the deconvolution (penalized log-spline MLE) to recover the prior density $g(\theta)$. Step 3 applies Bayes' rule to obtain posterior means and credible intervals. Step 4 computes the $n \times n$ matrix of pairwise posterior probabilities $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$. Step 5 solves the integer linear program from Chapter 4 to assign ordinal grades.</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>The rest of this chapter walks through each module in the order a reader would encounter them.</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a><span class="fu">## `drrank_loss.py`: Loss Functions (Recap) {#sec-loss-recap}</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>This module was covered in detail in @sec-loss-overview. A brief recap suffices here.</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>The file contains exactly two functions, totaling about 35 lines:</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`tau(i_j, Pij, Dij)`** returns the expected Kendall's $\tau$ as a Gurobi <span class="in">`quicksum`</span> linear expression. It sums concordant minus discordant pair contributions weighted by the posterior probabilities $\pi_{ij}$.</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`dp(i_j, Pij, Dij)`** returns the expected discordance proportion, again as a Gurobi <span class="in">`quicksum`</span>. It sums only the discordant contributions.</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>Both functions take the same three arguments: <span class="in">`i_j`</span> (the coordinate index set), <span class="in">`Pij`</span> (the Gurobi multidict of posterior probabilities), and <span class="in">`Dij`</span> (the Gurobi binary decision variables). They return Gurobi <span class="in">`LinExpr`</span> objects that plug directly into the optimizer's objective function. The combined loss used in <span class="in">`report_cards()`</span> is:</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>\text{loss} = (1 - \lambda) \cdot \text{dp} - \lambda \cdot \tau</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>This is the Bayes-risk objective of Equation (3) of the paper --- the same quantity the integer program of Equation (5) minimizes --- rewritten in terms of the two functions. The archive and library versions of <span class="in">`drrank_loss.py`</span> are identical.</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## `drrank.py`: Grade Optimization {#sec-drrank-main}</span></span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>This is the core module. It takes a matrix of pairwise probabilities and returns ordinal grades. Four public functions handle different entry points and use cases.</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a><span class="fu">### `clean_data(pi)` {#sec-clean-data}</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>The <span class="in">`clean_data()`</span> function preprocesses the $n \times n$ numpy matrix of pairwise probabilities before it enters the optimizer. It performs three operations:</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Zero the diagonal.** Sets $\pi_{ii} = 0$ for all $i$, since ranking a firm against itself carries no information.</span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Symmetry check.** Verifies that $\pi_{ij} + \pi_{ji} \approx 1$ for all off-diagonal pairs.</span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Format conversion.** Flattens the matrix into coordinate representation and constructs a Gurobi <span class="in">`multidict`</span> (the <span class="in">`(i_j, Pij)`</span> pair that all downstream functions expect).</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a><span class="fu">### Diagonal discrepancy in the symmetry check</span></span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>The symmetry check is where the archive and library versions diverge. After zeroing the diagonal, the check tests whether <span class="in">`pi + correction`</span> equals <span class="in">`(1 - pi).T`</span>. The correction must account for the fact that the diagonal entries are now zero, not 0.5.</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>**Library version (mathematically correct):**</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> np.allclose(p_ij <span class="op">+</span> np.eye(p_ij.shape[<span class="dv">0</span>]), (<span class="dv">1</span><span class="op">-</span>p_ij).T):</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>**Archive version (mathematically wrong and does produce spurious warnings):**</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> np.allclose(p_ij <span class="op">+</span> <span class="fl">0.5</span><span class="op">*</span>np.eye(p_ij.shape[<span class="dv">0</span>]), (<span class="dv">1</span><span class="op">-</span>p_ij).T):</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>After <span class="in">`np.fill_diagonal(p_ij, 0)`</span>, the diagonal of <span class="in">`p_ij`</span> is 0 and the diagonal of <span class="in">`(1 - p_ij).T`</span> is 1. For the check <span class="in">`p_ij + c*I == (1 - p_ij).T`</span> to hold on the diagonal, we need $0 + c = 1$, so $c = 1.0$. The library's **`np.eye(n)`** is therefore the mathematically correct identity correction.</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>The archive's **`0.5*np.eye(n)`** is wrong, and on a perfectly antisymmetric input matrix it produces a diagonal mismatch of $|0.5 - 1.0| = 0.5$ that <span class="in">`np.allclose`</span> will not tolerate under its default tolerances. In other words, every valid antisymmetric $\Pi$ matrix passed through the archive <span class="in">`clean_data()`</span> will *fail* the diagonal portion of the symmetry check and print the (misspelled) "Warrning" message, along with a maximum deviation of 0.5.</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>**No output is affected.** The check is a pure diagnostic: it prints a warning and continues. The subsequent Gurobi ILP uses <span class="in">`p_ij`</span> (with zeroed diagonal) directly, and the computed grades, pairwise probabilities, and all downstream outputs are identical to what the library version produces. The only practical consequence is that users running the archive code on any valid input see a warning that appears to indicate corrupted data when in fact the matrix is fine.</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>**For replication:** use the archive code as-is to match published results --- the spurious warning is cosmetic. If you see it, check that the off-diagonal entries satisfy $\pi_{ij} + \pi_{ji} \approx 1$ (they will) and then ignore the diagonal complaint. The library version eliminates the warning on valid input.</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>The function also prints a "Warrning" (sic) message if the check fails, along with the maximum deviation.</span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a><span class="fu">### `report_cards(i_j, Pij, lamb, ...)` {#sec-report-cards}</span></span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>This is the main solver, documented in detail in @sec-gurobi (Chapter 4). Here we summarize its structure from the code perspective.</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>**Model construction.** The function creates a Gurobi model with two sets of variables: binary indicators <span class="in">`Dij`</span> (one per ordered pair) and integer grade variables <span class="in">`grades[i]`</span> (one per firm, bounded between 1 and $n-1$). It adds indicator constraints linking the two:</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Dij[(i,j)] == 1`</span> implies <span class="in">`grades[i] - grades[j] &gt;= 1`</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Dij[(i,j)] == 0`</span> implies <span class="in">`grades[j] - grades[i] &gt;= 0`</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>These enforce transitivity without explicit triple constraints, as discussed in @sec-transitivity.</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>**Warmstart strategy.** Solving the MIP at a target $\lambda$ can be expensive. The warmstart approach provides the solver with a good initial feasible solution:</span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>First, solve at $\lambda = 1$ (the Condorcet/Kemeny problem). This is computationally easier because the objective collapses to maximizing pairwise concordance, which is the simplest of the family. **Note:** the resulting solution is **not** guaranteed to be a strict full ranking. Transitivity constraints can force ties even at $\lambda = 1$ when the posterior pairwise probabilities are exactly balanced for some triple — the paper itself flags this in `aer_v3.tex:251-257`. Empirically, the race baseline file `dump/ranking_results_log_dif_binary_race.csv` has 97 unique `grades_lamb1` values for its 97 firms (a complete ordering), but the gender baseline file `dump/ranking_results_log_dif_binary_gender.csv` has only 96 unique values for its 97 firms — one residual tie. Treat the $\lambda = 1$ output as the **finest** grade assignment the optimizer returns, not as a guaranteed permutation.</span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Optionally, if <span class="in">`warmstart`</span> is a float value (archive only), solve at that intermediate $\lambda$ to produce a solution closer to the target.</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Finally, solve at the target $\lambda$, using the previous solution as a warm start.</span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="fu">### Warmstart differences between versions</span></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>In the replication archive, the <span class="in">`warmstart`</span> parameter accepts <span class="in">`True`</span>, <span class="in">`False`</span>, or a **float** (an intermediate $\lambda$ value). The code checks <span class="in">`if warmstart is not True`</span> to detect the float case and runs an additional intermediate solve. In the library version, <span class="in">`warmstart`</span> is boolean only---it either warm-starts at $\lambda = 1$ or does not warm-start at all. The intermediate-$\lambda$ warm-start option is not available.</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>**Objective specification.** When <span class="in">`lamb`</span> is provided, the objective is the combined loss $(1-\lambda)\text{dp} - \lambda\tau$. When <span class="in">`DR`</span> is provided instead, the objective is the Condorcet loss $-\tau$ subject to a constraint that the discordance proportion does not exceed <span class="in">`DR`</span>. This dual interface corresponds to the primal and constrained formulations discussed in the paper.</span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>**Grade extraction.** After optimization, grades are recovered from the binary indicators by computing, for each firm $i$, the sum</span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a>S_i \;=\; \sum_{j} D_{ij}</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>i.e. summing the **second** index $j$ while holding the **first** index $i$ fixed. This is what `df.groupby('obs_idx').D_ij.sum()` produces in `drrank.py:182-186`, since `obs_idx` is the first element of the tuple $(i,j)$. Note that this sum is **not** $\sum_j D_{ji}$: $D_{ij}$ and $D_{ji}$ are independent Gurobi binary variables, related only by the logical-consistency constraint $D_{ij} + D_{ji} + E_{ij} = 1$, so the two sums differ in general. The code then applies `rank(method='dense', ascending=False)` to $S_i$, which assigns the smallest exported label (grade $\mathbf{1}$) to the firm (or name) with the **largest** $S_i$ — i.e. the most discriminatory firm in the firms application or the name with the highest posterior contact rate in the names application. See the canonical notation callout in @sec-notation-vs-csv (Chapter 4) for the full mapping between paper notation, the code-level $\sum_j D_{ij}$, and the exported <span class="in">`grades_lamb*`</span> labels, including the firms-versus-names sign-flip.</span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>**Condorcet ranks.** If <span class="in">`add_cond`</span> is <span class="in">`True`</span> (the default in the archive), the function also extracts the Condorcet ranking---the solution at $\lambda = 1$---and merges it into the output. If warmstart was enabled, the Condorcet solution was already computed in the warmstart phase, so it is reused without an additional solve.</span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a><span class="fu">### `fit(Pij, lamb, ...)` {#sec-fit}</span></span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>The <span class="in">`fit()`</span> function is a convenience wrapper that chains <span class="in">`clean_data()`</span> and <span class="in">`report_cards()`</span>. It accepts a raw numpy matrix <span class="in">`Pij`</span>, preprocesses it, and returns the grade dataframe.</span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a>The two versions differ in exposed parameters:</span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Archive:** exposes <span class="in">`warmstart`</span> (with float support) and <span class="in">`add_cond`</span> parameters, passing them through to <span class="in">`report_cards()`</span>.</span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Library:** does not expose <span class="in">`warmstart`</span> or <span class="in">`add_cond`</span>. These default to <span class="in">`True`</span> internally but cannot be overridden by the caller.</span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### `fit_multiple(Pij, lamb_list, ncores, ...)` {#sec-fit-multiple}</span></span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a>This function computes grades across a list of $\lambda$ values in parallel. It calls <span class="in">`clean_data()`</span> once, then dispatches <span class="in">`report_cards()`</span> for each $\lambda$ via a <span class="in">`ThreadPool`</span>. The results are merged into a single dataframe with one column per $\lambda$.</span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a>Setting <span class="in">`ncores=-1`</span> uses all available CPU cores. The function always sets <span class="in">`add_cond=False`</span> for the individual solves (since the Condorcet solution is the same for all $\lambda$ values and would be redundant).</span>
+<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a><span class="fu">### `fig_ranks(ranking, posterior_features, ...)` {#sec-fig-ranks}</span></span>
+<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a>The visualization function produces the report card figures (e.g., Figure 2 in the paper). It takes the grade dataframe from <span class="in">`fit()`</span> and the posterior features from the <span class="in">`prior_estimate`</span> class, sorts firms by Condorcet rank, and plots posterior means with credible intervals, color-coded by grade group.</span>
+<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a>The archive and library versions differ in several cosmetic details:</span>
+<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Markers:** The archive cycles through 14 distinct marker types (<span class="in">`'o'`</span>, <span class="in">`'^'`</span>, <span class="in">`'P'`</span>, <span class="in">`'x'`</span>, <span class="in">`'D'`</span>, etc.) to distinguish grade groups. The library uses the same <span class="in">`'o'`</span> marker for all groups.</span>
+<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Federal contractor coloring:** The archive checks for a <span class="in">`contractor`</span> column and grays out non-contractor firm labels. The library omits this feature.</span>
+<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Output format:** The archive saves as PDF (<span class="in">`format='pdf'`</span>); the library saves as JPG (<span class="in">`format='jpg'`</span>).</span>
+<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Additional parameters:** The archive accepts <span class="in">`reverse_labels`</span> and <span class="in">`addvline`</span> arguments not present in the library.</span>
+<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a><span class="fu">## `drrank_distribution.py`: Deconvolution and Posteriors {#sec-distribution}</span></span>
+<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a>This module contains the <span class="in">`prior_estimate`</span> class, which implements the entire statistical pipeline from raw estimates to pairwise probabilities. It is the longest module in the package and the most conceptually rich.</span>
+<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a><span class="fu">### Constructor: `prior_estimate(thetas, s, transform)` {#sec-constructor}</span></span>
+<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a>The constructor stores three inputs:</span>
+<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`thetas`**: the vector of $n$ point estimates $\hat{\theta}_i$.</span>
+<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`s`**: the vector of $n$ standard errors.</span>
+<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`transform`**: a function applied to posterior quantities for back-transformation. Despite the parameter name suggesting a forward transform, the stored attribute is named <span class="in">`self.inv_transform`</span>, and it is used to map from the (possibly transformed) estimation space back to the original scale.</span>
+<span id="cb5-199"><a href="#cb5-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-200"><a href="#cb5-200" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-201"><a href="#cb5-201" aria-hidden="true" tabindex="-1"></a><span class="fu">### The transform parameter in the names application</span></span>
+<span id="cb5-202"><a href="#cb5-202" aria-hidden="true" tabindex="-1"></a>For the names-based analysis, the estimates are variance-stabilized via the arcsine square-root transformation: $\tilde{\theta} = \arcsin(\sqrt{\hat{\theta}})$. The <span class="in">`transform`</span> argument receives the *inverse*: <span class="in">`lambda x: np.power(np.sin(x), 2)`</span>, which maps $\tilde{\theta}$ back to the original probability scale $\theta = \sin^2(\tilde{\theta})$. This inverse is applied when computing posterior means and credible intervals so that the final output is on the interpretable scale.</span>
+<span id="cb5-203"><a href="#cb5-203" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-204"><a href="#cb5-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-205"><a href="#cb5-205" aria-hidden="true" tabindex="-1"></a><span class="fu">### `estimate_prior(supp_points, spline_order, seed)` {#sec-estimate-prior}</span></span>
+<span id="cb5-206"><a href="#cb5-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-207"><a href="#cb5-207" aria-hidden="true" tabindex="-1"></a>This method implements the nonparametric deconvolution of @Efron2016. The full theory is developed in @sec-deconv-theory (Chapter 16); here we describe the computational steps.</span>
+<span id="cb5-208"><a href="#cb5-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-209"><a href="#cb5-209" aria-hidden="true" tabindex="-1"></a>**Step 1: Support grid.** A linearly spaced grid of <span class="in">`supp_points`</span> (default 5000) values $\theta_1, \ldots, \theta_M$ is created spanning $<span class="co">[</span><span class="ot">\min(\hat{\theta}), \max(\hat{\theta})</span><span class="co">]</span>$.</span>
+<span id="cb5-210"><a href="#cb5-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-211"><a href="#cb5-211" aria-hidden="true" tabindex="-1"></a>**Step 2: P matrix.** The likelihood matrix $P$ is constructed with entries:</span>
+<span id="cb5-212"><a href="#cb5-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-213"><a href="#cb5-213" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-214"><a href="#cb5-214" aria-hidden="true" tabindex="-1"></a>P_{im} = \frac{1}{s_i} \varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right)</span>
+<span id="cb5-215"><a href="#cb5-215" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-216"><a href="#cb5-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-217"><a href="#cb5-217" aria-hidden="true" tabindex="-1"></a>where $\varphi$ is the standard normal density. Each row corresponds to a firm, each column to a support point. $P_{im}$ is the likelihood of observing $\hat{\theta}_i$ if the true parameter were $\theta_m$.</span>
+<span id="cb5-218"><a href="#cb5-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-219"><a href="#cb5-219" aria-hidden="true" tabindex="-1"></a>**Step 3: Bias-corrected moments.** The method computes the bias-corrected mean and standard deviation of the $\theta$ distribution:</span>
+<span id="cb5-220"><a href="#cb5-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-221"><a href="#cb5-221" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-222"><a href="#cb5-222" aria-hidden="true" tabindex="-1"></a>\bar{\theta} = \frac{1}{n}\sum_i \hat{\theta}_i, \qquad \hat{\sigma}_\theta = \sqrt{\text{Var}(\hat{\theta}) - \frac{1}{n}\sum_i s_i^2}</span>
+<span id="cb5-223"><a href="#cb5-223" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-224"><a href="#cb5-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-225"><a href="#cb5-225" aria-hidden="true" tabindex="-1"></a>The second term subtracts the average estimation variance to obtain an estimate of the true dispersion. The variance-covariance matrix of these moment estimates is also computed for use in penalty selection.</span>
+<span id="cb5-226"><a href="#cb5-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-227"><a href="#cb5-227" aria-hidden="true" tabindex="-1"></a>**Step 4: Spline basis.** A natural cubic spline basis $Q$ with <span class="in">`spline_order`</span> degrees of freedom is constructed on the support grid. The code first attempts to use R's <span class="in">`ns()`</span> function via <span class="in">`rpy2`</span> for exact replication; if <span class="in">`rpy2`</span> is unavailable, it falls back to <span class="in">`patsy.dmatrix("cr(x, df=T)-1", ...)`</span> --- a cubic-regression-spline basis from <span class="in">`patsy.cr()`</span>, not <span class="in">`patsy.BSpline`</span> (<span class="in">`drrank_distribution.py:117`</span>). Chapter 30's API documentation describes the same fallback. The basis is then standardized (centered and scaled so each column has unit norm).</span>
+<span id="cb5-228"><a href="#cb5-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-229"><a href="#cb5-229" aria-hidden="true" tabindex="-1"></a>**Step 5: Penalty selection.** The penalization parameter $c$ is selected by minimizing the Wald-statistic gap between the moments of the estimated prior and the bias-corrected sample moments. This is handled by <span class="in">`minimgap()`</span> in <span class="in">`drrank_prior.py`</span> (described below), called via <span class="in">`scipy.optimize.minimize_scalar`</span> with bounded search over $<span class="co">[</span><span class="ot">0, 0.1</span><span class="co">]</span>$.</span>
+<span id="cb5-230"><a href="#cb5-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-231"><a href="#cb5-231" aria-hidden="true" tabindex="-1"></a>**Step 6: Likelihood maximization.** With $c$ fixed, the penalized negative log-likelihood is minimized over the spline coefficients $\alpha$ using conjugate gradient (<span class="in">`method='CG'`</span>). The estimated prior density is:</span>
+<span id="cb5-232"><a href="#cb5-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-233"><a href="#cb5-233" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-234"><a href="#cb5-234" aria-hidden="true" tabindex="-1"></a>g(\theta_m) = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}</span>
+<span id="cb5-235"><a href="#cb5-235" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-236"><a href="#cb5-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-237"><a href="#cb5-237" aria-hidden="true" tabindex="-1"></a>This log-spline parameterization ensures $g \geq 0$ and $\sum g = 1$ automatically. The result is stored in <span class="in">`self.prior_g`</span>.</span>
+<span id="cb5-238"><a href="#cb5-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-239"><a href="#cb5-239" aria-hidden="true" tabindex="-1"></a><span class="fu">### `compute_posteriors(alpha)` {#sec-compute-posteriors}</span></span>
+<span id="cb5-240"><a href="#cb5-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-241"><a href="#cb5-241" aria-hidden="true" tabindex="-1"></a>This method wraps two internal steps:</span>
+<span id="cb5-242"><a href="#cb5-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-243"><a href="#cb5-243" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**`compute_posterior_distributions()`** applies Bayes' rule to obtain the full posterior distribution for each firm:</span>
+<span id="cb5-244"><a href="#cb5-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-245"><a href="#cb5-245" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-246"><a href="#cb5-246" aria-hidden="true" tabindex="-1"></a>\Pr(\theta = \theta_m \mid \hat{\theta}_i) = \frac{\frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right) g(\theta_m)}{\sum_{m'} \frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_{m'}}{s_i}\right) g(\theta_{m'})}</span>
+<span id="cb5-247"><a href="#cb5-247" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-248"><a href="#cb5-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-249"><a href="#cb5-249" aria-hidden="true" tabindex="-1"></a>The result is an $M \times n$ matrix of posterior weights stored in <span class="in">`self.post_dist`</span>.</span>
+<span id="cb5-250"><a href="#cb5-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-251"><a href="#cb5-251" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**`posterior_features()`** extracts summary statistics from the posterior distributions:</span>
+<span id="cb5-252"><a href="#cb5-252" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Posterior means**: $E<span class="co">[</span><span class="ot">\theta_i \mid \text{data}</span><span class="co">]</span> = \sum_m \theta_m \cdot \Pr(\theta = \theta_m \mid \hat{\theta}_i)$</span>
+<span id="cb5-253"><a href="#cb5-253" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Back-transformed posterior means**: applying <span class="in">`self.inv_transform`</span> to the support before computing the weighted sum.</span>
+<span id="cb5-254"><a href="#cb5-254" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Credible intervals**: the $\alpha/2$ and $1 - \alpha/2$ quantiles of the posterior CDF.</span>
+<span id="cb5-255"><a href="#cb5-255" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>**Back-transformed credible intervals**: applying <span class="in">`self.inv_transform`</span> to the quantile endpoints.</span>
+<span id="cb5-256"><a href="#cb5-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-257"><a href="#cb5-257" aria-hidden="true" tabindex="-1"></a>The results are assembled into a pandas DataFrame (<span class="in">`self.posterior_df`</span>) with columns <span class="in">`pmean`</span>, <span class="in">`pmean_trans`</span>, <span class="in">`lci`</span>, <span class="in">`uci`</span>, <span class="in">`lci_trans`</span>, <span class="in">`uci_trans`</span>.</span>
+<span id="cb5-258"><a href="#cb5-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-259"><a href="#cb5-259" aria-hidden="true" tabindex="-1"></a><span class="fu">### `compute_pis(ncores, power)` {#sec-compute-pis}</span></span>
+<span id="cb5-260"><a href="#cb5-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-261"><a href="#cb5-261" aria-hidden="true" tabindex="-1"></a>This method computes the $n \times n$ matrix of pairwise posterior quantities. The <span class="in">`power`</span> parameter controls what is computed:</span>
+<span id="cb5-262"><a href="#cb5-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-263"><a href="#cb5-263" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`power=0`**: $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$ --- the binary ordering probabilities used in the standard report card.</span>
+<span id="cb5-264"><a href="#cb5-264" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`power=2`**: $E<span class="co">[</span><span class="ot">\max(\theta_i - \theta_j, 0)^2 \mid \text{data}</span><span class="co">]</span>$ --- the square-weighted pairwise loss components used in the extension of @sec-square-weighted (Chapter 25).</span>
+<span id="cb5-265"><a href="#cb5-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-266"><a href="#cb5-266" aria-hidden="true" tabindex="-1"></a>The computation uses outer products of posterior distributions. For each pair $(i, j)$:</span>
+<span id="cb5-267"><a href="#cb5-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-268"><a href="#cb5-268" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-269"><a href="#cb5-269" aria-hidden="true" tabindex="-1"></a>\pi_{ij} = \sum_{m} \sum_{m'} \mathbf{1}<span class="sc">\{</span>\theta_m &gt; \theta_{m'}<span class="sc">\}</span> \cdot (\theta_m - \theta_{m'})^{\text{power}} \cdot \Pr(\theta_i = \theta_m \mid \text{data}) \cdot \Pr(\theta_j = \theta_{m'} \mid \text{data})</span>
+<span id="cb5-270"><a href="#cb5-270" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-271"><a href="#cb5-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-272"><a href="#cb5-272" aria-hidden="true" tabindex="-1"></a>The <span class="in">`gaps`</span> matrix (the indicator-times-power-difference component) is precomputed once and reused for all pairs. Parallelization over columns uses <span class="in">`joblib.Parallel`</span> with <span class="in">`n_jobs=ncores`</span>.</span>
+<span id="cb5-273"><a href="#cb5-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-274"><a href="#cb5-274" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-275"><a href="#cb5-275" aria-hidden="true" tabindex="-1"></a><span class="fu">### Symmetry exploitation (commented out)</span></span>
+<span id="cb5-276"><a href="#cb5-276" aria-hidden="true" tabindex="-1"></a>The code contains a commented-out optimization: when <span class="in">`power=0`</span>, $\pi_{ij} = 1 - \pi_{ji}$, so only the upper triangle needs to be computed. The condition <span class="in">`if power == 0 and i &gt; j and 0 == 1`</span> is always false (since <span class="in">`0 == 1`</span> is <span class="in">`False`</span>), effectively disabling this shortcut. The full matrix is computed for all powers. After <span class="in">`compute_pis()`</span> returns, the calling script (<span class="in">`results_names.py`</span>) manually enforces symmetry: <span class="in">`pis.T[np.triu_indices(...)] = 1 - pis[np.triu_indices(...)]`</span>.</span>
+<span id="cb5-277"><a href="#cb5-277" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-278"><a href="#cb5-278" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-279"><a href="#cb5-279" aria-hidden="true" tabindex="-1"></a><span class="fu">### `plot_estimates()` {#sec-plot-estimates}</span></span>
+<span id="cb5-280"><a href="#cb5-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-281"><a href="#cb5-281" aria-hidden="true" tabindex="-1"></a>This method plots the estimated prior density overlaid on a histogram of the raw estimates. The archive version hardcodes histogram parameters (<span class="in">`binwidth=0.0025`</span>, <span class="in">`stat='probability'`</span>). The library version accepts <span class="in">`**kwargs`</span> for more flexible customization, though the specific parameters accepted are not documented.</span>
+<span id="cb5-282"><a href="#cb5-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-283"><a href="#cb5-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-284"><a href="#cb5-284" aria-hidden="true" tabindex="-1"></a><span class="fu">## `drrank_prior.py`: Penalized Likelihood Engine {#sec-prior-module}</span></span>
+<span id="cb5-285"><a href="#cb5-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-286"><a href="#cb5-286" aria-hidden="true" tabindex="-1"></a>This module contains the mathematical core of the deconvolution: three functions that implement the penalized maximum likelihood estimation.</span>
+<span id="cb5-287"><a href="#cb5-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-288"><a href="#cb5-288" aria-hidden="true" tabindex="-1"></a><span class="fu">### `minimgap(c, P, Q, alpha_0, ...)` {#sec-minimgap}</span></span>
+<span id="cb5-289"><a href="#cb5-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-290"><a href="#cb5-290" aria-hidden="true" tabindex="-1"></a>For a given penalty parameter $c$, this function:</span>
+<span id="cb5-291"><a href="#cb5-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-292"><a href="#cb5-292" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Solves the penalized MLE by calling <span class="in">`likelihood()`</span> with CG optimization.</span>
+<span id="cb5-293"><a href="#cb5-293" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Extracts the estimated prior density $g(\theta)$.</span>
+<span id="cb5-294"><a href="#cb5-294" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Computes the implied mean and standard deviation of the prior.</span>
+<span id="cb5-295"><a href="#cb5-295" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Returns the Wald-statistic gap between the estimated and bias-corrected moments:</span>
+<span id="cb5-296"><a href="#cb5-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-297"><a href="#cb5-297" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-298"><a href="#cb5-298" aria-hidden="true" tabindex="-1"></a>\text{gap} = (\boldsymbol{\delta})^\top \hat{\Sigma}^{-1} (\boldsymbol{\delta})</span>
+<span id="cb5-299"><a href="#cb5-299" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-300"><a href="#cb5-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-301"><a href="#cb5-301" aria-hidden="true" tabindex="-1"></a>where $\boldsymbol{\delta} = (\hat{\mu}_G - \bar{\theta},\; \hat{\sigma}_\theta - \hat{\sigma}_G)$ and $\hat{\Sigma}$ is the estimated variance-covariance matrix of the bias-corrected moments. The scalar minimizer in <span class="in">`estimate_prior()`</span> searches over $c$ to minimize this gap, selecting the penalty that best matches the prior's moments to the data's moments.</span>
+<span id="cb5-302"><a href="#cb5-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-303"><a href="#cb5-303" aria-hidden="true" tabindex="-1"></a><span class="fu">### `likelihood(alpha, P, Q, c, optimization=True)` {#sec-likelihood}</span></span>
+<span id="cb5-304"><a href="#cb5-304" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-305"><a href="#cb5-305" aria-hidden="true" tabindex="-1"></a>This function evaluates the penalized negative log-likelihood and its gradient. The prior is parameterized as a log-spline:</span>
+<span id="cb5-306"><a href="#cb5-306" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-307"><a href="#cb5-307" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-308"><a href="#cb5-308" aria-hidden="true" tabindex="-1"></a>g_m = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}</span>
+<span id="cb5-309"><a href="#cb5-309" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-310"><a href="#cb5-310" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-311"><a href="#cb5-311" aria-hidden="true" tabindex="-1"></a>The objective is:</span>
+<span id="cb5-312"><a href="#cb5-312" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-313"><a href="#cb5-313" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-314"><a href="#cb5-314" aria-hidden="true" tabindex="-1"></a>\ell(\alpha) = -\sum_{i=1}^{n} \log\left(\sum_m P_{im} g_m\right) + c \cdot <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2</span>
+<span id="cb5-315"><a href="#cb5-315" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-316"><a href="#cb5-316" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-317"><a href="#cb5-317" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb5-318"><a href="#cb5-318" aria-hidden="true" tabindex="-1"></a><span class="fu">### L2 norm, not L2 squared</span></span>
+<span id="cb5-319"><a href="#cb5-319" aria-hidden="true" tabindex="-1"></a>The penalty term is $c \cdot \sqrt{\alpha^\top \alpha}$, the L2 **norm** of $\alpha$. This is not the more common L2 squared penalty ($c \cdot \alpha^\top \alpha$) used in ridge regression. The L2 norm penalty is non-differentiable at $\alpha = 0$, but in practice the optimizer never reaches that point. The gradient of the penalty is $c \cdot \alpha / <span class="sc">\|</span>\alpha<span class="sc">\|</span>_2$, which the code computes explicitly.</span>
+<span id="cb5-320"><a href="#cb5-320" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-321"><a href="#cb5-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-322"><a href="#cb5-322" aria-hidden="true" tabindex="-1"></a>When <span class="in">`optimization=True`</span>, the function returns the tuple <span class="in">`(logL, dlogL)`</span> for use by the CG optimizer. When <span class="in">`optimization=False`</span>, it additionally returns the prior density vector <span class="in">`g`</span> for inspection.</span>
+<span id="cb5-323"><a href="#cb5-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-324"><a href="#cb5-324" aria-hidden="true" tabindex="-1"></a><span class="fu">### `logsumexp(x, axis)` {#sec-logsumexp}</span></span>
+<span id="cb5-325"><a href="#cb5-325" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-326"><a href="#cb5-326" aria-hidden="true" tabindex="-1"></a>A numerically stable implementation of $\log\sum\exp(x)$, ported from Michael Chen's MATLAB code. It subtracts the column-wise maximum before exponentiating to avoid overflow, then adds it back in log space. This is used in the log-spline normalization to prevent numerical issues when the spline coefficients produce large values.</span>
+<span id="cb5-327"><a href="#cb5-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-328"><a href="#cb5-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-329"><a href="#cb5-329" aria-hidden="true" tabindex="-1"></a><span class="fu">## `drrank_utils.py` {#sec-utils}</span></span>
+<span id="cb5-330"><a href="#cb5-330" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-331"><a href="#cb5-331" aria-hidden="true" tabindex="-1"></a>This module contains a single function:</span>
+<span id="cb5-332"><a href="#cb5-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-333"><a href="#cb5-333" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-334"><a href="#cb5-334" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> isfloat(num):</span>
+<span id="cb5-335"><a href="#cb5-335" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb5-336"><a href="#cb5-336" aria-hidden="true" tabindex="-1"></a>        <span class="bu">float</span>(num)</span>
+<span id="cb5-337"><a href="#cb5-337" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb5-338"><a href="#cb5-338" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
+<span id="cb5-339"><a href="#cb5-339" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb5-340"><a href="#cb5-340" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-341"><a href="#cb5-341" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-342"><a href="#cb5-342" aria-hidden="true" tabindex="-1"></a>It tests whether a value can be converted to a float. This utility is used by data-loading scripts to parse mixed-type CSV columns, not by the core drrank machinery.</span>
+<span id="cb5-343"><a href="#cb5-343" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-344"><a href="#cb5-344" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-345"><a href="#cb5-345" aria-hidden="true" tabindex="-1"></a><span class="fu">## Archive vs. Library: Complete Comparison {#sec-version-comparison}</span></span>
+<span id="cb5-346"><a href="#cb5-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-347"><a href="#cb5-347" aria-hidden="true" tabindex="-1"></a>The replication archive and the pip-installable library share the same algorithmic foundation but differ in interface, defaults, and a few implementation details. The table below collects every difference documented in this chapter.</span>
+<span id="cb5-348"><a href="#cb5-348" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-349"><a href="#cb5-349" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Aspect <span class="pp">|</span> Library (<span class="in">`pip install drrank`</span>) <span class="pp">|</span> Replication archive <span class="pp">|</span></span>
+<span id="cb5-350"><a href="#cb5-350" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|-------------------------------|---------------------|</span></span>
+<span id="cb5-351"><a href="#cb5-351" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`clean_data`</span> symmetry check <span class="pp">|</span> <span class="in">`np.eye(n)`</span> <span class="pp">|</span> <span class="in">`0.5*np.eye(n)`</span> <span class="pp">|</span></span>
+<span id="cb5-352"><a href="#cb5-352" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`warmstart`</span> parameter type <span class="pp">|</span> Boolean only <span class="pp">|</span> Boolean or float <span class="pp">|</span></span>
+<span id="cb5-353"><a href="#cb5-353" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fit()`</span> exposed parameters <span class="pp">|</span> Fewer (no <span class="in">`warmstart`</span>, <span class="in">`add_cond`</span>) <span class="pp">|</span> Full (<span class="in">`warmstart`</span>, <span class="in">`add_cond`</span>) <span class="pp">|</span></span>
+<span id="cb5-354"><a href="#cb5-354" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fig_ranks()`</span> output format <span class="pp">|</span> JPG <span class="pp">|</span> PDF <span class="pp">|</span></span>
+<span id="cb5-355"><a href="#cb5-355" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fig_ranks()`</span> markers <span class="pp">|</span> Single marker type for all groups <span class="pp">|</span> Cycling through 14 marker types <span class="pp">|</span></span>
+<span id="cb5-356"><a href="#cb5-356" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fig_ranks()`</span> contractor coloring <span class="pp">|</span> Absent <span class="pp">|</span> Grays out non-contractor labels <span class="pp">|</span></span>
+<span id="cb5-357"><a href="#cb5-357" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`fig_ranks()`</span> extra parameters <span class="pp">|</span> None <span class="pp">|</span> <span class="in">`reverse_labels`</span>, <span class="in">`addvline`</span> <span class="pp">|</span></span>
+<span id="cb5-358"><a href="#cb5-358" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`plot_estimates()`</span> <span class="pp">|</span> <span class="in">`**kwargs`</span> passthrough <span class="pp">|</span> Hardcoded histogram parameters <span class="pp">|</span></span>
+<span id="cb5-359"><a href="#cb5-359" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`tqdm`</span> progress bars <span class="pp">|</span> Yes (constraint building loop) <span class="pp">|</span> No <span class="pp">|</span></span>
+<span id="cb5-360"><a href="#cb5-360" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`simul_pij.py`</span> <span class="pp">|</span> Present (simulation utilities) <span class="pp">|</span> Absent <span class="pp">|</span></span>
+<span id="cb5-361"><a href="#cb5-361" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`__init__.py`</span> <span class="pp">|</span> Present (package initialization) <span class="pp">|</span> Absent <span class="pp">|</span></span>
+<span id="cb5-362"><a href="#cb5-362" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Import mechanism <span class="pp">|</span> <span class="in">`pip install drrank`</span> then <span class="in">`import drrank`</span> <span class="pp">|</span> <span class="in">`sys.path.append('code/drrank')`</span> <span class="pp">|</span></span>
+<span id="cb5-363"><a href="#cb5-363" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-364"><a href="#cb5-364" aria-hidden="true" tabindex="-1"></a>: Differences between the pip-installable library and the replication archive. {#tbl-version-comparison}</span>
+<span id="cb5-365"><a href="#cb5-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-366"><a href="#cb5-366" aria-hidden="true" tabindex="-1"></a>For replication of the published results, the archive version should be used. For new projects that do not require exact replication, either version works, but users should be aware of the <span class="in">`warmstart`</span> limitation in the library version.</span>
+<span id="cb5-367"><a href="#cb5-367" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-368"><a href="#cb5-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-369"><a href="#cb5-369" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-drrank-summary}</span></span>
+<span id="cb5-370"><a href="#cb5-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-371"><a href="#cb5-371" aria-hidden="true" tabindex="-1"></a>The <span class="in">`drrank`</span> package implements the full @KRW2024 pipeline in five modules totaling roughly 837 lines of Python. The workflow proceeds through a well-defined sequence: construct the <span class="in">`prior_estimate`</span> object, estimate the prior via penalized deconvolution, compute posteriors and pairwise probabilities, and solve the grade optimization problem via Gurobi.</span>
+<span id="cb5-372"><a href="#cb5-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-373"><a href="#cb5-373" aria-hidden="true" tabindex="-1"></a>Key architectural points to carry forward:</span>
+<span id="cb5-374"><a href="#cb5-374" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-375"><a href="#cb5-375" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **log-spline parameterization** with L2 norm penalty in <span class="in">`drrank_prior.py`</span> ensures a smooth, non-negative prior density. The penalty is selected by matching moments, not by cross-validation.</span>
+<span id="cb5-376"><a href="#cb5-376" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **indicator-constraint formulation** in <span class="in">`drrank.py`</span> avoids explicit transitivity constraints by linking binary indicators directly to integer grade variables.</span>
+<span id="cb5-377"><a href="#cb5-377" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **warmstart strategy** dramatically reduces solve times by providing a good initial feasible solution from the $\lambda = 1$ (Condorcet) problem.</span>
+<span id="cb5-378"><a href="#cb5-378" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The <span class="in">`transform`</span>/<span class="in">`inv_transform`</span> mechanism allows the deconvolution to operate in a variance-stabilized space while reporting results on the original scale.</span>
+<span id="cb5-379"><a href="#cb5-379" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-380"><a href="#cb5-380" aria-hidden="true" tabindex="-1"></a>The deconvolution theory behind <span class="in">`estimate_prior()`</span> is developed formally in @sec-deconv-theory (Chapter 16). The posterior computation details appear in Chapter 19. The grade optimization formulation is covered in @sec-optimization (Chapter 4). The full API reference with parameter tables for every function is in @sec-drrank-api (Chapter 30).</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

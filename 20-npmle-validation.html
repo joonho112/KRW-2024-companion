@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>21&nbsp; NPMLE Validation – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./parts/part6-reportcards.html" rel="next">
+<link href="./19-posteriors.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part5-deconv.html">Deconvolution and Prior Estimation</a></li><li class="breadcrumb-item"><a href="./20-npmle-validation.html"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-npmle-overview" id="toc-sec-npmle-overview" class="nav-link active" data-scroll-target="#sec-npmle-overview"><span class="header-section-number">21.1</span> Overview</a></li>
+  <li><a href="#sec-npmle-approach" id="toc-sec-npmle-approach" class="nav-link" data-scroll-target="#sec-npmle-approach"><span class="header-section-number">21.2</span> The NPMLE Approach</a>
+  <ul class="collapse">
+  <li><a href="#glvmix-gaussian-location-variance-mixture" id="toc-glvmix-gaussian-location-variance-mixture" class="nav-link" data-scroll-target="#glvmix-gaussian-location-variance-mixture"><span class="header-section-number">21.2.1</span> GLVmix: Gaussian Location-Variance Mixture</a></li>
+  </ul></li>
+  <li><a href="#sec-npmle-code" id="toc-sec-npmle-code" class="nav-link" data-scroll-target="#sec-npmle-code"><span class="header-section-number">21.3</span> Code Walkthrough — <code>npmle.R</code></a>
+  <ul class="collapse">
+  <li><a href="#data-loading" id="toc-data-loading" class="nav-link" data-scroll-target="#data-loading"><span class="header-section-number">21.3.1</span> Data loading</a></li>
+  <li><a href="#npmle-estimation-via-glvmix" id="toc-npmle-estimation-via-glvmix" class="nav-link" data-scroll-target="#npmle-estimation-via-glvmix"><span class="header-section-number">21.3.2</span> NPMLE estimation via GLVmix</a></li>
+  <li><a href="#marginal-extraction" id="toc-marginal-extraction" class="nav-link" data-scroll-target="#marginal-extraction"><span class="header-section-number">21.3.3</span> Marginal extraction</a></li>
+  <li><a href="#output-files" id="toc-output-files" class="nav-link" data-scroll-target="#output-files"><span class="header-section-number">21.3.4</span> Output files</a></li>
+  </ul></li>
+  <li><a href="#sec-spline-basis" id="toc-sec-spline-basis" class="nav-link" data-scroll-target="#sec-spline-basis"><span class="header-section-number">21.4</span> <code>spline_basis.R</code> — Spline Basis Helper</a></li>
+  <li><a href="#sec-comparison" id="toc-sec-comparison" class="nav-link" data-scroll-target="#sec-comparison"><span class="header-section-number">21.5</span> Comparison: Log-Spline vs.&nbsp;NPMLE</a>
+  <ul class="collapse">
+  <li><a href="#sources-of-agreement" id="toc-sources-of-agreement" class="nav-link" data-scroll-target="#sources-of-agreement"><span class="header-section-number">21.5.1</span> Sources of agreement</a></li>
+  <li><a href="#sources-of-minor-differences" id="toc-sources-of-minor-differences" class="nav-link" data-scroll-target="#sources-of-minor-differences"><span class="header-section-number">21.5.2</span> Sources of minor differences</a></li>
+  <li><a href="#what-disagreement-would-mean" id="toc-what-disagreement-would-mean" class="nav-link" data-scroll-target="#what-disagreement-would-mean"><span class="header-section-number">21.5.3</span> What disagreement would mean</a></li>
+  </ul></li>
+  <li><a href="#sec-npmle-summary" id="toc-sec-npmle-summary" class="nav-link" data-scroll-target="#sec-npmle-summary"><span class="header-section-number">21.6</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part5-deconv.html">Deconvolution and Prior Estimation</a></li><li class="breadcrumb-item"><a href="./20-npmle-validation.html"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-npmle-overview" class="level2" data-number="21.1">
+<h2 data-number="21.1" class="anchored" data-anchor-id="sec-npmle-overview"><span class="header-section-number">21.1</span> Overview</h2>
+<p>This chapter documents the Nonparametric Maximum Likelihood Estimator (NPMLE) validation step described in Section 5.2 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. After the log-spline deconvolution of Chapters 17–18 recovers the prior distribution of latent discrimination parameters, the NPMLE provides an independent, fully nonparametric check on those estimates. If the two approaches — one parametric (log-spline with penalty), the other nonparametric (NPMLE via convex optimization) — produce similar density estimates, then the deconvolution results are robust to the choice of estimation method.</p>
+<div id="tbl-npmle-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-npmle-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;21.1: Chapter metadata
+</figcaption>
+<div aria-describedby="tbl-npmle-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scripts</td>
+<td><code>npmle.R</code> (~50 lines), <code>code/matlab_support/spline_basis.R</code> (~20 lines)</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 5.2 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td><code>dump/marg_theta_npmle_{race,gender}.csv</code>, <code>dump/supp_theta_npmle_{race,gender}.csv</code></td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The NPMLE estimation is carried out entirely in R using the <code>REBayes</code> package. The <code>spline_basis.R</code> helper serves a different purpose — it generates the spline basis matrix that Matlab’s deconvolution routine consumes — but is documented here as the third R file in the codebase.</p>
+</section>
+<section id="sec-npmle-approach" class="level2" data-number="21.2">
+<h2 data-number="21.2" class="anchored" data-anchor-id="sec-npmle-approach"><span class="header-section-number">21.2</span> The NPMLE Approach</h2>
+<p>The log-spline deconvolution of Chapter 17 models the prior density <span class="math inline">\(g(\theta)\)</span> as the exponential of a natural cubic spline, with the spline coefficients and a roughness penalty estimated via penalized maximum likelihood. This approach is semiparametric: it imposes smoothness through the spline basis and the penalty parameter, but does not assume a specific parametric family for the prior.</p>
+<p>The NPMLE takes a different path. Rather than constraining the density to lie in a smooth function class, it searches over the space of all discrete probability distributions to find the one that maximizes the marginal likelihood of the observed data. The solution is a Kiefer–Wolfowitz maximum likelihood estimator <span class="citation" data-cites="KoenkerMizera2014">(<a href="references.html#ref-KoenkerMizera2014" role="doc-biblioref">Koenker and Mizera 2014</a>)</span>, computed via convex optimization. No spline basis is needed, no penalty parameter must be selected, and no smoothness is imposed on the estimated distribution.</p>
+<p>In the context of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>, the NPMLE serves as a validation tool. If the log-spline deconvolution has correctly recovered the prior, then the NPMLE — approaching the same estimation problem from a completely different angle — should produce a similar density. Agreement between the two methods provides evidence that the estimated prior is not an artifact of the particular regularization choices made in the log-spline approach.</p>
+<section id="glvmix-gaussian-location-variance-mixture" class="level3" data-number="21.2.1">
+<h3 data-number="21.2.1" class="anchored" data-anchor-id="glvmix-gaussian-location-variance-mixture"><span class="header-section-number">21.2.1</span> GLVmix: Gaussian Location-Variance Mixture</h3>
+<p>The specific NPMLE implementation used in the archive is <code>REBayes::GLVmix()</code>, which fits a Gaussian Location-Variance mixture model. Unlike a standard location mixture (where only <span class="math inline">\(\theta\)</span> varies across the mixing distribution), <code>GLVmix</code> allows both the location parameter <span class="math inline">\(\theta\)</span> and the variance parameter <span class="math inline">\(\sigma^2\)</span> to vary jointly. This is a dependent mixture model: it estimates a joint distribution <span class="math inline">\(G(\theta, \sigma)\)</span> over the latent discrimination parameter and its associated variance, rather than treating the variance as fixed or known.</p>
+<p>This joint estimation is important because of precision dependence (Chapter 14). If firms with different standard errors tend to have systematically different latent parameters, then a model that allows <span class="math inline">\(\theta\)</span> and <span class="math inline">\(\sigma\)</span> to co-vary will produce a more accurate marginal distribution of <span class="math inline">\(\theta\)</span> than one that conditions on fixed standard errors. The <code>GLVmix</code> approach handles this naturally by placing support points on a two-dimensional grid over <span class="math inline">\((\theta, \sigma)\)</span> and estimating the joint probability mass at each grid point.</p>
+<p>The underlying optimization is a convex program solved by the Mosek interior-point solver. Convexity guarantees that the solution is a global maximum, avoiding the local-optima concerns that can arise with EM-based approaches to mixture models.</p>
+</section>
+</section>
+<section id="sec-npmle-code" class="level2" data-number="21.3">
+<h2 data-number="21.3" class="anchored" data-anchor-id="sec-npmle-code"><span class="header-section-number">21.3</span> Code Walkthrough — <code>npmle.R</code></h2>
+<p>The script <code>npmle.R</code> has two nearly identical blocks, one for race and one for gender. Each block loads the firm-level estimates, fits the NPMLE via <code>GLVmix</code>, extracts the marginal density over <span class="math inline">\(\theta\)</span>, and writes the results to CSV files.</p>
+<section id="data-loading" class="level3" data-number="21.3.1">
+<h3 data-number="21.3.1" class="anchored" data-anchor-id="data-loading"><span class="header-section-number">21.3.1</span> Data loading</h3>
+<p>Each block reads the firm-level estimates produced by the first stage of the pipeline:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/theta_estimates_race.csv"</span>, <span class="at">header=</span><span class="cn">TRUE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> vars<span class="sc">$</span>log_dif       <span class="co"># log contact penalties theta_hat_i</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> vars<span class="sc">$</span>log_dif_se     <span class="co"># standard errors</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> vars<span class="sc">$</span>njobs           <span class="co"># number of jobs (precision measure)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The three key variables are the point estimates <code>est</code> (the <span class="math inline">\(\hat\theta_i\)</span> values), the standard errors <code>se</code> (the <span class="math inline">\(s_i\)</span> values), and the sample sizes <code>m</code> (the number of job postings per firm, which serves as a precision measure in the <code>GLVmix</code> parameterization).</p>
+</section>
+<section id="npmle-estimation-via-glvmix" class="level3" data-number="21.3.2">
+<h3 data-number="21.3.2" class="anchored" data-anchor-id="npmle-estimation-via-glvmix"><span class="header-section-number">21.3.2</span> NPMLE estimation via GLVmix</h3>
+<p>The core estimation call is a single line:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>gldens <span class="ot">&lt;-</span> <span class="fu">GLVmix</span>(est, se<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span>m, <span class="at">m=</span>m, <span class="at">u=</span><span class="dv">300</span>, <span class="at">v=</span><span class="dv">100</span>, <span class="at">rtol=</span><span class="fl">10e-10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The arguments to <code>GLVmix</code> deserve careful explanation:</p>
+<ul>
+<li><p><strong>First argument (<code>est</code>):</strong> the vector of point estimates <span class="math inline">\(\hat\theta_i\)</span>. These are the observed data that the mixture model explains.</p></li>
+<li><p><strong>Second argument (<code>se^2*m</code>):</strong> the variance times the sample size. This is a consequence of the <code>GLVmix</code> parameterization, which models the observation as <span class="math inline">\(\hat\theta_i \sim N(\theta_i, \sigma^2 / m_i)\)</span> where <span class="math inline">\(\sigma^2\)</span> is the variance parameter in the mixture. Passing <code>se^2 * m</code> ensures that when <code>GLVmix</code> divides by <span class="math inline">\(m_i\)</span> internally, it recovers <span class="math inline">\(s_i^2\)</span> as the observation-level variance.</p></li>
+<li><p><strong><code>m</code>:</strong> the sample sizes (number of jobs per firm). These determine the precision of each observation within the <code>GLVmix</code> framework.</p></li>
+<li><p><strong><code>u=300</code>:</strong> the number of support points for the location parameter <span class="math inline">\(\theta\)</span>. The NPMLE places mass on a grid of 300 equally spaced points spanning the range of the data. Finer grids yield more detailed density estimates at the cost of increased computation.</p></li>
+<li><p><strong><code>v=100</code>:</strong> the number of support points for the variance parameter <span class="math inline">\(\sigma\)</span>. Together with the 300 location points, this creates a <span class="math inline">\(300 \times 100\)</span> grid over the joint <span class="math inline">\((\theta, \sigma)\)</span> space, for a total of 30,000 potential support points.</p></li>
+<li><p><strong><code>rtol=10e-10</code>:</strong> the convergence tolerance for the interior-point solver. This tight tolerance ensures that the solution is close to the true optimum.</p></li>
+</ul>
+<p>The output <code>gldens</code> is an object containing the estimated joint density on the <span class="math inline">\(300 \times 100\)</span> grid, along with the support point locations.</p>
+</section>
+<section id="marginal-extraction" class="level3" data-number="21.3.3">
+<h3 data-number="21.3.3" class="anchored" data-anchor-id="marginal-extraction"><span class="header-section-number">21.3.3</span> Marginal extraction</h3>
+<p>The joint density over <span class="math inline">\((\theta, \sigma)\)</span> must be marginalized over <span class="math inline">\(\sigma\)</span> to produce the density of <span class="math inline">\(\theta\)</span> alone:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>marg_theta <span class="ot">=</span> <span class="fu">rowSums</span>(dens)  <span class="co"># marginalize over sigma to get theta distribution</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Because the joint density is stored as a <span class="math inline">\(300 \times 100\)</span> matrix (rows indexed by <span class="math inline">\(\theta\)</span>, columns indexed by <span class="math inline">\(\sigma\)</span>), summing across columns yields the marginal density at each of the 300 <span class="math inline">\(\theta\)</span> support points. This marginal is the object that gets compared to the log-spline density estimate.</p>
+</section>
+<section id="output-files" class="level3" data-number="21.3.4">
+<h3 data-number="21.3.4" class="anchored" data-anchor-id="output-files"><span class="header-section-number">21.3.4</span> Output files</h3>
+<p>Each block writes two CSV files:</p>
+<ul>
+<li><p><strong><code>dump/marg_theta_npmle_{race,gender}.csv</code></strong> — the marginal <span class="math inline">\(\theta\)</span> density, a vector of 300 probability values that sum to one.</p></li>
+<li><p><strong><code>dump/supp_theta_npmle_{race,gender}.csv</code></strong> — the 300 support points at which the density is evaluated.</p></li>
+</ul>
+<p>Together, these files define a discrete probability distribution over <span class="math inline">\(\theta\)</span> that can be plotted alongside the log-spline estimate for visual comparison.</p>
+</section>
+</section>
+<section id="sec-spline-basis" class="level2" data-number="21.4">
+<h2 data-number="21.4" class="anchored" data-anchor-id="sec-spline-basis"><span class="header-section-number">21.4</span> <code>spline_basis.R</code> — Spline Basis Helper</h2>
+<p>The file <code>code/matlab_support/spline_basis.R</code> is the third R script in the codebase. Although unrelated to the NPMLE, it is documented here for completeness as it supports the log-spline deconvolution pipeline.</p>
+<p>This script serves as a bridge between R’s spline infrastructure and the Matlab optimization code. Matlab’s <code>estimate_lsqnonlin.m</code> calls <code>spline_basis.R</code> via <code>system()</code> to generate the natural cubic spline basis matrix that defines the log-spline density.</p>
+<p>The workflow is:</p>
+<ol type="1">
+<li>Matlab writes <code>spline_info&lt;it&gt;.csv</code> (under <code>code/matlab_support/</code>) containing the support points, the desired spline degrees of freedom, and a standardization flag, where <code>&lt;it&gt;</code> is the SLURM/PBS array-task index.</li>
+<li>Matlab calls the R script via the system shell. The exact invocation, at <code>code/matlab_support/estimate_lsqnonlin.m:339</code> (and again at line 343), is <code>system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout')</code> — it uses <code>R CMD BATCH</code>, not <code>Rscript</code>, and routes the R session log to <code>logs/spline_basis.Rout</code>.</li>
+<li>The R script reads its array-task index from <code>Sys.getenv('SLURM_ARRAY_TASK_ID')</code> (with <code>Sys.getenv('PBS_ARRAYID')</code> as a fallback at line 4 of the script), reads <code>spline_info&lt;it&gt;.csv</code>, generates the natural cubic spline basis matrix <span class="math inline">\(Q\)</span> using <code>splines::ns()</code>, and writes the result to <code>Q&lt;it&gt;.csv</code>.</li>
+<li>Matlab reads <code>Q&lt;it&gt;.csv</code> and uses the basis matrix in the penalized likelihood optimization.</li>
+</ol>
+<p>The only cluster-environment dependency in this script is <code>SLURM_ARRAY_TASK_ID</code> (with the <code>PBS_ARRAYID</code> fallback already wired in at line 4); a repo-wide grep finds <strong>no <code>SLURM_TMPDIR</code></strong> reference anywhere in <code>code/</code>, <code>code/matlab_support/</code>, or <code>code/drrank/</code>. For local execution, set <code>SLURM_ARRAY_TASK_ID</code> in the shell before launching Matlab (e.g., <code>SLURM_ARRAY_TASK_ID=1 matlab -nodesktop -nodisplay &lt; code/decons.m</code>, matching <code>run_decons.sh:10</code>), or wrap the call in a shell loop. See <a href="15-infrastructure-reference.html#sec-slurm-adaptation" class="quarto-xref"><span>Section 16.3.4</span></a> in Chapter 15 for the canonical adaptation table.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why use R for the spline basis?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>R’s <code>splines::ns()</code> function provides a well-tested implementation of natural cubic spline bases with boundary constraints. Rather than reimplementing this in Matlab, the authors use a cross-language call to leverage R’s existing infrastructure. This is a pragmatic design choice: the spline basis only needs to be generated once per estimation, so the overhead of a system call is negligible.</p>
+</div>
+</div>
+</section>
+<section id="sec-comparison" class="level2" data-number="21.5">
+<h2 data-number="21.5" class="anchored" data-anchor-id="sec-comparison"><span class="header-section-number">21.5</span> Comparison: Log-Spline vs.&nbsp;NPMLE</h2>
+<p>The density plots in the paper — Figures 1, 4, and 11 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> — overlay the log-spline and NPMLE density estimates on the same axes. These comparisons are the primary output of the validation exercise.</p>
+<section id="sources-of-agreement" class="level3" data-number="21.5.1">
+<h3 data-number="21.5.1" class="anchored" data-anchor-id="sources-of-agreement"><span class="header-section-number">21.5.1</span> Sources of agreement</h3>
+<p>Both methods estimate the same underlying object: the marginal distribution of <span class="math inline">\(\theta\)</span> in the population of firms. When the log-spline deconvolution has selected an appropriate penalty parameter (via the moment-based procedure of Chapter 17) and the NPMLE grid is sufficiently fine, the two estimates should agree closely. Agreement indicates that:</p>
+<ol type="1">
+<li><p><strong>The prior is well-identified.</strong> The data contain enough information to pin down <span class="math inline">\(G(\theta)\)</span>, regardless of the estimation method.</p></li>
+<li><p><strong>The penalty parameter is not distorting the density.</strong> If the log-spline penalty were too large (over-smoothing) or too small (under-smoothing), the NPMLE — which imposes no penalty — would disagree.</p></li>
+<li><p><strong>The spline basis is flexible enough.</strong> If the natural cubic spline basis were too restrictive to capture the true density shape, the unconstrained NPMLE would reveal this.</p></li>
+</ol>
+</section>
+<section id="sources-of-minor-differences" class="level3" data-number="21.5.2">
+<h3 data-number="21.5.2" class="anchored" data-anchor-id="sources-of-minor-differences"><span class="header-section-number">21.5.2</span> Sources of minor differences</h3>
+<p>Some differences between the two estimates are expected and do not indicate a problem:</p>
+<ul>
+<li><p><strong>Smoothness.</strong> The log-spline density is smooth by construction (it is the exponential of a cubic spline), while the NPMLE density is a discrete distribution that may exhibit local irregularities. The NPMLE may show small bumps or steps that the log-spline smooths over.</p></li>
+<li><p><strong>Precision dependence handling.</strong> The NPMLE via <code>GLVmix</code> jointly estimates the distribution of <span class="math inline">\((\theta, \sigma)\)</span>, explicitly modeling the dependence between latent parameters and their precision. The log-spline deconvolution handles precision dependence through the power-law transformation <span class="math inline">\(v_i = \theta_i / s_i^\beta\)</span> (Chapter 14), which is a different modeling strategy. Minor differences in the marginal <span class="math inline">\(\theta\)</span> density may reflect these distinct approaches to the same phenomenon.</p></li>
+<li><p><strong>Tail behavior.</strong> The log-spline and NPMLE may differ slightly in the tails of the distribution, where data are sparse and regularization choices matter most. The log-spline’s penalty pulls the density toward a Gaussian in the tails, while the NPMLE may place isolated mass points at extreme values.</p></li>
+</ul>
+</section>
+<section id="what-disagreement-would-mean" class="level3" data-number="21.5.3">
+<h3 data-number="21.5.3" class="anchored" data-anchor-id="what-disagreement-would-mean"><span class="header-section-number">21.5.3</span> What disagreement would mean</h3>
+<p>Substantial disagreement between the two methods would call the deconvolution results into question. If the log-spline produced a unimodal density while the NPMLE showed clear bimodality, for example, this would suggest that the spline basis or penalty parameter was suppressing important features of the distribution. In practice, Figures 1, 4, and 11 show good agreement, validating the log-spline approach.</p>
+</section>
+</section>
+<section id="sec-npmle-summary" class="level2" data-number="21.6">
+<h2 data-number="21.6" class="anchored" data-anchor-id="sec-npmle-summary"><span class="header-section-number">21.6</span> Summary</h2>
+<p>The NPMLE validation step provides an essential robustness check on the log-spline deconvolution that underpins the entire grading pipeline. The key points are:</p>
+<ol type="1">
+<li><p><strong>Independent estimation method.</strong> The NPMLE via <code>REBayes::GLVmix()</code> is a fully nonparametric estimator based on convex optimization. It does not use a spline basis, does not require a penalty parameter, and makes no smoothness assumptions about the prior density.</p></li>
+<li><p><strong>Joint location-variance model.</strong> <code>GLVmix</code> estimates a joint distribution over <span class="math inline">\((\theta, \sigma)\)</span>, naturally accommodating precision dependence without the power-law parameterization of Chapter 14. Marginalizing over <span class="math inline">\(\sigma\)</span> produces the density of <span class="math inline">\(\theta\)</span> that is compared to the log-spline estimate.</p></li>
+<li><p><strong>Kiefer–Wolfowitz MLE.</strong> The NPMLE is computed by solving a convex program (via the Mosek solver), guaranteeing a global optimum <span class="citation" data-cites="KoenkerMizera2014">(<a href="references.html#ref-KoenkerMizera2014" role="doc-biblioref">Koenker and Mizera 2014</a>)</span>. The 300 location support points and 100 variance support points provide a fine grid for the joint density.</p></li>
+<li><p><strong>Agreement validates the deconvolution.</strong> The close correspondence between the log-spline and NPMLE densities in Figures 1, 4, and 11 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> confirms that the estimated prior is robust to the choice of estimation method. This gives confidence that the posterior computation (Chapter 19) and grading optimization (Chapter 21) rest on a well-estimated prior.</p></li>
+<li><p><strong><code>spline_basis.R</code> bridges R and Matlab.</strong> The helper script generates the natural cubic spline basis matrix via <code>splines::ns()</code>, which Matlab’s deconvolution code consumes. This cross-language design leverages R’s spline infrastructure without reimplementing it in Matlab.</p></li>
+</ol>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+<div id="ref-KoenkerMizera2014" class="csl-entry" role="listitem">
+Koenker, Roger, and Ivan Mizera. 2014. <span>“Convex Optimization, Shape Constraints, Compound Decisions, and Empirical <span>B</span>ayes Rules.”</span> <em>Journal of the American Statistical Association</em> 109 (506): 674–85. <a href="https://doi.org/10.1080/01621459.2013.869224">https://doi.org/10.1080/01621459.2013.869224</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./19-posteriors.html" class="pagination-link" aria-label="Posterior Computation and P Matrices">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./parts/part6-reportcards.html" class="pagination-link" aria-label="Report Cards">
+        <span class="nav-page-text">Report Cards</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "NPMLE Validation"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-npmle-overview}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the Nonparametric Maximum Likelihood Estimator (NPMLE) validation step described in Section 5.2 of @KRW2024. After the log-spline deconvolution of Chapters 17--18 recovers the prior distribution of latent discrimination parameters, the NPMLE provides an independent, fully nonparametric check on those estimates. If the two approaches --- one parametric (log-spline with penalty), the other nonparametric (NPMLE via convex optimization) --- produce similar density estimates, then the deconvolution results are robust to the choice of estimation method.</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scripts <span class="pp">|</span> <span class="in">`npmle.R`</span> (~50 lines), <span class="in">`code/matlab_support/spline_basis.R`</span> (~20 lines) <span class="pp">|</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 5.2 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> <span class="in">`dump/marg_theta_npmle_{race,gender}.csv`</span>, <span class="in">`dump/supp_theta_npmle_{race,gender}.csv`</span> <span class="pp">|</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> <span class="pp">|</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>: Chapter metadata {#tbl-npmle-meta}</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>The NPMLE estimation is carried out entirely in R using the <span class="in">`REBayes`</span> package. The <span class="in">`spline_basis.R`</span> helper serves a different purpose --- it generates the spline basis matrix that Matlab's deconvolution routine consumes --- but is documented here as the third R file in the codebase.</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## The NPMLE Approach {#sec-npmle-approach}</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>The log-spline deconvolution of Chapter 17 models the prior density $g(\theta)$ as the exponential of a natural cubic spline, with the spline coefficients and a roughness penalty estimated via penalized maximum likelihood. This approach is semiparametric: it imposes smoothness through the spline basis and the penalty parameter, but does not assume a specific parametric family for the prior.</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>The NPMLE takes a different path. Rather than constraining the density to lie in a smooth function class, it searches over the space of all discrete probability distributions to find the one that maximizes the marginal likelihood of the observed data. The solution is a Kiefer--Wolfowitz maximum likelihood estimator <span class="co">[</span><span class="ot">@KoenkerMizera2014</span><span class="co">]</span>, computed via convex optimization. No spline basis is needed, no penalty parameter must be selected, and no smoothness is imposed on the estimated distribution.</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>In the context of @KRW2024, the NPMLE serves as a validation tool. If the log-spline deconvolution has correctly recovered the prior, then the NPMLE --- approaching the same estimation problem from a completely different angle --- should produce a similar density. Agreement between the two methods provides evidence that the estimated prior is not an artifact of the particular regularization choices made in the log-spline approach.</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="fu">### GLVmix: Gaussian Location-Variance Mixture</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>The specific NPMLE implementation used in the archive is <span class="in">`REBayes::GLVmix()`</span>, which fits a Gaussian Location-Variance mixture model. Unlike a standard location mixture (where only $\theta$ varies across the mixing distribution), <span class="in">`GLVmix`</span> allows both the location parameter $\theta$ and the variance parameter $\sigma^2$ to vary jointly. This is a dependent mixture model: it estimates a joint distribution $G(\theta, \sigma)$ over the latent discrimination parameter and its associated variance, rather than treating the variance as fixed or known.</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>This joint estimation is important because of precision dependence (Chapter 14). If firms with different standard errors tend to have systematically different latent parameters, then a model that allows $\theta$ and $\sigma$ to co-vary will produce a more accurate marginal distribution of $\theta$ than one that conditions on fixed standard errors. The <span class="in">`GLVmix`</span> approach handles this naturally by placing support points on a two-dimensional grid over $(\theta, \sigma)$ and estimating the joint probability mass at each grid point.</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>The underlying optimization is a convex program solved by the Mosek interior-point solver. Convexity guarantees that the solution is a global maximum, avoiding the local-optima concerns that can arise with EM-based approaches to mixture models.</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## Code Walkthrough --- `npmle.R` {#sec-npmle-code}</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>The script <span class="in">`npmle.R`</span> has two nearly identical blocks, one for race and one for gender. Each block loads the firm-level estimates, fits the NPMLE via <span class="in">`GLVmix`</span>, extracts the marginal density over $\theta$, and writes the results to CSV files.</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data loading</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>Each block reads the firm-level estimates produced by the first stage of the pipeline:</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/theta_estimates_race.csv"</span>, <span class="at">header=</span><span class="cn">TRUE</span>)</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> vars<span class="sc">$</span>log_dif       <span class="co"># log contact penalties theta_hat_i</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> vars<span class="sc">$</span>log_dif_se     <span class="co"># standard errors</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> vars<span class="sc">$</span>njobs           <span class="co"># number of jobs (precision measure)</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>The three key variables are the point estimates <span class="in">`est`</span> (the $\hat\theta_i$ values), the standard errors <span class="in">`se`</span> (the $s_i$ values), and the sample sizes <span class="in">`m`</span> (the number of job postings per firm, which serves as a precision measure in the <span class="in">`GLVmix`</span> parameterization).</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a><span class="fu">### NPMLE estimation via GLVmix</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>The core estimation call is a single line:</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>gldens <span class="ot">&lt;-</span> <span class="fu">GLVmix</span>(est, se<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span>m, <span class="at">m=</span>m, <span class="at">u=</span><span class="dv">300</span>, <span class="at">v=</span><span class="dv">100</span>, <span class="at">rtol=</span><span class="fl">10e-10</span>)</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>The arguments to <span class="in">`GLVmix`</span> deserve careful explanation:</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**First argument (`est`):** the vector of point estimates $\hat\theta_i$. These are the observed data that the mixture model explains.</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Second argument (`se^2*m`):** the variance times the sample size. This is a consequence of the <span class="in">`GLVmix`</span> parameterization, which models the observation as $\hat\theta_i \sim N(\theta_i, \sigma^2 / m_i)$ where $\sigma^2$ is the variance parameter in the mixture. Passing <span class="in">`se^2 * m`</span> ensures that when <span class="in">`GLVmix`</span> divides by $m_i$ internally, it recovers $s_i^2$ as the observation-level variance.</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`m`:** the sample sizes (number of jobs per firm). These determine the precision of each observation within the <span class="in">`GLVmix`</span> framework.</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`u=300`:** the number of support points for the location parameter $\theta$. The NPMLE places mass on a grid of 300 equally spaced points spanning the range of the data. Finer grids yield more detailed density estimates at the cost of increased computation.</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`v=100`:** the number of support points for the variance parameter $\sigma$. Together with the 300 location points, this creates a $300 \times 100$ grid over the joint $(\theta, \sigma)$ space, for a total of 30,000 potential support points.</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`rtol=10e-10`:** the convergence tolerance for the interior-point solver. This tight tolerance ensures that the solution is close to the true optimum.</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>The output <span class="in">`gldens`</span> is an object containing the estimated joint density on the $300 \times 100$ grid, along with the support point locations.</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="fu">### Marginal extraction</span></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>The joint density over $(\theta, \sigma)$ must be marginalized over $\sigma$ to produce the density of $\theta$ alone:</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>marg_theta <span class="ot">=</span> <span class="fu">rowSums</span>(dens)  <span class="co"># marginalize over sigma to get theta distribution</span></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>Because the joint density is stored as a $300 \times 100$ matrix (rows indexed by $\theta$, columns indexed by $\sigma$), summing across columns yields the marginal density at each of the 300 $\theta$ support points. This marginal is the object that gets compared to the log-spline density estimate.</span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a><span class="fu">### Output files</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>Each block writes two CSV files:</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`dump/marg_theta_npmle_{race,gender}.csv`** --- the marginal $\theta$ density, a vector of 300 probability values that sum to one.</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`dump/supp_theta_npmle_{race,gender}.csv`** --- the 300 support points at which the density is evaluated.</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>Together, these files define a discrete probability distribution over $\theta$ that can be plotted alongside the log-spline estimate for visual comparison.</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a><span class="fu">## `spline_basis.R` --- Spline Basis Helper {#sec-spline-basis}</span></span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a>The file <span class="in">`code/matlab_support/spline_basis.R`</span> is the third R script in the codebase. Although unrelated to the NPMLE, it is documented here for completeness as it supports the log-spline deconvolution pipeline.</span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a>This script serves as a bridge between R's spline infrastructure and the Matlab optimization code. Matlab's <span class="in">`estimate_lsqnonlin.m`</span> calls <span class="in">`spline_basis.R`</span> via <span class="in">`system()`</span> to generate the natural cubic spline basis matrix that defines the log-spline density.</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a>The workflow is:</span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Matlab writes <span class="in">`spline_info&lt;it&gt;.csv`</span> (under <span class="in">`code/matlab_support/`</span>) containing the support points, the desired spline degrees of freedom, and a standardization flag, where <span class="in">`&lt;it&gt;`</span> is the SLURM/PBS array-task index.</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Matlab calls the R script via the system shell. The exact invocation, at <span class="in">`code/matlab_support/estimate_lsqnonlin.m:339`</span> (and again at line 343), is <span class="in">`system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout')`</span> --- it uses <span class="in">`R CMD BATCH`</span>, not <span class="in">`Rscript`</span>, and routes the R session log to <span class="in">`logs/spline_basis.Rout`</span>.</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>The R script reads its array-task index from <span class="in">`Sys.getenv('SLURM_ARRAY_TASK_ID')`</span> (with <span class="in">`Sys.getenv('PBS_ARRAYID')`</span> as a fallback at line 4 of the script), reads <span class="in">`spline_info&lt;it&gt;.csv`</span>, generates the natural cubic spline basis matrix $Q$ using <span class="in">`splines::ns()`</span>, and writes the result to <span class="in">`Q&lt;it&gt;.csv`</span>.</span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Matlab reads <span class="in">`Q&lt;it&gt;.csv`</span> and uses the basis matrix in the penalized likelihood optimization.</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>The only cluster-environment dependency in this script is <span class="in">`SLURM_ARRAY_TASK_ID`</span> (with the <span class="in">`PBS_ARRAYID`</span> fallback already wired in at line 4); a repo-wide grep finds **no `SLURM_TMPDIR`** reference anywhere in <span class="in">`code/`</span>, <span class="in">`code/matlab_support/`</span>, or <span class="in">`code/drrank/`</span>. For local execution, set <span class="in">`SLURM_ARRAY_TASK_ID`</span> in the shell before launching Matlab (e.g., <span class="in">`SLURM_ARRAY_TASK_ID=1 matlab -nodesktop -nodisplay &lt; code/decons.m`</span>, matching <span class="in">`run_decons.sh:10`</span>), or wrap the call in a shell loop. See @sec-slurm-adaptation in Chapter 15 for the canonical adaptation table.</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why use R for the spline basis?</span></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a>R's <span class="in">`splines::ns()`</span> function provides a well-tested implementation of natural cubic spline bases with boundary constraints. Rather than reimplementing this in Matlab, the authors use a cross-language call to leverage R's existing infrastructure. This is a pragmatic design choice: the spline basis only needs to be generated once per estimation, so the overhead of a system call is negligible.</span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a><span class="fu">## Comparison: Log-Spline vs. NPMLE {#sec-comparison}</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a>The density plots in the paper --- Figures 1, 4, and 11 of @KRW2024 --- overlay the log-spline and NPMLE density estimates on the same axes. These comparisons are the primary output of the validation exercise.</span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sources of agreement</span></span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>Both methods estimate the same underlying object: the marginal distribution of $\theta$ in the population of firms. When the log-spline deconvolution has selected an appropriate penalty parameter (via the moment-based procedure of Chapter 17) and the NPMLE grid is sufficiently fine, the two estimates should agree closely. Agreement indicates that:</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The prior is well-identified.** The data contain enough information to pin down $G(\theta)$, regardless of the estimation method.</span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The penalty parameter is not distorting the density.** If the log-spline penalty were too large (over-smoothing) or too small (under-smoothing), the NPMLE --- which imposes no penalty --- would disagree.</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The spline basis is flexible enough.** If the natural cubic spline basis were too restrictive to capture the true density shape, the unconstrained NPMLE would reveal this.</span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sources of minor differences</span></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a>Some differences between the two estimates are expected and do not indicate a problem:</span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Smoothness.** The log-spline density is smooth by construction (it is the exponential of a cubic spline), while the NPMLE density is a discrete distribution that may exhibit local irregularities. The NPMLE may show small bumps or steps that the log-spline smooths over.</span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Precision dependence handling.** The NPMLE via <span class="in">`GLVmix`</span> jointly estimates the distribution of $(\theta, \sigma)$, explicitly modeling the dependence between latent parameters and their precision. The log-spline deconvolution handles precision dependence through the power-law transformation $v_i = \theta_i / s_i^\beta$ (Chapter 14), which is a different modeling strategy. Minor differences in the marginal $\theta$ density may reflect these distinct approaches to the same phenomenon.</span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Tail behavior.** The log-spline and NPMLE may differ slightly in the tails of the distribution, where data are sparse and regularization choices matter most. The log-spline's penalty pulls the density toward a Gaussian in the tails, while the NPMLE may place isolated mass points at extreme values.</span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a><span class="fu">### What disagreement would mean</span></span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a>Substantial disagreement between the two methods would call the deconvolution results into question. If the log-spline produced a unimodal density while the NPMLE showed clear bimodality, for example, this would suggest that the spline basis or penalty parameter was suppressing important features of the distribution. In practice, Figures 1, 4, and 11 show good agreement, validating the log-spline approach.</span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-npmle-summary}</span></span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a>The NPMLE validation step provides an essential robustness check on the log-spline deconvolution that underpins the entire grading pipeline. The key points are:</span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Independent estimation method.** The NPMLE via <span class="in">`REBayes::GLVmix()`</span> is a fully nonparametric estimator based on convex optimization. It does not use a spline basis, does not require a penalty parameter, and makes no smoothness assumptions about the prior density.</span>
+<span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Joint location-variance model.** <span class="in">`GLVmix`</span> estimates a joint distribution over $(\theta, \sigma)$, naturally accommodating precision dependence without the power-law parameterization of Chapter 14. Marginalizing over $\sigma$ produces the density of $\theta$ that is compared to the log-spline estimate.</span>
+<span id="cb4-157"><a href="#cb4-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Kiefer--Wolfowitz MLE.** The NPMLE is computed by solving a convex program (via the Mosek solver), guaranteeing a global optimum <span class="co">[</span><span class="ot">@KoenkerMizera2014</span><span class="co">]</span>. The 300 location support points and 100 variance support points provide a fine grid for the joint density.</span>
+<span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Agreement validates the deconvolution.** The close correspondence between the log-spline and NPMLE densities in Figures 1, 4, and 11 of @KRW2024 confirms that the estimated prior is robust to the choice of estimation method. This gives confidence that the posterior computation (Chapter 19) and grading optimization (Chapter 21) rest on a well-estimated prior.</span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**`spline_basis.R` bridges R and Matlab.** The helper script generates the natural cubic spline basis matrix via <span class="in">`splines::ns()`</span>, which Matlab's deconvolution code consumes. This cross-language design leverages R's spline infrastructure without reimplementing it in Matlab.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

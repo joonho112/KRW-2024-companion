@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>13&nbsp; Firm-Level Data Preparation – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./13-firms-sumstats.html" rel="next">
+<link href="./parts/part4-firmdata.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./12-firms-data.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-firms-data-overview" id="toc-sec-firms-data-overview" class="nav-link active" data-scroll-target="#sec-firms-data-overview"><span class="header-section-number">13.1</span> Overview</a></li>
+  <li><a href="#sec-log-penalty" id="toc-sec-log-penalty" class="nav-link" data-scroll-target="#sec-log-penalty"><span class="header-section-number">13.2</span> Theoretical Background — The Log Contact Penalty</a></li>
+  <li><a href="#sec-code-walkthrough" id="toc-sec-code-walkthrough" class="nav-link" data-scroll-target="#sec-code-walkthrough"><span class="header-section-number">13.3</span> Code Walkthrough — <code>generate_estimates.do</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-setup" id="toc-sec-setup" class="nav-link" data-scroll-target="#sec-setup"><span class="header-section-number">13.3.1</span> Lines 1–11: Setup</a></li>
+  <li><a href="#sec-data-filtering" id="toc-sec-data-filtering" class="nav-link" data-scroll-target="#sec-data-filtering"><span class="header-section-number">13.3.2</span> Lines 12–43: Data filtering and treatment coding</a></li>
+  <li><a href="#sec-wave-weights" id="toc-sec-wave-weights" class="nav-link" data-scroll-target="#sec-wave-weights"><span class="header-section-number">13.3.3</span> Lines 46–50: Wave and weighting</a></li>
+  <li><a href="#sec-main-loop" id="toc-sec-main-loop" class="nav-link" data-scroll-target="#sec-main-loop"><span class="header-section-number">13.3.4</span> Lines 56–101: Main estimation loop</a></li>
+  <li><a href="#sec-log-diff" id="toc-sec-log-diff" class="nav-link" data-scroll-target="#sec-log-diff"><span class="header-section-number">13.3.5</span> Lines 107–133: Log-difference estimation</a></li>
+  <li><a href="#sec-output" id="toc-sec-output" class="nav-link" data-scroll-target="#sec-output"><span class="header-section-number">13.3.6</span> Lines 135–168: Output</a></li>
+  </ul></li>
+  <li><a href="#sec-executed-output" id="toc-sec-executed-output" class="nav-link" data-scroll-target="#sec-executed-output"><span class="header-section-number">13.4</span> Executed Output</a>
+  <ul class="collapse">
+  <li><a href="#race-analysis" id="toc-race-analysis" class="nav-link" data-scroll-target="#race-analysis"><span class="header-section-number">13.4.1</span> Race analysis</a></li>
+  <li><a href="#gender-analysis" id="toc-gender-analysis" class="nav-link" data-scroll-target="#gender-analysis"><span class="header-section-number">13.4.2</span> Gender analysis</a></li>
+  </ul></li>
+  <li><a href="#sec-data-handoff" id="toc-sec-data-handoff" class="nav-link" data-scroll-target="#sec-data-handoff"><span class="header-section-number">13.5</span> Data Handoff</a>
+  <ul class="collapse">
+  <li><a href="#full-csv-format-17-columns" id="toc-full-csv-format-17-columns" class="nav-link" data-scroll-target="#full-csv-format-17-columns"><span class="header-section-number">13.5.1</span> Full CSV format (17 columns)</a></li>
+  <li><a href="#matlab-csv-format-3-columns" id="toc-matlab-csv-format-3-columns" class="nav-link" data-scroll-target="#matlab-csv-format-3-columns"><span class="header-section-number">13.5.2</span> Matlab CSV format (3 columns)</a></li>
+  </ul></li>
+  <li><a href="#sec-verification" id="toc-sec-verification" class="nav-link" data-scroll-target="#sec-verification"><span class="header-section-number">13.6</span> Verification</a></li>
+  <li><a href="#sec-firms-data-summary" id="toc-sec-firms-data-summary" class="nav-link" data-scroll-target="#sec-firms-data-summary"><span class="header-section-number">13.7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./12-firms-data.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-firms-data-overview" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="sec-firms-data-overview"><span class="header-section-number">13.1</span> Overview</h2>
+<p>This chapter provides a Tier 1 (deep walkthrough) annotation of <code>generate_estimates.do</code>, the Stata script that constructs firm-level discrimination estimates from the experimental data. The script takes the raw application-level dataset, applies sample restrictions, and produces the log contact penalty—the primary measure of firm-level discrimination used throughout the paper.</p>
+<div id="tbl-firms-data-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-firms-data-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;13.1: Script metadata for <code>generate_estimates.do</code>
+</figcaption>
+<div aria-describedby="tbl-firms-data-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script</td>
+<td><code>code/generate_estimates.do</code> (~170 lines, Stata)</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td><code>data/data.dta</code> (83,643 application-level observations), <code>dump/sic_updates.csv</code> (SIC code crosswalk)</td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td><code>data/theta_estimates_race.csv</code> (97 rows), <code>data/theta_estimates_gender.csv</code> (97 rows), Matlab-format versions</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 5.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code> — Stata outputs are pre-cached; the companion reproduces them from the saved CSV files</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The output files serve two distinct downstream consumers. The full CSV files (<code>theta_estimates_race.csv</code> and <code>theta_estimates_gender.csv</code>) feed into <code>sumstats.do</code> for summary statistics and into the Python/R analysis pipeline. The Matlab-format files (<code>theta_estimates_matlab_race.csv</code> and <code>theta_estimates_matlab_gender.csv</code>) are consumed by the deconvolution engine <code>decons.m</code>, which requires a headerless three-column format compatible with Matlab’s <code>csvread()</code>.</p>
+</section>
+<section id="sec-log-penalty" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="sec-log-penalty"><span class="header-section-number">13.2</span> Theoretical Background — The Log Contact Penalty</h2>
+<p>The firm-level analysis parallels the name-level analysis of <a href="07-names-data.html#sec-names-data-overview" class="quarto-xref"><span>Section 8.1</span></a> but uses a different transformation. Where names used the arcsine square-root transform to stabilize variances, firms use a log-difference that has a direct economic interpretation as a discrimination measure.</p>
+<p>For each firm <span class="math inline">\(i\)</span>, the experiment sends applications from two demographic groups. In the race analysis, the treatment indicator is <span class="math inline">\(D = 1\)</span> for Black applicants and <span class="math inline">\(D = 0\)</span> for White applicants. Let <span class="math inline">\(\hat{p}_{iw}\)</span> denote the estimated contact rate for White applicants at firm <span class="math inline">\(i\)</span>, and <span class="math inline">\(\hat{p}_{ib}\)</span> the corresponding rate for Black applicants. The <strong>log contact penalty</strong> is defined as:</p>
+<p><span id="eq-log-penalty"><span class="math display">\[
+\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})
+\tag{13.1}\]</span></span></p>
+<p>A positive value of <span class="math inline">\(\hat{\theta}_i\)</span> means firm <span class="math inline">\(i\)</span> contacts White applicants at a higher rate than Black applicants, which the paper interprets as evidence of racial discrimination. The log scale is natural here because it yields an approximately symmetric measure: a firm that contacts White applicants at twice the rate of Black applicants (<span class="math inline">\(p_w / p_b = 2\)</span>) produces <span class="math inline">\(\hat{\theta}_i = \ln(2) \approx 0.69\)</span>, while the reverse (<span class="math inline">\(p_b / p_w = 2\)</span>) produces <span class="math inline">\(\hat{\theta}_i = -0.69\)</span>.</p>
+<p>The standard error for <span class="math inline">\(\hat{\theta}_i\)</span> is obtained via the <strong>delta method</strong>. Stata’s <code>nlcom</code> command computes this automatically: given the estimated regression coefficients and their variance-covariance matrix, it evaluates the nonlinear function <span class="math inline">\(\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})\)</span> and applies a first-order Taylor expansion to approximate the variance of the transformation.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Delta method — first of three uses
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The delta method appears three times in the replication archive, each serving a different purpose:</p>
+<ol type="1">
+<li><strong>Here</strong> (<code>generate_estimates.do</code>): computing SEs for the log contact penalty <span class="math inline">\(\hat{\theta}_i\)</span> at the firm level.</li>
+<li><strong>Names script</strong> (<code>generate_estimates_names.do</code>): computing SEs for the arcsine square-root transform of name-level contact rates.</li>
+<li><strong>Summary statistics</strong> (<code>sumstats.do</code>): computing SEs for aggregate quantities derived from the firm estimates.</li>
+</ol>
+<p>All three use Stata’s <code>nlcom</code> command, but the nonlinear function differs in each case. Readers tracing the archive should not confuse these applications.</p>
+</div>
+</div>
+<p>For the gender analysis, the construction is identical except <span class="math inline">\(D = 1\)</span> for Female applicants and <span class="math inline">\(D = 0\)</span> for Male applicants. A positive <span class="math inline">\(\hat{\theta}_i\)</span> in the gender analysis means the firm contacts Male applicants at a higher rate than Female applicants.</p>
+</section>
+<section id="sec-code-walkthrough" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="sec-code-walkthrough"><span class="header-section-number">13.3</span> Code Walkthrough — <code>generate_estimates.do</code></h2>
+<p>This section annotates the script block by block. Line numbers refer to the version in <code>code/generate_estimates.do</code>.</p>
+<section id="sec-setup" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="sec-setup"><span class="header-section-number">13.3.1</span> Lines 1–11: Setup</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>*** Construct <span class="kw">estimates</span> <span class="kw">of</span> firm-specific contact gaps</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>* Basic setup</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">clear</span> <span class="ot">all</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cap <span class="kw">set</span> <span class="kw">more</span> <span class="kw">off</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cap <span class="kw">set</span> <span class="fu">trace</span> <span class="kw">off</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>cap <span class="fu">log</span> <span class="kw">close</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> <span class="dv">matsize</span> 11000</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> <span class="dv">seed</span> 891239</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script begins with standard Stata housekeeping: clearing the workspace, suppressing interactive output, and setting the random seed. The seed value (891239) differs from the names script (17283), though neither script uses any stochastic procedure—the seeds are present as a precaution.</p>
+</section>
+<section id="sec-data-filtering" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="sec-data-filtering"><span class="header-section-number">13.3.2</span> Lines 12–43: Data filtering and treatment coding</h3>
+<p>The script loops over two analyses—<code>"race"</code> and <code>"gender"</code>—performing identical operations with different treatment definitions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> treatment <span class="kw">in</span> <span class="st">"race"</span> <span class="st">"gender"</span> {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    * Load SIC updates</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">insheet</span> <span class="kw">using</span> <span class="st">"dump/sic_updates.csv"</span>, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">rename</span> firm_id_original firm_id</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">rename</span> new_sic_numeric sic_updated</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">tempfile</span> sic_map</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">save</span> <span class="ot">`sic_map'</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    * Load main <span class="kw">data</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">use</span> <span class="st">"data/data.dta"</span>, <span class="kw">clear</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    * Create treatment and outcome</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="st">"`treatment'"</span> == <span class="st">"race"</span> {</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">gen</span> D = (race == <span class="st">"Black"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">else</span> {</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">gen</span> D = (gender == <span class="st">"Female"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">gen</span> Y = cb</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The SIC code crosswalk (<code>dump/sic_updates.csv</code>) is loaded first and saved as a temporary file for later merging. The main dataset (<code>data.dta</code>) contains 83,643 application-level observations from the correspondence experiment described in <span class="citation" data-cites="KRW2022">Kline et al. (<a href="references.html#ref-KRW2022" role="doc-biblioref">2022</a>)</span>. The treatment indicator <code>D</code> equals 1 for the disadvantaged group (Black or Female) and 0 for the reference group (White or Male). The callback indicator <code>cb</code> is copied to <code>Y</code>.</p>
+<p>Two sample restrictions are then applied:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    * Filter 1: minimum contact rate</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">bys</span> firm_id: <span class="kw">egen</span> ybar = <span class="kw">mean</span>(Y)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">drop</span> <span class="kw">if</span> ybar &lt;= 0.03</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    * Filter 2: minimum <span class="kw">sample</span> <span class="kw">size</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">bys</span> firm_id: <span class="kw">egen</span> njobs = nvals(job_id)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">drop</span> <span class="kw">if</span> njobs &lt; 40</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Sample filters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Filter 1</strong> drops firms whose overall contact rate is 3% or below. Firms that almost never contact any applicant provide little information about differential treatment across groups.</p>
+<p><strong>Filter 2</strong> drops firms with fewer than 40 distinct sampled jobs. Small samples yield noisy estimates of group-specific contact rates, and the log transformation is particularly sensitive to noise when contact rates are close to zero.</p>
+<p>Together, these filters reduce the sample from the full set of firms in the experiment to the 97 that appear in the published analysis. The same 97 firms pass both filters in both the race and gender analyses.</p>
+</div>
+</div>
+<p>After filtering, the script updates SIC codes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    * Update SIC codes</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">gen</span> sic_qje = sic</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">merge</span> <span class="fu">m</span>:1 firm_id <span class="kw">using</span> <span class="ot">`sic_map'</span>, <span class="kw">keep</span>(1 3) nogenerate</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">replace</span> sic = sic_updated <span class="kw">if</span> sic_updated != .</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">rename</span> sic sic_combined</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The original SIC code is preserved as <code>sic_qje</code> (reflecting the codes used in the QJE publication), while the working variable <code>sic_combined</code> receives updated industry classifications from the crosswalk. These updated codes are used by the industry effects model in the deconvolution (Chapter 18).</p>
+</section>
+<section id="sec-wave-weights" class="level3" data-number="13.3.3">
+<h3 data-number="13.3.3" class="anchored" data-anchor-id="sec-wave-weights"><span class="header-section-number">13.3.3</span> Lines 46–50: Wave and weighting</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    * Count waves per firm</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">bys</span> firm_id: <span class="kw">egen</span> nwave = nvals(wave)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    * Job-<span class="dv">level</span> weights</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">bys</span> job_id: <span class="kw">gen</span> <span class="fu">count</span> = _N</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">gen</span> jw = 8 / <span class="fu">count</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The experiment targeted 8 applications per job posting, but the realized count varies. The weight <code>jw = 8/count</code> reweights each application so that every job posting contributes equally regardless of how many applications were actually sent. The variable <code>nwave</code> records how many of the five experimental waves each firm appeared in.</p>
+</section>
+<section id="sec-main-loop" class="level3" data-number="13.3.4">
+<h3 data-number="13.3.4" class="anchored" data-anchor-id="sec-main-loop"><span class="header-section-number">13.3.4</span> Lines 56–101: Main estimation loop</h3>
+<p>The core of the script loops over firms and estimates group-specific contact rates.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    <span class="kw">levelsof</span> firm_id, <span class="kw">local</span>(firms)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> nfirms : <span class="fu">word</span> <span class="fu">count</span> <span class="ot">`firms'</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> results = <span class="fu">J</span>(<span class="ot">`nfirms'</span>, 17, .)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> <span class="ot">row</span> = 1</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">foreach</span> f <span class="kw">of</span> <span class="kw">local</span> firms {</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        * Metadata</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> su contractor <span class="kw">if</span> firm_id == <span class="ot">`f'</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> ctr = <span class="fu">r</span>(<span class="kw">mean</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> su sic_combined <span class="kw">if</span> firm_id == <span class="ot">`f'</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> sic = <span class="fu">r</span>(<span class="kw">mean</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        * White/Male contact rate</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y [<span class="fu">w</span>=jw] <span class="kw">if</span> firm_id == <span class="ot">`f'</span> &amp; D == 0, <span class="kw">robust</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> pw = _b[<span class="dt">_cons</span>]</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> pw_se = _se[<span class="dt">_cons</span>]</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        * Black/Female contact rate</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y [<span class="fu">w</span>=jw] <span class="kw">if</span> firm_id == <span class="ot">`f'</span> &amp; D == 1, <span class="kw">robust</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> pb = _b[<span class="dt">_cons</span>]</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> pb_se = _se[<span class="dt">_cons</span>]</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        * Simple difference</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y D [<span class="fu">w</span>=jw] <span class="kw">if</span> firm_id == <span class="ot">`f'</span>, <span class="kw">robust</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> dif = -_b[D]</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> dif_se = _se[D]</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        * Overall <span class="kw">mean</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y [<span class="fu">w</span>=jw] <span class="kw">if</span> firm_id == <span class="ot">`f'</span>, <span class="kw">robust</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> pbar = _b[<span class="dt">_cons</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For each firm, four regressions are estimated:</p>
+<ol type="1">
+<li><p><strong>White/Male contact rate</strong> (<code>pw</code>): intercept-only regression on applications where <span class="math inline">\(D = 0\)</span>, weighted by <code>jw</code>. The coefficient is the weighted mean contact rate for the reference group.</p></li>
+<li><p><strong>Black/Female contact rate</strong> (<code>pb</code>): same regression on applications where <span class="math inline">\(D = 1\)</span>.</p></li>
+<li><p><strong>Simple difference</strong> (<code>dif</code>): regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(D\)</span> with weights. The coefficient on <span class="math inline">\(D\)</span> (negated) gives <span class="math inline">\(\hat{p}_{iw} - \hat{p}_{ib}\)</span>, and its robust standard error captures sampling uncertainty in the linear contrast.</p></li>
+<li><p><strong>Overall mean</strong> (<code>pbar</code>): pooled weighted mean contact rate across both groups.</p></li>
+</ol>
+<p>Additional metadata is collected: <code>contractor</code> status (whether the firm is a staffing agency), <code>sic_combined</code> (updated industry code), <code>nwave</code> (number of experimental waves), <code>napps</code> (distinct applications), and <code>sic_qje</code> (original SIC code).</p>
+</section>
+<section id="sec-log-diff" class="level3" data-number="13.3.5">
+<h3 data-number="13.3.5" class="anchored" data-anchor-id="sec-log-diff"><span class="header-section-number">13.3.5</span> Lines 107–133: Log-difference estimation</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>        * Log contact penalty with delta-method <span class="kw">SE</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">reg</span> Y D [aw=jw] <span class="kw">if</span> firm_id == <span class="ot">`f'</span>, <span class="kw">vce</span>(<span class="kw">cluster</span> job_id)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">qui</span> <span class="kw">nlcom</span> <span class="fu">log</span>(_b[<span class="dt">_cons</span>]) - <span class="fu">log</span>(_b[D] + _b[<span class="dt">_cons</span>])</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> log_dif = _b[_nl_1]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">local</span> log_dif_se = _se[_nl_1]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is the key block that produces the log contact penalty <span class="math inline">\(\hat{\theta}_i\)</span> from <a href="#eq-log-penalty" class="quarto-xref">Equation&nbsp;<span>13.1</span></a>. The regression <code>reg Y D [aw=jw], vce(cluster job_id)</code> estimates a linear model of the callback outcome on the treatment indicator, using analytic weights and clustering standard errors at the job level. In this specification:</p>
+<ul>
+<li><code>_b[_cons]</code> estimates <span class="math inline">\(\hat{p}_{iw}\)</span> (the contact rate when <span class="math inline">\(D = 0\)</span>)</li>
+<li><code>_b[D] + _b[_cons]</code> estimates <span class="math inline">\(\hat{p}_{ib}\)</span> (the contact rate when <span class="math inline">\(D = 1\)</span>)</li>
+</ul>
+<p>The <code>nlcom</code> command then computes <span class="math inline">\(\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})\)</span> and applies the delta method to obtain its standard error. Clustering at the job level accounts for the correlation among multiple applications sent to the same job posting.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>How <code>nlcom</code> applies the delta method
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given a parameter vector <span class="math inline">\(\boldsymbol{\beta}\)</span> with estimated variance-covariance matrix <span class="math inline">\(\hat{V}\)</span>, the <code>nlcom</code> command evaluates a nonlinear function <span class="math inline">\(g(\boldsymbol{\beta})\)</span> and computes:</p>
+<p><span class="math display">\[
+\widehat{\text{Var}}(g(\hat{\boldsymbol{\beta}})) = \nabla g(\hat{\boldsymbol{\beta}})' \, \hat{V} \, \nabla g(\hat{\boldsymbol{\beta}})
+\]</span></p>
+<p>where <span class="math inline">\(\nabla g\)</span> is the gradient of <span class="math inline">\(g\)</span> evaluated at the point estimates. For the log contact penalty, <span class="math inline">\(g(\beta_0, \beta_1) = \ln(\beta_0) - \ln(\beta_0 + \beta_1)\)</span>, and Stata computes the partial derivatives numerically.</p>
+</div>
+</div>
+</section>
+<section id="sec-output" class="level3" data-number="13.3.6">
+<h3 data-number="13.3.6" class="anchored" data-anchor-id="sec-output"><span class="header-section-number">13.3.6</span> Lines 135–168: Output</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>    * Save main CSV</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">preserve</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">clear</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">svmat</span> results</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    * [<span class="kw">rename</span> <span class="kw">columns</span> to meaningful names]</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">outsheet</span> <span class="kw">using</span> <span class="st">"data/theta_estimates_`treatment'.csv"</span>, <span class="kw">comma</span> <span class="kw">replace</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">restore</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    * Merge SIC grouped codes</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">insheet</span> <span class="kw">using</span> <span class="st">"dump/sic_updates.csv"</span>, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    * [<span class="kw">merge</span> grouped codes onto results]</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    * Save Matlab-<span class="kw">format</span> CSV</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">keep</span> sic_grouped_code log_dif log_dif_se</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">outsheet</span> <span class="kw">using</span> <span class="st">"data/theta_estimates_matlab_`treatment'.csv"</span>, <span class="co">///</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">comma</span> nonames <span class="kw">replace</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The output stage produces two file formats per analysis:</p>
+<ol type="1">
+<li><p><strong>Full CSV</strong> (<code>theta_estimates_race.csv</code>, <code>theta_estimates_gender.csv</code>): 97 rows with 17 columns covering all estimated quantities, metadata, and both original and updated SIC codes. This format is used by downstream Stata scripts and the Python analysis pipeline.</p></li>
+<li><p><strong>Matlab CSV</strong> (<code>theta_estimates_matlab_race.csv</code>, <code>theta_estimates_matlab_gender.csv</code>): 97 rows with 3 columns (industry group index, <span class="math inline">\(\hat{\theta}_i\)</span>, SE), no header row. This stripped-down format is required by Matlab’s <code>csvread()</code> function, which the deconvolution engine <code>decons.m</code> uses to ingest firm estimates.</p></li>
+</ol>
+<p>Additionally, <code>_orig_sic</code> versions of the Matlab files are produced using the original SIC codes (before the crosswalk update) for robustness checks reported in the paper’s appendix.</p>
+</section>
+</section>
+<section id="sec-executed-output" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="sec-executed-output"><span class="header-section-number">13.4</span> Executed Output</h2>
+<p>The pre-computed firm estimates are summarized below.</p>
+<section id="race-analysis" class="level3" data-number="13.4.1">
+<h3 data-number="13.4.1" class="anchored" data-anchor-id="race-analysis"><span class="header-section-number">13.4.1</span> Race analysis</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Firms passing filters: 97</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Log contact penalty (theta):</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Mean:   +0.0955</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  SD:     0.1431</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Median: +0.0949</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Min:    -0.5437</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Max:    +0.4332</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Positive (pro-White): 76/97</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Delta-method SE:</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Mean:   0.1035</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  SD:     0.0717</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Min:    0.0250</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Max:    0.4440</code></pre>
+</div>
+</div>
+<p>The mean log penalty of approximately 0.10 corresponds to White applicants being contacted at a rate about 10% higher on a log scale. Of the 97 firms, 76 show a positive (pro-White) penalty, though many individual estimates are imprecise relative to their magnitude.</p>
+<p>The full firm-level estimates for the race analysis are displayed below in browsable form, showing all 17 columns described in <a href="#tbl-full-csv-columns" class="quarto-xref">Table&nbsp;<span>13.2</span></a>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["firm_id"],"name":[1],"type":["int"],"align":["right"]},{"label":["njobs"],"name":[2],"type":["int"],"align":["right"]},{"label":["contractor"],"name":[3],"type":["int"],"align":["right"]},{"label":["sic_combined"],"name":[4],"type":["int"],"align":["right"]},{"label":["pw"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["pw_se"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["pb"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["pb_se"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["dif"],"name":[9],"type":["dbl"],"align":["right"]},{"label":["dif_se"],"name":[10],"type":["dbl"],"align":["right"]},{"label":["pbar"],"name":[11],"type":["dbl"],"align":["right"]},{"label":["nwaves"],"name":[12],"type":["int"],"align":["right"]},{"label":["napps"],"name":[13],"type":["int"],"align":["right"]},{"label":["sic_qje"],"name":[14],"type":["int"],"align":["right"]},{"label":["log_dif"],"name":[15],"type":["dbl"],"align":["right"]},{"label":["log_dif_se"],"name":[16],"type":["dbl"],"align":["right"]},{"label":["sic_grouped_code"],"name":[17],"type":["chr"],"align":["left"]}],"data":[{"1":"1","2":"128","3":"0","4":"59","5":"0.2212693","6":"0.0284306","7":"0.1748356","8":"0.0260494","9":"0.0464336","10":"0.0161599","11":"0.1981492","12":"5","13":"962","14":"59","15":"0.2355341","16":"0.0838125","17":"59"},{"1":"2","2":"125","3":"0","4":"58","5":"0.3520000","6":"0.0360439","7":"0.3300000","8":"0.0362117","9":"0.0220000","10":"0.0153047","11":"0.3410000","12":"5","13":"1000","14":"58","15":"0.0645385","16":"0.0454983","17":"58"},{"1":"3","2":"125","3":"0","4":"56","5":"0.3783422","6":"0.0368543","7":"0.3364362","8":"0.0360160","9":"0.0419061","10":"0.0228091","11":"0.3573333","12":"5","13":"931","14":"56","15":"0.1173908","16":"0.0646130","17":"56"},{"1":"4","2":"125","3":"1","4":"72","5":"0.1249504","6":"0.0225385","7":"0.1210165","8":"0.0235316","9":"0.0039339","10":"0.0139788","11":"0.1230000","12":"5","13":"917","14":"73","15":"0.0319898","16":"0.1142613","17":"72-73"},{"1":"5","2":"125","3":"1","4":"50","5":"0.2277989","6":"0.0291630","7":"0.1980880","8":"0.0269026","9":"0.0297109","10":"0.0226813","11":"0.2130000","12":"5","13":"974","14":"51","15":"0.1397519","16":"0.1065266","17":"50-51"},{"1":"7","2":"125","3":"1","4":"48","5":"0.4477274","6":"0.0413943","7":"0.4624127","8":"0.0419863","9":"-0.0146853","10":"0.0136102","11":"0.4550000","12":"5","13":"960","14":"73","15":"-0.0322733","16":"0.0299297","17":"48"},{"1":"8","2":"125","3":"0","4":"50","5":"0.2043651","6":"0.0326856","7":"0.1532258","8":"0.0255659","9":"0.0511393","10":"0.0200600","11":"0.1790000","12":"5","13":"943","14":"51","15":"0.2879953","16":"0.1061955","17":"50-51"},{"1":"9","2":"128","3":"0","4":"53","5":"0.1919060","6":"0.0327214","7":"0.1883117","8":"0.0320672","9":"0.0035943","10":"0.0165679","11":"0.1901042","12":"5","13":"851","14":"53","15":"0.0189072","16":"0.0870856","17":"53"},{"1":"10","2":"90","3":"1","4":"50","5":"0.3974180","6":"0.0427712","7":"0.4026900","8":"0.0435564","9":"-0.0052721","10":"0.0250658","11":"0.4000000","12":"5","13":"704","14":"51","15":"-0.0131785","16":"0.0626289","17":"50-51"},{"1":"11","2":"100","3":"0","4":"59","5":"0.0526756","6":"0.0182777","7":"0.0373754","8":"0.0143350","9":"0.0153002","10":"0.0111801","11":"0.0450000","12":"4","13":"787","14":"59","15":"0.3431389","16":"0.2385807","17":"59"},{"1":"12","2":"125","3":"0","4":"53","5":"0.3080000","6":"0.0372585","7":"0.2780000","8":"0.0353800","9":"0.0300000","10":"0.0157170","11":"0.2930000","12":"5","13":"994","14":"53","15":"0.1024787","16":"0.0536974","17":"53"},{"1":"13","2":"125","3":"1","4":"75","5":"0.3044515","6":"0.0370585","7":"0.2870370","8":"0.0357555","9":"0.0174145","10":"0.0164887","11":"0.2958000","12":"5","13":"968","14":"75","15":"0.0589006","16":"0.0556752","17":"75-76"},{"1":"14","2":"125","3":"0","4":"52","5":"0.0578457","6":"0.0174952","7":"0.0581551","8":"0.0175805","9":"-0.0003093","10":"0.0056916","11":"0.0580000","12":"5","13":"987","14":"52","15":"-0.0053333","16":"0.0981194","17":"52"},{"1":"15","2":"127","3":"1","4":"61","5":"0.1772727","6":"0.0265811","7":"0.1690981","8":"0.0268217","9":"0.0081746","10":"0.0142354","11":"0.1732284","12":"5","13":"966","14":"60","15":"0.0472101","16":"0.0826646","17":"61-64"},{"1":"16","2":"115","3":"0","4":"55","5":"0.1423410","6":"0.0260224","7":"0.0922965","8":"0.0218010","9":"0.0500445","10":"0.0143290","11":"0.1173913","12":"5","13":"869","14":"55","15":"0.4332195","16":"0.1308592","17":"55"},{"1":"18","2":"124","3":"1","4":"54","5":"0.4607033","6":"0.0392967","7":"0.4599962","8":"0.0401278","9":"0.0007071","10":"0.0115128","11":"0.4603495","12":"5","13":"940","14":"54","15":"0.0015361","16":"0.0250188","17":"54"},{"1":"19","2":"125","3":"0","4":"53","5":"0.0700000","6":"0.0171803","7":"0.0480000","8":"0.0143953","9":"0.0220000","10":"0.0163256","11":"0.0590000","12":"5","13":"1000","14":"53","15":"0.3772942","16":"0.2828115","17":"53"},{"1":"20","2":"126","3":"1","4":"49","5":"0.4494017","6":"0.0407647","7":"0.4621905","8":"0.0414593","9":"-0.0127889","10":"0.0199976","11":"0.4556878","12":"5","13":"930","14":"49","15":"-0.0280601","16":"0.0438637","17":"49"},{"1":"21","2":"126","3":"1","4":"42","5":"0.1798128","6":"0.0305260","7":"0.1852094","8":"0.0307300","9":"-0.0053966","10":"0.0113591","11":"0.1825397","12":"5","13":"914","14":"42","15":"-0.0295707","16":"0.0623525","17":"42-47"},{"1":"22","2":"118","3":"1","4":"42","5":"0.1579929","6":"0.0293095","7":"0.1555524","8":"0.0299120","9":"0.0024405","10":"0.0147994","11":"0.1567797","12":"5","13":"861","14":"42","15":"0.0155677","16":"0.0945690","17":"42-47"},{"1":"23","2":"125","3":"0","4":"53","5":"0.2083333","6":"0.0315834","7":"0.1901276","8":"0.0307935","9":"0.0182057","10":"0.0139796","11":"0.1990952","12":"5","13":"941","14":"53","15":"0.0914438","16":"0.0708934","17":"53"},{"1":"24","2":"125","3":"1","4":"56","5":"0.3260000","6":"0.0379116","7":"0.2740000","8":"0.0359686","9":"0.0520000","10":"0.0186953","11":"0.3000000","12":"5","13":"996","14":"53","15":"0.1737693","16":"0.0639934","17":"56"},{"1":"25","2":"127","3":"1","4":"52","5":"0.3565111","6":"0.0361224","7":"0.3581434","8":"0.0359923","9":"-0.0016323","10":"0.0188811","11":"0.3573303","12":"5","13":"788","14":"52","15":"-0.0045682","16":"0.0528450","17":"52"},{"1":"26","2":"125","3":"1","4":"49","5":"0.2248366","6":"0.0347185","7":"0.1904207","8":"0.0325279","9":"0.0344158","10":"0.0172235","11":"0.2076667","12":"5","13":"943","14":"49","15":"0.1661377","16":"0.0841769","17":"49"},{"1":"28","2":"125","3":"1","4":"52","5":"0.4766667","6":"0.0395721","7":"0.4393333","8":"0.0396600","9":"0.0373333","10":"0.0156615","11":"0.4580000","12":"5","13":"980","14":"52","15":"0.0815590","16":"0.0349846","17":"52"},{"1":"29","2":"125","3":"0","4":"56","5":"0.1481693","6":"0.0254369","7":"0.1418379","8":"0.0251137","9":"0.0063314","10":"0.0128573","11":"0.1450000","12":"5","13":"995","14":"56","15":"0.0436709","16":"0.0888255","17":"56"},{"1":"30","2":"125","3":"1","4":"48","5":"0.1255518","6":"0.0240388","7":"0.1127593","8":"0.0208232","9":"0.0127925","10":"0.0167767","11":"0.1191619","12":"5","13":"893","14":"48","15":"0.1074632","16":"0.1385488","17":"48"},{"1":"31","2":"125","3":"0","4":"55","5":"0.2836414","6":"0.0341275","7":"0.2123397","8":"0.0309059","9":"0.0713017","10":"0.0275295","11":"0.2480476","12":"5","13":"967","14":"55","15":"0.2895232","16":"0.1142280","17":"55"},{"1":"33","2":"125","3":"1","4":"80","5":"0.0241676","6":"0.0122758","7":"0.0317797","8":"0.0132313","9":"-0.0076121","10":"0.0048844","11":"0.0280000","12":"5","13":"907","14":"80","15":"-0.2738152","16":"0.1956338","17":"80-87"},{"1":"34","2":"125","3":"1","4":"50","5":"0.1761968","6":"0.0324725","7":"0.1758021","8":"0.0326896","9":"0.0003947","10":"0.0066146","11":"0.1760000","12":"5","13":"941","14":"51","15":"0.0022424","16":"0.0375992","17":"50-51"},{"1":"35","2":"66","3":"0","4":"61","5":"0.0458182","6":"0.0217070","7":"0.0789191","8":"0.0362220","9":"-0.0331009","10":"0.0303836","11":"0.0625000","12":"4","13":"481","14":"63","15":"-0.5437424","16":"0.4439744","17":"61-64"},{"1":"36","2":"83","3":"0","4":"53","5":"0.2198795","6":"0.0321839","7":"0.2018072","8":"0.0313339","9":"0.0180723","10":"0.0217777","11":"0.2108434","12":"4","13":"650","14":"53","15":"0.0857668","16":"0.1036874","17":"53"},{"1":"37","2":"125","3":"0","4":"53","5":"0.5271883","6":"0.0415192","7":"0.5167561","8":"0.0416533","9":"0.0104323","10":"0.0159644","11":"0.5220000","12":"5","13":"944","14":"53","15":"0.0199870","16":"0.0306411","17":"53"},{"1":"39","2":"125","3":"0","4":"59","5":"0.3789894","6":"0.0373057","7":"0.3248663","8":"0.0344707","9":"0.0541231","10":"0.0215211","11":"0.3520000","12":"5","13":"975","14":"59","15":"0.1540944","16":"0.0612811","17":"59"},{"1":"40","2":"121","3":"1","4":"80","5":"0.1029008","6":"0.0251004","7":"0.0974911","8":"0.0250485","9":"0.0054097","10":"0.0080434","11":"0.1002066","12":"5","13":"942","14":"63","15":"0.0540044","16":"0.0813514","17":"80-87"},{"1":"41","2":"125","3":"0","4":"58","5":"0.4040000","6":"0.0381829","7":"0.3700000","8":"0.0365443","9":"0.0340000","10":"0.0159068","11":"0.3870000","12":"5","13":"1000","14":"58","15":"0.0879119","16":"0.0411445","17":"58"},{"1":"42","2":"63","3":"0","4":"61","5":"0.0894737","6":"0.0252975","7":"0.0598404","8":"0.0218036","9":"0.0296333","10":"0.0150325","11":"0.0747354","12":"5","13":"455","14":"63","15":"0.4022631","16":"0.2158661","17":"61-64"},{"1":"44","2":"125","3":"0","4":"55","5":"0.3820000","6":"0.0360975","7":"0.3280000","8":"0.0345963","9":"0.0540000","10":"0.0215604","11":"0.3550000","12":"5","13":"1000","14":"55","15":"0.1524070","16":"0.0617472","17":"55"},{"1":"45","2":"125","3":"0","4":"53","5":"0.5283641","6":"0.0407991","7":"0.4919137","8":"0.0391520","9":"0.0364504","10":"0.0225408","11":"0.5103334","12":"5","13":"767","14":"53","15":"0.0714823","16":"0.0441591","17":"53"},{"1":"46","2":"114","3":"1","4":"42","5":"0.2476622","6":"0.0370620","7":"0.2501463","8":"0.0358155","9":"-0.0024841","10":"0.0206505","11":"0.2489035","12":"5","13":"877","14":"42","15":"-0.0099802","16":"0.0830677","17":"42-47"},{"1":"47","2":"125","3":"1","4":"59","5":"0.4057732","6":"0.0369735","7":"0.3540376","8":"0.0356324","9":"0.0517356","10":"0.0230873","11":"0.3800000","12":"5","13":"910","14":"59","15":"0.1363911","16":"0.0615516","17":"59"},{"1":"49","2":"108","3":"1","4":"75","5":"0.3067329","6":"0.0404018","7":"0.3228754","8":"0.0420869","9":"-0.0161425","10":"0.0137270","11":"0.3148148","12":"5","13":"797","14":"75","15":"-0.0512891","16":"0.0433105","17":"75-76"},{"1":"50","2":"125","3":"1","4":"65","5":"0.1631176","6":"0.0251731","7":"0.1347288","8":"0.0257564","9":"0.0283888","10":"0.0162841","11":"0.1490000","12":"5","13":"964","14":"70","15":"0.1912075","16":"0.1158004","17":"65-70"},{"1":"51","2":"125","3":"1","4":"72","5":"0.0701684","6":"0.0162503","7":"0.0518755","8":"0.0153389","9":"0.0182929","10":"0.0110835","11":"0.0610000","12":"5","13":"935","14":"73","15":"0.3020515","16":"0.1939918","17":"72-73"},{"1":"52","2":"125","3":"1","4":"53","5":"0.2008494","6":"0.0316684","7":"0.2030565","8":"0.0311564","9":"-0.0022071","10":"0.0122112","11":"0.2019429","12":"5","13":"974","14":"53","15":"-0.0109291","16":"0.0605619","17":"53"},{"1":"53","2":"125","3":"1","4":"57","5":"0.3600000","6":"0.0376146","7":"0.3200000","8":"0.0372040","9":"0.0400000","10":"0.0159593","11":"0.3400000","12":"5","13":"998","14":"57","15":"0.1177830","16":"0.0484594","17":"57"},{"1":"54","2":"77","3":"1","4":"50","5":"0.1586983","6":"0.0374578","7":"0.1497210","8":"0.0368374","9":"0.0089773","10":"0.0118284","11":"0.1542208","12":"5","13":"556","14":"50","15":"0.0582315","16":"0.0772817","17":"50-51"},{"1":"55","2":"112","3":"1","4":"59","5":"0.0860778","6":"0.0215573","7":"0.0968935","8":"0.0271408","9":"-0.0108156","10":"0.0225427","11":"0.0915179","12":"5","13":"858","14":"59","15":"-0.1183603","16":"0.2409734","17":"59"},{"1":"56","2":"125","3":"1","4":"24","5":"0.2160000","6":"0.0304058","7":"0.2033333","8":"0.0307253","9":"0.0126667","10":"0.0154429","11":"0.2096667","12":"5","13":"954","14":"24","15":"0.0604317","16":"0.0743955","17":"24-35"},{"1":"57","2":"125","3":"1","4":"72","5":"0.2357306","6":"0.0320218","7":"0.2342677","8":"0.0331100","9":"0.0014629","10":"0.0154458","11":"0.2350000","12":"5","13":"999","14":"59","15":"0.0062250","16":"0.0657938","17":"72-73"},{"1":"58","2":"119","3":"0","4":"53","5":"0.3409634","6":"0.0343753","7":"0.2970636","8":"0.0349388","9":"0.0438998","10":"0.0165719","11":"0.3191276","12":"5","13":"925","14":"53","15":"0.1378290","16":"0.0546867","17":"53"},{"1":"60","2":"125","3":"0","4":"55","5":"0.3558868","6":"0.0343575","7":"0.2972665","8":"0.0331414","9":"0.0586203","10":"0.0241195","11":"0.3264762","12":"5","13":"993","14":"55","15":"0.1799837","16":"0.0755550","17":"55"},{"1":"62","2":"107","3":"0","4":"48","5":"0.2848485","6":"0.0406827","7":"0.2500000","8":"0.0371092","9":"0.0348485","10":"0.0327928","11":"0.2679128","12":"5","13":"771","14":"57","15":"0.1304965","16":"0.1222791","17":"48"},{"1":"63","2":"125","3":"0","4":"58","5":"0.4180000","6":"0.0371110","7":"0.3620000","8":"0.0364178","9":"0.0560000","10":"0.0221660","11":"0.3900000","12":"5","13":"1000","14":"58","15":"0.1438372","16":"0.0581697","17":"58"},{"1":"66","2":"125","3":"1","4":"80","5":"0.1407062","6":"0.0249386","7":"0.1422531","8":"0.0259222","9":"-0.0015469","10":"0.0125407","11":"0.1414762","12":"5","13":"826","14":"80","15":"-0.0109339","16":"0.0885083","17":"80-87"},{"1":"68","2":"125","3":"1","4":"58","5":"0.2980000","6":"0.0345123","7":"0.2840000","8":"0.0326694","9":"0.0140000","10":"0.0191238","11":"0.2910000","12":"5","13":"1000","14":"58","15":"0.0481192","16":"0.0654351","17":"58"},{"1":"69","2":"47","3":"1","4":"80","5":"0.1223404","6":"0.0474075","7":"0.1170213","8":"0.0455280","9":"0.0053191","10":"0.0053263","11":"0.1196809","12":"4","13":"374","14":"87","15":"0.0444518","16":"0.0416723","17":"80-87"},{"1":"70","2":"125","3":"0","4":"59","5":"0.3140000","6":"0.0337094","7":"0.2740000","8":"0.0335319","9":"0.0400000","10":"0.0182814","11":"0.2940000","12":"5","13":"990","14":"57","15":"0.1362649","16":"0.0641102","17":"59"},{"1":"72","2":"107","3":"1","4":"75","5":"0.2438080","6":"0.0383668","7":"0.2139498","8":"0.0347102","9":"0.0298582","10":"0.0199838","11":"0.2289720","12":"5","13":"786","14":"75","15":"0.1306396","16":"0.0861556","17":"75-76"},{"1":"73","2":"118","3":"1","4":"65","5":"0.2365917","6":"0.0355629","7":"0.2628738","8":"0.0377688","9":"-0.0262821","10":"0.0180237","11":"0.2500000","12":"5","13":"886","14":"70","15":"-0.1053380","16":"0.0720325","17":"65-70"},{"1":"74","2":"125","3":"0","4":"55","5":"0.3358707","6":"0.0335686","7":"0.2567891","8":"0.0285690","9":"0.0790816","10":"0.0248333","11":"0.2962667","12":"5","13":"973","14":"55","15":"0.2684711","16":"0.0835952","17":"55"},{"1":"75","2":"126","3":"1","4":"55","5":"0.3338989","6":"0.0348143","7":"0.2399621","8":"0.0300992","9":"0.0939368","10":"0.0198551","11":"0.2870370","12":"5","13":"966","14":"55","15":"0.3303573","16":"0.0713513","17":"55"},{"1":"78","2":"125","3":"1","4":"61","5":"0.0609195","6":"0.0153420","7":"0.0738636","8":"0.0157951","9":"-0.0129441","10":"0.0143549","11":"0.0674286","12":"5","13":"981","14":"60","15":"-0.1926667","16":"0.2172401","17":"61-64"},{"1":"79","2":"125","3":"1","4":"50","5":"0.2922374","6":"0.0337828","7":"0.2652555","8":"0.0338033","9":"0.0269819","10":"0.0145342","11":"0.2787619","12":"5","13":"961","14":"51","15":"0.0968730","16":"0.0535289","17":"50-51"},{"1":"80","2":"50","3":"1","4":"53","5":"0.6400000","6":"0.0520792","7":"0.5700000","8":"0.0529921","9":"0.0700000","10":"0.0391983","11":"0.6050000","12":"2","13":"400","14":"53","15":"0.1158318","16":"0.0659120","17":"53"},{"1":"81","2":"79","3":"1","4":"65","5":"0.0379518","6":"0.0174863","7":"0.0316647","8":"0.0164771","9":"0.0062872","10":"0.0063411","11":"0.0348101","12":"5","13":"597","14":"63","15":"0.1811160","16":"0.1901859","17":"65-70"},{"1":"82","2":"125","3":"0","4":"53","5":"0.2780000","6":"0.0332653","7":"0.2480000","8":"0.0321910","9":"0.0300000","10":"0.0193955","11":"0.2630000","12":"5","13":"998","14":"53","15":"0.1141924","16":"0.0744486","17":"53"},{"1":"83","2":"125","3":"1","4":"57","5":"0.1844699","6":"0.0272703","7":"0.1607047","8":"0.0250807","9":"0.0237651","10":"0.0187025","11":"0.1726000","12":"5","13":"920","14":"57","15":"0.1379175","16":"0.1081900","17":"57"},{"1":"84","2":"50","3":"1","4":"55","5":"0.0794702","6":"0.0351064","7":"0.0654362","8":"0.0343288","9":"0.0140340","10":"0.0085277","11":"0.0725000","12":"2","13":"387","14":"55","15":"0.1943058","16":"0.1440522","17":"55"},{"1":"86","2":"125","3":"1","4":"55","5":"0.2977541","6":"0.0347602","7":"0.2512283","8":"0.0313428","9":"0.0465258","10":"0.0207821","11":"0.2746667","12":"5","13":"927","14":"54","15":"0.1699058","16":"0.0753760","17":"55"},{"1":"87","2":"125","3":"1","4":"20","5":"0.3557162","6":"0.0420179","7":"0.3257481","8":"0.0404647","9":"0.0299681","10":"0.0233269","11":"0.3410667","12":"5","13":"797","14":"51","15":"0.0880088","16":"0.0686450","17":"20"},{"1":"89","2":"126","3":"0","4":"54","5":"0.7601267","6":"0.0317385","7":"0.7175263","8":"0.0306817","9":"0.0426004","10":"0.0265077","11":"0.7388700","12":"5","13":"947","14":"54","15":"0.0576755","16":"0.0358786","17":"54"},{"1":"90","2":"125","3":"1","4":"61","5":"0.1219697","6":"0.0209686","7":"0.1106322","8":"0.0192388","9":"0.0113375","10":"0.0119337","11":"0.1163333","12":"5","13":"965","14":"62","15":"0.0975616","16":"0.1016648","17":"61-64"},{"1":"91","2":"69","3":"1","4":"61","5":"0.4329268","6":"0.0593706","7":"0.4413876","8":"0.0579307","9":"-0.0084607","10":"0.0373967","11":"0.4371981","12":"4","13":"432","14":"63","15":"-0.0193546","16":"0.0856889","17":"61-64"},{"1":"92","2":"125","3":"1","4":"20","5":"0.0546274","6":"0.0187144","7":"0.0446500","8":"0.0164575","9":"0.0099774","10":"0.0071491","11":"0.0496667","12":"5","13":"916","14":"51","15":"0.2016807","16":"0.1397814","17":"20"},{"1":"94","2":"50","3":"1","4":"48","5":"0.4201245","6":"0.0688221","7":"0.3378378","8":"0.0628396","9":"0.0822866","10":"0.0377469","11":"0.3775000","12":"2","13":"231","14":"48","15":"0.2179850","16":"0.1014186","17":"48"},{"1":"95","2":"100","3":"0","4":"53","5":"0.4843081","6":"0.0438029","7":"0.4456366","8":"0.0440382","9":"0.0386715","10":"0.0213183","11":"0.4650000","12":"4","13":"787","14":"54","15":"0.0832175","16":"0.0466448","17":"53"},{"1":"96","2":"55","3":"0","4":"54","5":"0.2521853","6":"0.0515220","7":"0.2512864","8":"0.0521354","9":"0.0008989","10":"0.0265946","11":"0.2517316","12":"4","13":"429","14":"54","15":"0.0035707","16":"0.1056645","17":"54"},{"1":"97","2":"101","3":"1","4":"57","5":"0.0586481","6":"0.0191608","7":"0.0493097","8":"0.0182209","9":"0.0093384","10":"0.0111914","11":"0.0539604","12":"5","13":"790","14":"59","15":"0.1734353","16":"0.2117513","17":"57"},{"1":"98","2":"100","3":"1","4":"42","5":"0.1891846","6":"0.0362360","7":"0.1952507","8":"0.0371180","9":"-0.0060660","10":"0.0126390","11":"0.1922500","12":"4","13":"648","14":"42","15":"-0.0315607","16":"0.0656170","17":"42-47"},{"1":"100","2":"100","3":"0","4":"55","5":"0.1433447","6":"0.0269623","7":"0.1368078","8":"0.0258316","9":"0.0065369","10":"0.0242245","11":"0.1400000","12":"4","13":"775","14":"55","15":"0.0466751","16":"0.1727985","17":"55"},{"1":"103","2":"100","3":"1","4":"20","5":"0.4350000","6":"0.0406109","7":"0.4400000","8":"0.0400631","9":"-0.0050000","10":"0.0194684","11":"0.4375000","12":"4","13":"788","14":"20","15":"-0.0114287","16":"0.0445420","17":"20"},{"1":"104","2":"100","3":"1","4":"72","5":"0.2330771","6":"0.0363277","7":"0.2119751","8":"0.0335051","9":"0.0211020","10":"0.0192115","11":"0.2225000","12":"4","13":"747","14":"23","15":"0.0949006","16":"0.0855202","17":"72-73"},{"1":"105","2":"100","3":"1","4":"56","5":"0.1777409","6":"0.0367558","7":"0.1371237","8":"0.0306729","9":"0.0406171","10":"0.0150784","11":"0.1575000","12":"4","13":"791","14":"23","15":"0.2594429","16":"0.0899672","17":"56"},{"1":"106","2":"100","3":"1","4":"24","5":"0.0483333","6":"0.0181255","7":"0.0408333","8":"0.0181377","9":"0.0075000","10":"0.0135183","11":"0.0445833","12":"4","13":"790","14":"24","15":"0.1686227","16":"0.3120664","17":"24-35"},{"1":"107","2":"82","3":"1","4":"24","5":"0.2096645","6":"0.0380260","7":"0.2141970","8":"0.0397246","9":"-0.0045325","10":"0.0181390","11":"0.2118903","12":"4","13":"606","14":"51","15":"-0.0213874","16":"0.0853163","17":"24-35"},{"1":"109","2":"75","3":"1","4":"20","5":"0.8785501","6":"0.0404124","7":"0.9422106","8":"0.0224728","9":"-0.0636605","10":"0.0345523","11":"0.9097619","12":"3","13":"537","14":"51","15":"-0.0699559","16":"0.0392963","17":"20"},{"1":"112","2":"75","3":"1","4":"65","5":"0.0708183","6":"0.0237852","7":"0.0527241","8":"0.0189749","9":"0.0180943","10":"0.0147518","11":"0.0616667","12":"3","13":"577","14":"56","15":"0.2950459","16":"0.2294773","17":"65-70"},{"1":"113","2":"75","3":"1","4":"80","5":"0.3211111","6":"0.0436307","7":"0.2666667","8":"0.0420031","9":"0.0544444","10":"0.0240374","11":"0.2938889","12":"3","13":"586","14":"80","15":"0.1857878","16":"0.0847682","17":"80-87"},{"1":"114","2":"75","3":"1","4":"80","5":"0.1135496","6":"0.0305445","7":"0.1364068","8":"0.0318946","9":"-0.0228572","10":"0.0165787","11":"0.1250000","12":"3","13":"567","14":"80","15":"-0.1834020","16":"0.1373563","17":"80-87"},{"1":"117","2":"75","3":"1","4":"72","5":"0.1372768","6":"0.0257636","7":"0.1194690","8":"0.0292971","9":"0.0178078","10":"0.0208613","11":"0.1283333","12":"3","13":"579","14":"24","15":"0.1389421","16":"0.1705610","17":"72-73"},{"1":"118","2":"75","3":"0","4":"50","5":"0.2293883","6":"0.0412480","7":"0.2038770","8":"0.0388258","9":"0.0255113","10":"0.0181626","11":"0.2166667","12":"3","13":"587","14":"50","15":"0.1178993","16":"0.0839108","17":"50-51"},{"1":"119","2":"75","3":"0","4":"56","5":"0.3500000","6":"0.0445195","7":"0.2766667","8":"0.0433853","9":"0.0733333","10":"0.0250318","11":"0.3133333","12":"3","13":"590","14":"56","15":"0.2351197","16":"0.0856509","17":"56"},{"1":"120","2":"45","3":"1","4":"20","5":"0.1412429","6":"0.0465452","7":"0.1109813","8":"0.0436725","9":"0.0302616","10":"0.0289797","11":"0.1268519","12":"3","13":"295","14":"51","15":"0.2411196","16":"0.2389961","17":"20"},{"1":"121","2":"75","3":"1","4":"24","5":"0.0737171","6":"0.0222472","7":"0.0519517","8":"0.0178254","9":"0.0217654","10":"0.0180411","11":"0.0627778","12":"3","13":"581","14":"24","15":"0.3499199","16":"0.2856306","17":"24-35"},{"1":"122","2":"75","3":"1","4":"50","5":"0.3521731","6":"0.0492059","7":"0.3322865","8":"0.0492636","9":"0.0198866","10":"0.0225189","11":"0.3422222","12":"3","13":"520","14":"51","15":"0.0581252","16":"0.0663802","17":"50-51"},{"1":"123","2":"69","3":"1","4":"49","5":"0.1086956","6":"0.0324306","7":"0.0869565","8":"0.0281886","9":"0.0217391","10":"0.0152725","11":"0.0978261","12":"3","13":"546","14":"49","15":"0.2231435","16":"0.1530935","17":"49"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="gender-analysis" class="level3" data-number="13.4.2">
+<h3 data-number="13.4.2" class="anchored" data-anchor-id="gender-analysis"><span class="header-section-number">13.4.2</span> Gender analysis</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Firms passing filters: 97</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Log contact penalty (theta):</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Mean:   -0.0060</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  SD:     0.2777</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Min:    -0.7259</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Max:    +1.5682</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Delta-method SE:</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Mean:   0.1696</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  SD:     0.1045</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Min:    0.0377</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Max:    0.6586</code></pre>
+</div>
+</div>
+<p>The gender results show a near-zero mean log penalty, indicating no systematic directional bias across firms on average. However, the standard deviation (0.28) is roughly double that of the race analysis (0.14), and the range is wider, suggesting greater heterogeneity in gender-based differential treatment across firms. The delta-method SEs are also larger on average (0.17 vs.&nbsp;0.10), reflecting the fact that gender differences in contact rates are estimated less precisely.</p>
+</section>
+</section>
+<section id="sec-data-handoff" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="sec-data-handoff"><span class="header-section-number">13.5</span> Data Handoff</h2>
+<section id="full-csv-format-17-columns" class="level3" data-number="13.5.1">
+<h3 data-number="13.5.1" class="anchored" data-anchor-id="full-csv-format-17-columns"><span class="header-section-number">13.5.1</span> Full CSV format (17 columns)</h3>
+<p>The full CSV files contain all quantities needed by downstream analyses.</p>
+<div id="tbl-full-csv-columns" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-full-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;13.2: Column descriptions for <code>theta_estimates_{race,gender}.csv</code>
+</figcaption>
+<div aria-describedby="tbl-full-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 61%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>firm_id</code></td>
+<td>Integer firm identifier (1–97 after filtering)</td>
+</tr>
+<tr class="even">
+<td><code>njobs</code></td>
+<td>Number of distinct job postings sampled at this firm</td>
+</tr>
+<tr class="odd">
+<td><code>contractor</code></td>
+<td>Indicator: 1 if firm is a staffing agency, 0 otherwise</td>
+</tr>
+<tr class="even">
+<td><code>sic_combined</code></td>
+<td>Updated SIC code (after crosswalk)</td>
+</tr>
+<tr class="odd">
+<td><code>pw</code></td>
+<td>Weighted contact rate for White/Male applicants</td>
+</tr>
+<tr class="even">
+<td><code>pw_se</code></td>
+<td>Robust SE of <code>pw</code></td>
+</tr>
+<tr class="odd">
+<td><code>pb</code></td>
+<td>Weighted contact rate for Black/Female applicants</td>
+</tr>
+<tr class="even">
+<td><code>pb_se</code></td>
+<td>Robust SE of <code>pb</code></td>
+</tr>
+<tr class="odd">
+<td><code>dif</code></td>
+<td>Simple difference <span class="math inline">\(\hat{p}_{iw} - \hat{p}_{ib}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>dif_se</code></td>
+<td>Robust SE of <code>dif</code></td>
+</tr>
+<tr class="odd">
+<td><code>pbar</code></td>
+<td>Overall weighted contact rate</td>
+</tr>
+<tr class="even">
+<td><code>nwaves</code></td>
+<td>Number of experimental waves the firm appeared in (2–5)</td>
+</tr>
+<tr class="odd">
+<td><code>napps</code></td>
+<td>Number of distinct applications sent to this firm</td>
+</tr>
+<tr class="even">
+<td><code>sic_qje</code></td>
+<td>Original SIC code (as published in the QJE paper)</td>
+</tr>
+<tr class="odd">
+<td><code>log_dif</code></td>
+<td>Log contact penalty <span class="math inline">\(\hat{\theta}_i\)</span></td>
+</tr>
+<tr class="even">
+<td><code>log_dif_se</code></td>
+<td>Delta-method SE of <code>log_dif</code></td>
+</tr>
+<tr class="odd">
+<td><code>sic_grouped_code</code></td>
+<td>Industry group code for the deconvolution model</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The primary consumers of these files are:</p>
+<ul>
+<li><strong><code>sumstats.do</code></strong> (Chapter 13): reads the full CSV to compute aggregate summary statistics and produce tables</li>
+<li><strong><code>decons.m</code></strong> (Chapter 17): reads the Matlab-format version for deconvolution</li>
+<li><strong>Python analysis scripts</strong>: read the full CSV for visualization and verification</li>
+</ul>
+</section>
+<section id="matlab-csv-format-3-columns" class="level3" data-number="13.5.2">
+<h3 data-number="13.5.2" class="anchored" data-anchor-id="matlab-csv-format-3-columns"><span class="header-section-number">13.5.2</span> Matlab CSV format (3 columns)</h3>
+<div id="tbl-matlab-csv-columns" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-matlab-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;13.3: Column layout for <code>theta_estimates_matlab_{race,gender}.csv</code>
+</figcaption>
+<div aria-describedby="tbl-matlab-csv-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Industry group index (numeric code from <code>sic_grouped_code</code>)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Log contact penalty <span class="math inline">\(\hat{\theta}_i\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Delta-method SE</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The Matlab files contain no header row and use 97 data rows, matching the firm count exactly. This format is dictated by Matlab’s <code>csvread()</code> function, which expects purely numeric data without headers. The 19 unique industry group codes map firms to the SIC-based industry classification used by the industry effects deconvolution model.</p>
+</section>
+</section>
+<section id="sec-verification" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="sec-verification"><span class="header-section-number">13.6</span> Verification</h2>
+<p>The firm count of 97 for both race and gender analyses is consistent with the published analysis in Section 5.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. Several internal consistency checks confirm the integrity of the pre-computed outputs:</p>
+<ol type="1">
+<li><p><strong>Filter consistency.</strong> The same 97 firms pass both filters in both the race and gender analyses. This is expected because the filters (contact rate &gt; 3%, at least 40 jobs) are applied to the pooled sample, not conditional on group.</p></li>
+<li><p><strong>Column completeness.</strong> All 17 columns are populated for all 97 rows in both CSV files, with no missing values.</p></li>
+<li><p><strong>Sign consistency.</strong> The <code>log_dif</code> column and the <code>dif</code> column agree in sign for every firm in both analyses: whenever the simple difference is positive (pro-White or pro-Male), the log difference is also positive.</p></li>
+<li><p><strong>Matlab file alignment.</strong> The Matlab-format files contain exactly 97 rows each, and the <code>log_dif</code> and <code>log_dif_se</code> values match the corresponding columns in the full CSV files.</p></li>
+<li><p><strong>Industry codes.</strong> The 19 unique values in <code>sic_grouped_code</code> span the industry classifications used in the deconvolution model, consistent with the crosswalk in <code>dump/sic_updates.csv</code>.</p></li>
+</ol>
+</section>
+<section id="sec-firms-data-summary" class="level2" data-number="13.7">
+<h2 data-number="13.7" class="anchored" data-anchor-id="sec-firms-data-summary"><span class="header-section-number">13.7</span> Summary</h2>
+<p>This chapter documented <code>generate_estimates.do</code>, the script that transforms the raw experimental data into firm-level discrimination estimates. Four points merit emphasis:</p>
+<ol type="1">
+<li><p><strong>The log contact penalty is the primary discrimination measure.</strong> Unlike the arcsine square-root transform used for names (which stabilizes variances), the log difference <span class="math inline">\(\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})\)</span> has a direct interpretation as a log ratio of contact rates. Positive values indicate discrimination against the disadvantaged group.</p></li>
+<li><p><strong>The delta method provides standard errors for the nonlinear transformation.</strong> Stata’s <code>nlcom</code> command handles this automatically, and clustering at the job level accounts for within-job correlation among applications. This is the first of three delta method applications in the archive.</p></li>
+<li><p><strong>SIC code updates are essential for the industry effects model.</strong> The crosswalk from <code>dump/sic_updates.csv</code> maps the original QJE-era SIC codes to updated classifications, grouping 97 firms into 19 industry categories. These groupings define the covariate structure in the industry-level deconvolution (Chapter 18).</p></li>
+<li><p><strong>Two output formats serve different consumers.</strong> The full 17-column CSV provides all estimated quantities for Stata and Python, while the 3-column headerless Matlab CSV provides the minimal inputs—industry group, <span class="math inline">\(\hat{\theta}_i\)</span>, and SE—required by the deconvolution engine. Both formats are consumed by subsequent chapters in this companion.</p></li>
+</ol>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2022" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2022. <span>“Systemic Discrimination Among Large <span>U.S.</span> Employers.”</span> <em>The Quarterly Journal of Economics</em> 137 (4): 1963–2036. <a href="https://doi.org/10.1093/qje/qjac024">https://doi.org/10.1093/qje/qjac024</a>.
+</div>
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./parts/part4-firmdata.html" class="pagination-link" aria-label="Ranking Firms: Data and Estimation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Ranking Firms: Data and Estimation</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./13-firms-sumstats.html" class="pagination-link" aria-label="Summary Statistics">
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Firm-Level Data Preparation"</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-firms-data-overview}</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>This chapter provides a Tier 1 (deep walkthrough) annotation of <span class="in">`generate_estimates.do`</span>, the Stata script that constructs firm-level discrimination estimates from the experimental data. The script takes the raw application-level dataset, applies sample restrictions, and produces the log contact penalty---the primary measure of firm-level discrimination used throughout the paper.</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> <span class="in">`code/generate_estimates.do`</span> (~170 lines, Stata) <span class="pp">|</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Input <span class="pp">|</span> <span class="in">`data/data.dta`</span> (83,643 application-level observations), <span class="in">`dump/sic_updates.csv`</span> (SIC code crosswalk) <span class="pp">|</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> <span class="in">`data/theta_estimates_race.csv`</span> (97 rows), <span class="in">`data/theta_estimates_gender.csv`</span> (97 rows), Matlab-format versions <span class="pp">|</span></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 5.1 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> --- Stata outputs are pre-cached; the companion reproduces them from the saved CSV files <span class="pp">|</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>: Script metadata for <span class="in">`generate_estimates.do`</span> {#tbl-firms-data-meta}</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>The output files serve two distinct downstream consumers. The full CSV files (<span class="in">`theta_estimates_race.csv`</span> and <span class="in">`theta_estimates_gender.csv`</span>) feed into <span class="in">`sumstats.do`</span> for summary statistics and into the Python/R analysis pipeline. The Matlab-format files (<span class="in">`theta_estimates_matlab_race.csv`</span> and <span class="in">`theta_estimates_matlab_gender.csv`</span>) are consumed by the deconvolution engine <span class="in">`decons.m`</span>, which requires a headerless three-column format compatible with Matlab's <span class="in">`csvread()`</span>.</span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Theoretical Background --- The Log Contact Penalty {#sec-log-penalty}</span></span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a>The firm-level analysis parallels the name-level analysis of @sec-names-data-overview but uses a different transformation. Where names used the arcsine square-root transform to stabilize variances, firms use a log-difference that has a direct economic interpretation as a discrimination measure.</span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a>For each firm $i$, the experiment sends applications from two demographic groups. In the race analysis, the treatment indicator is $D = 1$ for Black applicants and $D = 0$ for White applicants. Let $\hat{p}_{iw}$ denote the estimated contact rate for White applicants at firm $i$, and $\hat{p}_{ib}$ the corresponding rate for Black applicants. The **log contact penalty** is defined as:</span>
+<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a>\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})</span>
+<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a>$$ {#eq-log-penalty}</span>
+<span id="cb33-31"><a href="#cb33-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-32"><a href="#cb33-32" aria-hidden="true" tabindex="-1"></a>A positive value of $\hat{\theta}_i$ means firm $i$ contacts White applicants at a higher rate than Black applicants, which the paper interprets as evidence of racial discrimination. The log scale is natural here because it yields an approximately symmetric measure: a firm that contacts White applicants at twice the rate of Black applicants ($p_w / p_b = 2$) produces $\hat{\theta}_i = \ln(2) \approx 0.69$, while the reverse ($p_b / p_w = 2$) produces $\hat{\theta}_i = -0.69$.</span>
+<span id="cb33-33"><a href="#cb33-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-34"><a href="#cb33-34" aria-hidden="true" tabindex="-1"></a>The standard error for $\hat{\theta}_i$ is obtained via the **delta method**. Stata's `nlcom` command computes this automatically: given the estimated regression coefficients and their variance-covariance matrix, it evaluates the nonlinear function $\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ and applies a first-order Taylor expansion to approximate the variance of the transformation.</span>
+<span id="cb33-35"><a href="#cb33-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-36"><a href="#cb33-36" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb33-37"><a href="#cb33-37" aria-hidden="true" tabindex="-1"></a><span class="fu">### Delta method --- first of three uses</span></span>
+<span id="cb33-38"><a href="#cb33-38" aria-hidden="true" tabindex="-1"></a>The delta method appears three times in the replication archive, each serving a different purpose:</span>
+<span id="cb33-39"><a href="#cb33-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-40"><a href="#cb33-40" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Here** (<span class="in">`generate_estimates.do`</span>): computing SEs for the log contact penalty $\hat{\theta}_i$ at the firm level.</span>
+<span id="cb33-41"><a href="#cb33-41" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Names script** (<span class="in">`generate_estimates_names.do`</span>): computing SEs for the arcsine square-root transform of name-level contact rates.</span>
+<span id="cb33-42"><a href="#cb33-42" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Summary statistics** (<span class="in">`sumstats.do`</span>): computing SEs for aggregate quantities derived from the firm estimates.</span>
+<span id="cb33-43"><a href="#cb33-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-44"><a href="#cb33-44" aria-hidden="true" tabindex="-1"></a>All three use Stata's <span class="in">`nlcom`</span> command, but the nonlinear function differs in each case. Readers tracing the archive should not confuse these applications.</span>
+<span id="cb33-45"><a href="#cb33-45" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb33-46"><a href="#cb33-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-47"><a href="#cb33-47" aria-hidden="true" tabindex="-1"></a>For the gender analysis, the construction is identical except $D = 1$ for Female applicants and $D = 0$ for Male applicants. A positive $\hat{\theta}_i$ in the gender analysis means the firm contacts Male applicants at a higher rate than Female applicants.</span>
+<span id="cb33-48"><a href="#cb33-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-49"><a href="#cb33-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-50"><a href="#cb33-50" aria-hidden="true" tabindex="-1"></a><span class="fu">## Code Walkthrough --- `generate_estimates.do` {#sec-code-walkthrough}</span></span>
+<span id="cb33-51"><a href="#cb33-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-52"><a href="#cb33-52" aria-hidden="true" tabindex="-1"></a>This section annotates the script block by block. Line numbers refer to the version in <span class="in">`code/generate_estimates.do`</span>.</span>
+<span id="cb33-53"><a href="#cb33-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-54"><a href="#cb33-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 1--11: Setup {#sec-setup}</span></span>
+<span id="cb33-55"><a href="#cb33-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-56"><a href="#cb33-56" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-57"><a href="#cb33-57" aria-hidden="true" tabindex="-1"></a><span class="in">*** Construct estimates of firm-specific contact gaps</span></span>
+<span id="cb33-58"><a href="#cb33-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-59"><a href="#cb33-59" aria-hidden="true" tabindex="-1"></a><span class="in">* Basic setup</span></span>
+<span id="cb33-60"><a href="#cb33-60" aria-hidden="true" tabindex="-1"></a><span class="in">clear all</span></span>
+<span id="cb33-61"><a href="#cb33-61" aria-hidden="true" tabindex="-1"></a><span class="in">cap set more off</span></span>
+<span id="cb33-62"><a href="#cb33-62" aria-hidden="true" tabindex="-1"></a><span class="in">cap set trace off</span></span>
+<span id="cb33-63"><a href="#cb33-63" aria-hidden="true" tabindex="-1"></a><span class="in">cap log close</span></span>
+<span id="cb33-64"><a href="#cb33-64" aria-hidden="true" tabindex="-1"></a><span class="in">set matsize 11000</span></span>
+<span id="cb33-65"><a href="#cb33-65" aria-hidden="true" tabindex="-1"></a><span class="in">set seed 891239</span></span>
+<span id="cb33-66"><a href="#cb33-66" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-67"><a href="#cb33-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-68"><a href="#cb33-68" aria-hidden="true" tabindex="-1"></a>The script begins with standard Stata housekeeping: clearing the workspace, suppressing interactive output, and setting the random seed. The seed value (891239) differs from the names script (17283), though neither script uses any stochastic procedure---the seeds are present as a precaution.</span>
+<span id="cb33-69"><a href="#cb33-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-70"><a href="#cb33-70" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 12--43: Data filtering and treatment coding {#sec-data-filtering}</span></span>
+<span id="cb33-71"><a href="#cb33-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-72"><a href="#cb33-72" aria-hidden="true" tabindex="-1"></a>The script loops over two analyses---<span class="in">`"race"`</span> and <span class="in">`"gender"`</span>---performing identical operations with different treatment definitions.</span>
+<span id="cb33-73"><a href="#cb33-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-74"><a href="#cb33-74" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-75"><a href="#cb33-75" aria-hidden="true" tabindex="-1"></a><span class="in">foreach treatment in "race" "gender" {</span></span>
+<span id="cb33-76"><a href="#cb33-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-77"><a href="#cb33-77" aria-hidden="true" tabindex="-1"></a><span class="in">    * Load SIC updates</span></span>
+<span id="cb33-78"><a href="#cb33-78" aria-hidden="true" tabindex="-1"></a><span class="in">    insheet using "dump/sic_updates.csv", comma clear</span></span>
+<span id="cb33-79"><a href="#cb33-79" aria-hidden="true" tabindex="-1"></a><span class="in">    rename firm_id_original firm_id</span></span>
+<span id="cb33-80"><a href="#cb33-80" aria-hidden="true" tabindex="-1"></a><span class="in">    rename new_sic_numeric sic_updated</span></span>
+<span id="cb33-81"><a href="#cb33-81" aria-hidden="true" tabindex="-1"></a><span class="in">    tempfile sic_map</span></span>
+<span id="cb33-82"><a href="#cb33-82" aria-hidden="true" tabindex="-1"></a><span class="in">    save `sic_map'</span></span>
+<span id="cb33-83"><a href="#cb33-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-84"><a href="#cb33-84" aria-hidden="true" tabindex="-1"></a><span class="in">    * Load main data</span></span>
+<span id="cb33-85"><a href="#cb33-85" aria-hidden="true" tabindex="-1"></a><span class="in">    use "data/data.dta", clear</span></span>
+<span id="cb33-86"><a href="#cb33-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-87"><a href="#cb33-87" aria-hidden="true" tabindex="-1"></a><span class="in">    * Create treatment and outcome</span></span>
+<span id="cb33-88"><a href="#cb33-88" aria-hidden="true" tabindex="-1"></a><span class="in">    if "`treatment'" == "race" {</span></span>
+<span id="cb33-89"><a href="#cb33-89" aria-hidden="true" tabindex="-1"></a><span class="in">        gen D = (race == "Black")</span></span>
+<span id="cb33-90"><a href="#cb33-90" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb33-91"><a href="#cb33-91" aria-hidden="true" tabindex="-1"></a><span class="in">    else {</span></span>
+<span id="cb33-92"><a href="#cb33-92" aria-hidden="true" tabindex="-1"></a><span class="in">        gen D = (gender == "Female")</span></span>
+<span id="cb33-93"><a href="#cb33-93" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb33-94"><a href="#cb33-94" aria-hidden="true" tabindex="-1"></a><span class="in">    gen Y = cb</span></span>
+<span id="cb33-95"><a href="#cb33-95" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-96"><a href="#cb33-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-97"><a href="#cb33-97" aria-hidden="true" tabindex="-1"></a>The SIC code crosswalk (<span class="in">`dump/sic_updates.csv`</span>) is loaded first and saved as a temporary file for later merging. The main dataset (<span class="in">`data.dta`</span>) contains 83,643 application-level observations from the correspondence experiment described in @KRW2022. The treatment indicator <span class="in">`D`</span> equals 1 for the disadvantaged group (Black or Female) and 0 for the reference group (White or Male). The callback indicator <span class="in">`cb`</span> is copied to <span class="in">`Y`</span>.</span>
+<span id="cb33-98"><a href="#cb33-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-99"><a href="#cb33-99" aria-hidden="true" tabindex="-1"></a>Two sample restrictions are then applied:</span>
+<span id="cb33-100"><a href="#cb33-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-101"><a href="#cb33-101" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-102"><a href="#cb33-102" aria-hidden="true" tabindex="-1"></a><span class="in">    * Filter 1: minimum contact rate</span></span>
+<span id="cb33-103"><a href="#cb33-103" aria-hidden="true" tabindex="-1"></a><span class="in">    bys firm_id: egen ybar = mean(Y)</span></span>
+<span id="cb33-104"><a href="#cb33-104" aria-hidden="true" tabindex="-1"></a><span class="in">    drop if ybar &lt;= 0.03</span></span>
+<span id="cb33-105"><a href="#cb33-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-106"><a href="#cb33-106" aria-hidden="true" tabindex="-1"></a><span class="in">    * Filter 2: minimum sample size</span></span>
+<span id="cb33-107"><a href="#cb33-107" aria-hidden="true" tabindex="-1"></a><span class="in">    bys firm_id: egen njobs = nvals(job_id)</span></span>
+<span id="cb33-108"><a href="#cb33-108" aria-hidden="true" tabindex="-1"></a><span class="in">    drop if njobs &lt; 40</span></span>
+<span id="cb33-109"><a href="#cb33-109" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-110"><a href="#cb33-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-111"><a href="#cb33-111" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb33-112"><a href="#cb33-112" aria-hidden="true" tabindex="-1"></a><span class="fu">### Sample filters</span></span>
+<span id="cb33-113"><a href="#cb33-113" aria-hidden="true" tabindex="-1"></a>**Filter 1** drops firms whose overall contact rate is 3% or below. Firms that almost never contact any applicant provide little information about differential treatment across groups.</span>
+<span id="cb33-114"><a href="#cb33-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-115"><a href="#cb33-115" aria-hidden="true" tabindex="-1"></a>**Filter 2** drops firms with fewer than 40 distinct sampled jobs. Small samples yield noisy estimates of group-specific contact rates, and the log transformation is particularly sensitive to noise when contact rates are close to zero.</span>
+<span id="cb33-116"><a href="#cb33-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-117"><a href="#cb33-117" aria-hidden="true" tabindex="-1"></a>Together, these filters reduce the sample from the full set of firms in the experiment to the 97 that appear in the published analysis. The same 97 firms pass both filters in both the race and gender analyses.</span>
+<span id="cb33-118"><a href="#cb33-118" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb33-119"><a href="#cb33-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-120"><a href="#cb33-120" aria-hidden="true" tabindex="-1"></a>After filtering, the script updates SIC codes:</span>
+<span id="cb33-121"><a href="#cb33-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-122"><a href="#cb33-122" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-123"><a href="#cb33-123" aria-hidden="true" tabindex="-1"></a><span class="in">    * Update SIC codes</span></span>
+<span id="cb33-124"><a href="#cb33-124" aria-hidden="true" tabindex="-1"></a><span class="in">    gen sic_qje = sic</span></span>
+<span id="cb33-125"><a href="#cb33-125" aria-hidden="true" tabindex="-1"></a><span class="in">    merge m:1 firm_id using `sic_map', keep(1 3) nogenerate</span></span>
+<span id="cb33-126"><a href="#cb33-126" aria-hidden="true" tabindex="-1"></a><span class="in">    replace sic = sic_updated if sic_updated != .</span></span>
+<span id="cb33-127"><a href="#cb33-127" aria-hidden="true" tabindex="-1"></a><span class="in">    rename sic sic_combined</span></span>
+<span id="cb33-128"><a href="#cb33-128" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-129"><a href="#cb33-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-130"><a href="#cb33-130" aria-hidden="true" tabindex="-1"></a>The original SIC code is preserved as <span class="in">`sic_qje`</span> (reflecting the codes used in the QJE publication), while the working variable <span class="in">`sic_combined`</span> receives updated industry classifications from the crosswalk. These updated codes are used by the industry effects model in the deconvolution (Chapter 18).</span>
+<span id="cb33-131"><a href="#cb33-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-132"><a href="#cb33-132" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 46--50: Wave and weighting {#sec-wave-weights}</span></span>
+<span id="cb33-133"><a href="#cb33-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-134"><a href="#cb33-134" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-135"><a href="#cb33-135" aria-hidden="true" tabindex="-1"></a><span class="in">    * Count waves per firm</span></span>
+<span id="cb33-136"><a href="#cb33-136" aria-hidden="true" tabindex="-1"></a><span class="in">    bys firm_id: egen nwave = nvals(wave)</span></span>
+<span id="cb33-137"><a href="#cb33-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-138"><a href="#cb33-138" aria-hidden="true" tabindex="-1"></a><span class="in">    * Job-level weights</span></span>
+<span id="cb33-139"><a href="#cb33-139" aria-hidden="true" tabindex="-1"></a><span class="in">    bys job_id: gen count = _N</span></span>
+<span id="cb33-140"><a href="#cb33-140" aria-hidden="true" tabindex="-1"></a><span class="in">    gen jw = 8 / count</span></span>
+<span id="cb33-141"><a href="#cb33-141" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-142"><a href="#cb33-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-143"><a href="#cb33-143" aria-hidden="true" tabindex="-1"></a>The experiment targeted 8 applications per job posting, but the realized count varies. The weight <span class="in">`jw = 8/count`</span> reweights each application so that every job posting contributes equally regardless of how many applications were actually sent. The variable <span class="in">`nwave`</span> records how many of the five experimental waves each firm appeared in.</span>
+<span id="cb33-144"><a href="#cb33-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-145"><a href="#cb33-145" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 56--101: Main estimation loop {#sec-main-loop}</span></span>
+<span id="cb33-146"><a href="#cb33-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-147"><a href="#cb33-147" aria-hidden="true" tabindex="-1"></a>The core of the script loops over firms and estimates group-specific contact rates.</span>
+<span id="cb33-148"><a href="#cb33-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-149"><a href="#cb33-149" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-150"><a href="#cb33-150" aria-hidden="true" tabindex="-1"></a><span class="in">    levelsof firm_id, local(firms)</span></span>
+<span id="cb33-151"><a href="#cb33-151" aria-hidden="true" tabindex="-1"></a><span class="in">    local nfirms : word count `firms'</span></span>
+<span id="cb33-152"><a href="#cb33-152" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix results = J(`nfirms', 17, .)</span></span>
+<span id="cb33-153"><a href="#cb33-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-154"><a href="#cb33-154" aria-hidden="true" tabindex="-1"></a><span class="in">    local row = 1</span></span>
+<span id="cb33-155"><a href="#cb33-155" aria-hidden="true" tabindex="-1"></a><span class="in">    foreach f of local firms {</span></span>
+<span id="cb33-156"><a href="#cb33-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-157"><a href="#cb33-157" aria-hidden="true" tabindex="-1"></a><span class="in">        * Metadata</span></span>
+<span id="cb33-158"><a href="#cb33-158" aria-hidden="true" tabindex="-1"></a><span class="in">        qui su contractor if firm_id == `f'</span></span>
+<span id="cb33-159"><a href="#cb33-159" aria-hidden="true" tabindex="-1"></a><span class="in">        local ctr = r(mean)</span></span>
+<span id="cb33-160"><a href="#cb33-160" aria-hidden="true" tabindex="-1"></a><span class="in">        qui su sic_combined if firm_id == `f'</span></span>
+<span id="cb33-161"><a href="#cb33-161" aria-hidden="true" tabindex="-1"></a><span class="in">        local sic = r(mean)</span></span>
+<span id="cb33-162"><a href="#cb33-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-163"><a href="#cb33-163" aria-hidden="true" tabindex="-1"></a><span class="in">        * White/Male contact rate</span></span>
+<span id="cb33-164"><a href="#cb33-164" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y [w=jw] if firm_id == `f' &amp; D == 0, robust</span></span>
+<span id="cb33-165"><a href="#cb33-165" aria-hidden="true" tabindex="-1"></a><span class="in">        local pw = _b[_cons]</span></span>
+<span id="cb33-166"><a href="#cb33-166" aria-hidden="true" tabindex="-1"></a><span class="in">        local pw_se = _se[_cons]</span></span>
+<span id="cb33-167"><a href="#cb33-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-168"><a href="#cb33-168" aria-hidden="true" tabindex="-1"></a><span class="in">        * Black/Female contact rate</span></span>
+<span id="cb33-169"><a href="#cb33-169" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y [w=jw] if firm_id == `f' &amp; D == 1, robust</span></span>
+<span id="cb33-170"><a href="#cb33-170" aria-hidden="true" tabindex="-1"></a><span class="in">        local pb = _b[_cons]</span></span>
+<span id="cb33-171"><a href="#cb33-171" aria-hidden="true" tabindex="-1"></a><span class="in">        local pb_se = _se[_cons]</span></span>
+<span id="cb33-172"><a href="#cb33-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-173"><a href="#cb33-173" aria-hidden="true" tabindex="-1"></a><span class="in">        * Simple difference</span></span>
+<span id="cb33-174"><a href="#cb33-174" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y D [w=jw] if firm_id == `f', robust</span></span>
+<span id="cb33-175"><a href="#cb33-175" aria-hidden="true" tabindex="-1"></a><span class="in">        local dif = -_b[D]</span></span>
+<span id="cb33-176"><a href="#cb33-176" aria-hidden="true" tabindex="-1"></a><span class="in">        local dif_se = _se[D]</span></span>
+<span id="cb33-177"><a href="#cb33-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-178"><a href="#cb33-178" aria-hidden="true" tabindex="-1"></a><span class="in">        * Overall mean</span></span>
+<span id="cb33-179"><a href="#cb33-179" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y [w=jw] if firm_id == `f', robust</span></span>
+<span id="cb33-180"><a href="#cb33-180" aria-hidden="true" tabindex="-1"></a><span class="in">        local pbar = _b[_cons]</span></span>
+<span id="cb33-181"><a href="#cb33-181" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-182"><a href="#cb33-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-183"><a href="#cb33-183" aria-hidden="true" tabindex="-1"></a>For each firm, four regressions are estimated:</span>
+<span id="cb33-184"><a href="#cb33-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-185"><a href="#cb33-185" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**White/Male contact rate** (<span class="in">`pw`</span>): intercept-only regression on applications where $D = 0$, weighted by <span class="in">`jw`</span>. The coefficient is the weighted mean contact rate for the reference group.</span>
+<span id="cb33-186"><a href="#cb33-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-187"><a href="#cb33-187" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Black/Female contact rate** (<span class="in">`pb`</span>): same regression on applications where $D = 1$.</span>
+<span id="cb33-188"><a href="#cb33-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-189"><a href="#cb33-189" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Simple difference** (<span class="in">`dif`</span>): regression of $Y$ on $D$ with weights. The coefficient on $D$ (negated) gives $\hat{p}_{iw} - \hat{p}_{ib}$, and its robust standard error captures sampling uncertainty in the linear contrast.</span>
+<span id="cb33-190"><a href="#cb33-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-191"><a href="#cb33-191" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Overall mean** (<span class="in">`pbar`</span>): pooled weighted mean contact rate across both groups.</span>
+<span id="cb33-192"><a href="#cb33-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-193"><a href="#cb33-193" aria-hidden="true" tabindex="-1"></a>Additional metadata is collected: <span class="in">`contractor`</span> status (whether the firm is a staffing agency), <span class="in">`sic_combined`</span> (updated industry code), <span class="in">`nwave`</span> (number of experimental waves), <span class="in">`napps`</span> (distinct applications), and <span class="in">`sic_qje`</span> (original SIC code).</span>
+<span id="cb33-194"><a href="#cb33-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-195"><a href="#cb33-195" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 107--133: Log-difference estimation {#sec-log-diff}</span></span>
+<span id="cb33-196"><a href="#cb33-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-197"><a href="#cb33-197" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-198"><a href="#cb33-198" aria-hidden="true" tabindex="-1"></a><span class="in">        * Log contact penalty with delta-method SE</span></span>
+<span id="cb33-199"><a href="#cb33-199" aria-hidden="true" tabindex="-1"></a><span class="in">        qui reg Y D [aw=jw] if firm_id == `f', vce(cluster job_id)</span></span>
+<span id="cb33-200"><a href="#cb33-200" aria-hidden="true" tabindex="-1"></a><span class="in">        qui nlcom log(_b[_cons]) - log(_b[D] + _b[_cons])</span></span>
+<span id="cb33-201"><a href="#cb33-201" aria-hidden="true" tabindex="-1"></a><span class="in">        local log_dif = _b[_nl_1]</span></span>
+<span id="cb33-202"><a href="#cb33-202" aria-hidden="true" tabindex="-1"></a><span class="in">        local log_dif_se = _se[_nl_1]</span></span>
+<span id="cb33-203"><a href="#cb33-203" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-204"><a href="#cb33-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-205"><a href="#cb33-205" aria-hidden="true" tabindex="-1"></a>This is the key block that produces the log contact penalty $\hat{\theta}_i$ from @eq-log-penalty. The regression <span class="in">`reg Y D [aw=jw], vce(cluster job_id)`</span> estimates a linear model of the callback outcome on the treatment indicator, using analytic weights and clustering standard errors at the job level. In this specification:</span>
+<span id="cb33-206"><a href="#cb33-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-207"><a href="#cb33-207" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`_b[_cons]`</span> estimates $\hat{p}_{iw}$ (the contact rate when $D = 0$)</span>
+<span id="cb33-208"><a href="#cb33-208" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`_b[D] + _b[_cons]`</span> estimates $\hat{p}_{ib}$ (the contact rate when $D = 1$)</span>
+<span id="cb33-209"><a href="#cb33-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-210"><a href="#cb33-210" aria-hidden="true" tabindex="-1"></a>The <span class="in">`nlcom`</span> command then computes $\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ and applies the delta method to obtain its standard error. Clustering at the job level accounts for the correlation among multiple applications sent to the same job posting.</span>
+<span id="cb33-211"><a href="#cb33-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-212"><a href="#cb33-212" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb33-213"><a href="#cb33-213" aria-hidden="true" tabindex="-1"></a><span class="fu">### How `nlcom` applies the delta method</span></span>
+<span id="cb33-214"><a href="#cb33-214" aria-hidden="true" tabindex="-1"></a>Given a parameter vector $\boldsymbol{\beta}$ with estimated variance-covariance matrix $\hat{V}$, the <span class="in">`nlcom`</span> command evaluates a nonlinear function $g(\boldsymbol{\beta})$ and computes:</span>
+<span id="cb33-215"><a href="#cb33-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-216"><a href="#cb33-216" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb33-217"><a href="#cb33-217" aria-hidden="true" tabindex="-1"></a>\widehat{\text{Var}}(g(\hat{\boldsymbol{\beta}})) = \nabla g(\hat{\boldsymbol{\beta}})' \, \hat{V} \, \nabla g(\hat{\boldsymbol{\beta}})</span>
+<span id="cb33-218"><a href="#cb33-218" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb33-219"><a href="#cb33-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-220"><a href="#cb33-220" aria-hidden="true" tabindex="-1"></a>where $\nabla g$ is the gradient of $g$ evaluated at the point estimates. For the log contact penalty, $g(\beta_0, \beta_1) = \ln(\beta_0) - \ln(\beta_0 + \beta_1)$, and Stata computes the partial derivatives numerically.</span>
+<span id="cb33-221"><a href="#cb33-221" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb33-222"><a href="#cb33-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-223"><a href="#cb33-223" aria-hidden="true" tabindex="-1"></a><span class="fu">### Lines 135--168: Output {#sec-output}</span></span>
+<span id="cb33-224"><a href="#cb33-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-225"><a href="#cb33-225" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb33-226"><a href="#cb33-226" aria-hidden="true" tabindex="-1"></a><span class="in">    * Save main CSV</span></span>
+<span id="cb33-227"><a href="#cb33-227" aria-hidden="true" tabindex="-1"></a><span class="in">    preserve</span></span>
+<span id="cb33-228"><a href="#cb33-228" aria-hidden="true" tabindex="-1"></a><span class="in">    clear</span></span>
+<span id="cb33-229"><a href="#cb33-229" aria-hidden="true" tabindex="-1"></a><span class="in">    svmat results</span></span>
+<span id="cb33-230"><a href="#cb33-230" aria-hidden="true" tabindex="-1"></a><span class="in">    * [rename columns to meaningful names]</span></span>
+<span id="cb33-231"><a href="#cb33-231" aria-hidden="true" tabindex="-1"></a><span class="in">    outsheet using "data/theta_estimates_`treatment'.csv", comma replace</span></span>
+<span id="cb33-232"><a href="#cb33-232" aria-hidden="true" tabindex="-1"></a><span class="in">    restore</span></span>
+<span id="cb33-233"><a href="#cb33-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-234"><a href="#cb33-234" aria-hidden="true" tabindex="-1"></a><span class="in">    * Merge SIC grouped codes</span></span>
+<span id="cb33-235"><a href="#cb33-235" aria-hidden="true" tabindex="-1"></a><span class="in">    insheet using "dump/sic_updates.csv", comma clear</span></span>
+<span id="cb33-236"><a href="#cb33-236" aria-hidden="true" tabindex="-1"></a><span class="in">    * [merge grouped codes onto results]</span></span>
+<span id="cb33-237"><a href="#cb33-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-238"><a href="#cb33-238" aria-hidden="true" tabindex="-1"></a><span class="in">    * Save Matlab-format CSV</span></span>
+<span id="cb33-239"><a href="#cb33-239" aria-hidden="true" tabindex="-1"></a><span class="in">    keep sic_grouped_code log_dif log_dif_se</span></span>
+<span id="cb33-240"><a href="#cb33-240" aria-hidden="true" tabindex="-1"></a><span class="in">    outsheet using "data/theta_estimates_matlab_`treatment'.csv", ///</span></span>
+<span id="cb33-241"><a href="#cb33-241" aria-hidden="true" tabindex="-1"></a><span class="in">        comma nonames replace</span></span>
+<span id="cb33-242"><a href="#cb33-242" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-243"><a href="#cb33-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-244"><a href="#cb33-244" aria-hidden="true" tabindex="-1"></a>The output stage produces two file formats per analysis:</span>
+<span id="cb33-245"><a href="#cb33-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-246"><a href="#cb33-246" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Full CSV** (<span class="in">`theta_estimates_race.csv`</span>, <span class="in">`theta_estimates_gender.csv`</span>): 97 rows with 17 columns covering all estimated quantities, metadata, and both original and updated SIC codes. This format is used by downstream Stata scripts and the Python analysis pipeline.</span>
+<span id="cb33-247"><a href="#cb33-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-248"><a href="#cb33-248" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Matlab CSV** (<span class="in">`theta_estimates_matlab_race.csv`</span>, <span class="in">`theta_estimates_matlab_gender.csv`</span>): 97 rows with 3 columns (industry group index, $\hat{\theta}_i$, SE), no header row. This stripped-down format is required by Matlab's <span class="in">`csvread()`</span> function, which the deconvolution engine <span class="in">`decons.m`</span> uses to ingest firm estimates.</span>
+<span id="cb33-249"><a href="#cb33-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-250"><a href="#cb33-250" aria-hidden="true" tabindex="-1"></a>Additionally, <span class="in">`_orig_sic`</span> versions of the Matlab files are produced using the original SIC codes (before the crosswalk update) for robustness checks reported in the paper's appendix.</span>
+<span id="cb33-251"><a href="#cb33-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-252"><a href="#cb33-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-253"><a href="#cb33-253" aria-hidden="true" tabindex="-1"></a><span class="fu">## Executed Output {#sec-executed-output}</span></span>
+<span id="cb33-254"><a href="#cb33-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-255"><a href="#cb33-255" aria-hidden="true" tabindex="-1"></a>The pre-computed firm estimates are summarized below.</span>
+<span id="cb33-256"><a href="#cb33-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-257"><a href="#cb33-257" aria-hidden="true" tabindex="-1"></a><span class="fu">### Race analysis</span></span>
+<span id="cb33-258"><a href="#cb33-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-261"><a href="#cb33-261" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb33-262"><a href="#cb33-262" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb33-263"><a href="#cb33-263" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv, statistics</span>
+<span id="cb33-264"><a href="#cb33-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-265"><a href="#cb33-265" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"data/theta_estimates_race.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb33-266"><a href="#cb33-266" aria-hidden="true" tabindex="-1"></a>    race <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(f))</span>
+<span id="cb33-267"><a href="#cb33-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-268"><a href="#cb33-268" aria-hidden="true" tabindex="-1"></a>ld <span class="op">=</span> [<span class="bu">float</span>(x[<span class="st">"log_dif"</span>]) <span class="cf">for</span> x <span class="kw">in</span> race]</span>
+<span id="cb33-269"><a href="#cb33-269" aria-hidden="true" tabindex="-1"></a>se <span class="op">=</span> [<span class="bu">float</span>(x[<span class="st">"log_dif_se"</span>]) <span class="cf">for</span> x <span class="kw">in</span> race]</span>
+<span id="cb33-270"><a href="#cb33-270" aria-hidden="true" tabindex="-1"></a>njobs <span class="op">=</span> [<span class="bu">int</span>(x[<span class="st">"njobs"</span>]) <span class="cf">for</span> x <span class="kw">in</span> race]</span>
+<span id="cb33-271"><a href="#cb33-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-272"><a href="#cb33-272" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Firms passing filters: </span><span class="sc">{</span><span class="bu">len</span>(race)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb33-273"><a href="#cb33-273" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Log contact penalty (theta):"</span>)</span>
+<span id="cb33-274"><a href="#cb33-274" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Mean:   </span><span class="sc">{</span>statistics<span class="sc">.</span>mean(ld)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-275"><a href="#cb33-275" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  SD:     </span><span class="sc">{</span>statistics<span class="sc">.</span>stdev(ld)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-276"><a href="#cb33-276" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Median: </span><span class="sc">{</span><span class="bu">sorted</span>(ld)[<span class="dv">48</span>]<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-277"><a href="#cb33-277" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Min:    </span><span class="sc">{</span><span class="bu">min</span>(ld)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-278"><a href="#cb33-278" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Max:    </span><span class="sc">{</span><span class="bu">max</span>(ld)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-279"><a href="#cb33-279" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Positive (pro-White): </span><span class="sc">{</span><span class="bu">sum</span>(<span class="dv">1</span> <span class="cf">for</span> x <span class="kw">in</span> ld <span class="cf">if</span> x <span class="op">&gt;</span> <span class="dv">0</span>)<span class="sc">}</span><span class="ss">/97"</span>)</span>
+<span id="cb33-280"><a href="#cb33-280" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Delta-method SE:"</span>)</span>
+<span id="cb33-281"><a href="#cb33-281" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Mean:   </span><span class="sc">{</span>statistics<span class="sc">.</span>mean(se)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-282"><a href="#cb33-282" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  SD:     </span><span class="sc">{</span>statistics<span class="sc">.</span>stdev(se)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-283"><a href="#cb33-283" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Min:    </span><span class="sc">{</span><span class="bu">min</span>(se)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-284"><a href="#cb33-284" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Max:    </span><span class="sc">{</span><span class="bu">max</span>(se)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-285"><a href="#cb33-285" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-286"><a href="#cb33-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-287"><a href="#cb33-287" aria-hidden="true" tabindex="-1"></a>The mean log penalty of approximately 0.10 corresponds to White applicants being contacted at a rate about 10% higher on a log scale. Of the 97 firms, 76 show a positive (pro-White) penalty, though many individual estimates are imprecise relative to their magnitude.</span>
+<span id="cb33-288"><a href="#cb33-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-289"><a href="#cb33-289" aria-hidden="true" tabindex="-1"></a>The full firm-level estimates for the race analysis are displayed below in browsable form, showing all 17 columns described in @tbl-full-csv-columns.</span>
+<span id="cb33-290"><a href="#cb33-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-293"><a href="#cb33-293" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb33-294"><a href="#cb33-294" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb33-295"><a href="#cb33-295" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb33-296"><a href="#cb33-296" aria-hidden="true" tabindex="-1"></a>df_race <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/theta_estimates_race.csv"</span>)</span>
+<span id="cb33-297"><a href="#cb33-297" aria-hidden="true" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">paged_table</span>(df_race)</span>
+<span id="cb33-298"><a href="#cb33-298" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-299"><a href="#cb33-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-300"><a href="#cb33-300" aria-hidden="true" tabindex="-1"></a><span class="fu">### Gender analysis</span></span>
+<span id="cb33-301"><a href="#cb33-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-304"><a href="#cb33-304" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb33-305"><a href="#cb33-305" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb33-306"><a href="#cb33-306" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"data/theta_estimates_gender.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb33-307"><a href="#cb33-307" aria-hidden="true" tabindex="-1"></a>    gender <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(f))</span>
+<span id="cb33-308"><a href="#cb33-308" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-309"><a href="#cb33-309" aria-hidden="true" tabindex="-1"></a>ld_g <span class="op">=</span> [<span class="bu">float</span>(x[<span class="st">"log_dif"</span>]) <span class="cf">for</span> x <span class="kw">in</span> gender]</span>
+<span id="cb33-310"><a href="#cb33-310" aria-hidden="true" tabindex="-1"></a>se_g <span class="op">=</span> [<span class="bu">float</span>(x[<span class="st">"log_dif_se"</span>]) <span class="cf">for</span> x <span class="kw">in</span> gender]</span>
+<span id="cb33-311"><a href="#cb33-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-312"><a href="#cb33-312" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Firms passing filters: </span><span class="sc">{</span><span class="bu">len</span>(gender)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb33-313"><a href="#cb33-313" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Log contact penalty (theta):"</span>)</span>
+<span id="cb33-314"><a href="#cb33-314" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Mean:   </span><span class="sc">{</span>statistics<span class="sc">.</span>mean(ld_g)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-315"><a href="#cb33-315" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  SD:     </span><span class="sc">{</span>statistics<span class="sc">.</span>stdev(ld_g)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-316"><a href="#cb33-316" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Min:    </span><span class="sc">{</span><span class="bu">min</span>(ld_g)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-317"><a href="#cb33-317" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Max:    </span><span class="sc">{</span><span class="bu">max</span>(ld_g)<span class="sc">:+.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-318"><a href="#cb33-318" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Delta-method SE:"</span>)</span>
+<span id="cb33-319"><a href="#cb33-319" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Mean:   </span><span class="sc">{</span>statistics<span class="sc">.</span>mean(se_g)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-320"><a href="#cb33-320" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  SD:     </span><span class="sc">{</span>statistics<span class="sc">.</span>stdev(se_g)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-321"><a href="#cb33-321" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Min:    </span><span class="sc">{</span><span class="bu">min</span>(se_g)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-322"><a href="#cb33-322" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"  Max:    </span><span class="sc">{</span><span class="bu">max</span>(se_g)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb33-323"><a href="#cb33-323" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb33-324"><a href="#cb33-324" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-325"><a href="#cb33-325" aria-hidden="true" tabindex="-1"></a>The gender results show a near-zero mean log penalty, indicating no systematic directional bias across firms on average. However, the standard deviation (0.28) is roughly double that of the race analysis (0.14), and the range is wider, suggesting greater heterogeneity in gender-based differential treatment across firms. The delta-method SEs are also larger on average (0.17 vs. 0.10), reflecting the fact that gender differences in contact rates are estimated less precisely.</span>
+<span id="cb33-326"><a href="#cb33-326" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-327"><a href="#cb33-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-328"><a href="#cb33-328" aria-hidden="true" tabindex="-1"></a><span class="fu">## Data Handoff {#sec-data-handoff}</span></span>
+<span id="cb33-329"><a href="#cb33-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-330"><a href="#cb33-330" aria-hidden="true" tabindex="-1"></a><span class="fu">### Full CSV format (17 columns)</span></span>
+<span id="cb33-331"><a href="#cb33-331" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-332"><a href="#cb33-332" aria-hidden="true" tabindex="-1"></a>The full CSV files contain all quantities needed by downstream analyses.</span>
+<span id="cb33-333"><a href="#cb33-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-334"><a href="#cb33-334" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Column <span class="pp">|</span> Description <span class="pp">|</span></span>
+<span id="cb33-335"><a href="#cb33-335" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|-------------|</span></span>
+<span id="cb33-336"><a href="#cb33-336" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`firm_id`</span> <span class="pp">|</span> Integer firm identifier (1--97 after filtering) <span class="pp">|</span></span>
+<span id="cb33-337"><a href="#cb33-337" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`njobs`</span> <span class="pp">|</span> Number of distinct job postings sampled at this firm <span class="pp">|</span></span>
+<span id="cb33-338"><a href="#cb33-338" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`contractor`</span> <span class="pp">|</span> Indicator: 1 if firm is a staffing agency, 0 otherwise <span class="pp">|</span></span>
+<span id="cb33-339"><a href="#cb33-339" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`sic_combined`</span> <span class="pp">|</span> Updated SIC code (after crosswalk) <span class="pp">|</span></span>
+<span id="cb33-340"><a href="#cb33-340" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`pw`</span> <span class="pp">|</span> Weighted contact rate for White/Male applicants <span class="pp">|</span></span>
+<span id="cb33-341"><a href="#cb33-341" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`pw_se`</span> <span class="pp">|</span> Robust SE of <span class="in">`pw`</span> <span class="pp">|</span></span>
+<span id="cb33-342"><a href="#cb33-342" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`pb`</span> <span class="pp">|</span> Weighted contact rate for Black/Female applicants <span class="pp">|</span></span>
+<span id="cb33-343"><a href="#cb33-343" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`pb_se`</span> <span class="pp">|</span> Robust SE of <span class="in">`pb`</span> <span class="pp">|</span></span>
+<span id="cb33-344"><a href="#cb33-344" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`dif`</span> <span class="pp">|</span> Simple difference $\hat{p}_{iw} - \hat{p}_{ib}$ <span class="pp">|</span></span>
+<span id="cb33-345"><a href="#cb33-345" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`dif_se`</span> <span class="pp">|</span> Robust SE of <span class="in">`dif`</span> <span class="pp">|</span></span>
+<span id="cb33-346"><a href="#cb33-346" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`pbar`</span> <span class="pp">|</span> Overall weighted contact rate <span class="pp">|</span></span>
+<span id="cb33-347"><a href="#cb33-347" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`nwaves`</span> <span class="pp">|</span> Number of experimental waves the firm appeared in (2--5) <span class="pp">|</span></span>
+<span id="cb33-348"><a href="#cb33-348" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`napps`</span> <span class="pp">|</span> Number of distinct applications sent to this firm <span class="pp">|</span></span>
+<span id="cb33-349"><a href="#cb33-349" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`sic_qje`</span> <span class="pp">|</span> Original SIC code (as published in the QJE paper) <span class="pp">|</span></span>
+<span id="cb33-350"><a href="#cb33-350" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log_dif`</span> <span class="pp">|</span> Log contact penalty $\hat{\theta}_i$ <span class="pp">|</span></span>
+<span id="cb33-351"><a href="#cb33-351" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log_dif_se`</span> <span class="pp">|</span> Delta-method SE of <span class="in">`log_dif`</span> <span class="pp">|</span></span>
+<span id="cb33-352"><a href="#cb33-352" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`sic_grouped_code`</span> <span class="pp">|</span> Industry group code for the deconvolution model <span class="pp">|</span></span>
+<span id="cb33-353"><a href="#cb33-353" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-354"><a href="#cb33-354" aria-hidden="true" tabindex="-1"></a>: Column descriptions for <span class="in">`theta_estimates_{race,gender}.csv`</span> {#tbl-full-csv-columns}</span>
+<span id="cb33-355"><a href="#cb33-355" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-356"><a href="#cb33-356" aria-hidden="true" tabindex="-1"></a>The primary consumers of these files are:</span>
+<span id="cb33-357"><a href="#cb33-357" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-358"><a href="#cb33-358" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`sumstats.do`** (Chapter 13): reads the full CSV to compute aggregate summary statistics and produce tables</span>
+<span id="cb33-359"><a href="#cb33-359" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`decons.m`** (Chapter 17): reads the Matlab-format version for deconvolution</span>
+<span id="cb33-360"><a href="#cb33-360" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Python analysis scripts**: read the full CSV for visualization and verification</span>
+<span id="cb33-361"><a href="#cb33-361" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-362"><a href="#cb33-362" aria-hidden="true" tabindex="-1"></a><span class="fu">### Matlab CSV format (3 columns)</span></span>
+<span id="cb33-363"><a href="#cb33-363" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-364"><a href="#cb33-364" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Column <span class="pp">|</span> Content <span class="pp">|</span></span>
+<span id="cb33-365"><a href="#cb33-365" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|---------|</span></span>
+<span id="cb33-366"><a href="#cb33-366" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> Industry group index (numeric code from <span class="in">`sic_grouped_code`</span>) <span class="pp">|</span></span>
+<span id="cb33-367"><a href="#cb33-367" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Log contact penalty $\hat{\theta}_i$ <span class="pp">|</span></span>
+<span id="cb33-368"><a href="#cb33-368" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> Delta-method SE <span class="pp">|</span></span>
+<span id="cb33-369"><a href="#cb33-369" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-370"><a href="#cb33-370" aria-hidden="true" tabindex="-1"></a>: Column layout for <span class="in">`theta_estimates_matlab_{race,gender}.csv`</span> {#tbl-matlab-csv-columns}</span>
+<span id="cb33-371"><a href="#cb33-371" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-372"><a href="#cb33-372" aria-hidden="true" tabindex="-1"></a>The Matlab files contain no header row and use 97 data rows, matching the firm count exactly. This format is dictated by Matlab's <span class="in">`csvread()`</span> function, which expects purely numeric data without headers. The 19 unique industry group codes map firms to the SIC-based industry classification used by the industry effects deconvolution model.</span>
+<span id="cb33-373"><a href="#cb33-373" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-374"><a href="#cb33-374" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-375"><a href="#cb33-375" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification {#sec-verification}</span></span>
+<span id="cb33-376"><a href="#cb33-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-377"><a href="#cb33-377" aria-hidden="true" tabindex="-1"></a>The firm count of 97 for both race and gender analyses is consistent with the published analysis in Section 5.1 of @KRW2024. Several internal consistency checks confirm the integrity of the pre-computed outputs:</span>
+<span id="cb33-378"><a href="#cb33-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-379"><a href="#cb33-379" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Filter consistency.** The same 97 firms pass both filters in both the race and gender analyses. This is expected because the filters (contact rate &gt; 3%, at least 40 jobs) are applied to the pooled sample, not conditional on group.</span>
+<span id="cb33-380"><a href="#cb33-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-381"><a href="#cb33-381" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Column completeness.** All 17 columns are populated for all 97 rows in both CSV files, with no missing values.</span>
+<span id="cb33-382"><a href="#cb33-382" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-383"><a href="#cb33-383" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Sign consistency.** The <span class="in">`log_dif`</span> column and the <span class="in">`dif`</span> column agree in sign for every firm in both analyses: whenever the simple difference is positive (pro-White or pro-Male), the log difference is also positive.</span>
+<span id="cb33-384"><a href="#cb33-384" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-385"><a href="#cb33-385" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Matlab file alignment.** The Matlab-format files contain exactly 97 rows each, and the <span class="in">`log_dif`</span> and <span class="in">`log_dif_se`</span> values match the corresponding columns in the full CSV files.</span>
+<span id="cb33-386"><a href="#cb33-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-387"><a href="#cb33-387" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Industry codes.** The 19 unique values in <span class="in">`sic_grouped_code`</span> span the industry classifications used in the deconvolution model, consistent with the crosswalk in <span class="in">`dump/sic_updates.csv`</span>.</span>
+<span id="cb33-388"><a href="#cb33-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-389"><a href="#cb33-389" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-390"><a href="#cb33-390" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-firms-data-summary}</span></span>
+<span id="cb33-391"><a href="#cb33-391" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-392"><a href="#cb33-392" aria-hidden="true" tabindex="-1"></a>This chapter documented <span class="in">`generate_estimates.do`</span>, the script that transforms the raw experimental data into firm-level discrimination estimates. Four points merit emphasis:</span>
+<span id="cb33-393"><a href="#cb33-393" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-394"><a href="#cb33-394" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**The log contact penalty is the primary discrimination measure.** Unlike the arcsine square-root transform used for names (which stabilizes variances), the log difference $\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ has a direct interpretation as a log ratio of contact rates. Positive values indicate discrimination against the disadvantaged group.</span>
+<span id="cb33-395"><a href="#cb33-395" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-396"><a href="#cb33-396" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The delta method provides standard errors for the nonlinear transformation.** Stata's <span class="in">`nlcom`</span> command handles this automatically, and clustering at the job level accounts for within-job correlation among applications. This is the first of three delta method applications in the archive.</span>
+<span id="cb33-397"><a href="#cb33-397" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-398"><a href="#cb33-398" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**SIC code updates are essential for the industry effects model.** The crosswalk from <span class="in">`dump/sic_updates.csv`</span> maps the original QJE-era SIC codes to updated classifications, grouping 97 firms into 19 industry categories. These groupings define the covariate structure in the industry-level deconvolution (Chapter 18).</span>
+<span id="cb33-399"><a href="#cb33-399" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-400"><a href="#cb33-400" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Two output formats serve different consumers.** The full 17-column CSV provides all estimated quantities for Stata and Python, while the 3-column headerless Matlab CSV provides the minimal inputs---industry group, $\hat{\theta}_i$, and SE---required by the deconvolution engine. Both formats are consumed by subsequent chapters in this companion.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

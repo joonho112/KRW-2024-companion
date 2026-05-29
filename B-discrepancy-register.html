@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>34&nbsp; Appendix B — Discrepancy Register – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./references.html" rel="next">
+<link href="./A-machine-checked-facts.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part8-appendices.html">Appendices</a></li><li class="breadcrumb-item"><a href="./B-discrepancy-register.html"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-appendix-b-purpose" id="toc-sec-appendix-b-purpose" class="nav-link active" data-scroll-target="#sec-appendix-b-purpose"><span class="header-section-number">34.1</span> Purpose</a></li>
+  <li><a href="#sec-appendix-b-active" id="toc-sec-appendix-b-active" class="nav-link" data-scroll-target="#sec-appendix-b-active"><span class="header-section-number">34.2</span> Active entries</a></li>
+  <li><a href="#sec-appendix-b-internal" id="toc-sec-appendix-b-internal" class="nav-link" data-scroll-target="#sec-appendix-b-internal"><span class="header-section-number">34.3</span> Internal inconsistencies introduced by the companion’s own infrastructure</a></li>
+  <li><a href="#sec-appendix-b-notes" id="toc-sec-appendix-b-notes" class="nav-link" data-scroll-target="#sec-appendix-b-notes"><span class="header-section-number">34.4</span> Notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part8-appendices.html">Appendices</a></li><li class="breadcrumb-item"><a href="./B-discrepancy-register.html"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-appendix-b-purpose" class="level2" data-number="34.1">
+<h2 data-number="34.1" class="anchored" data-anchor-id="sec-appendix-b-purpose"><span class="header-section-number">34.1</span> Purpose</h2>
+<p>This register lists points at which the <strong>companion book’s claim</strong>, the <strong>replication archive’s behavior</strong>, and the <strong>published paper’s statement</strong> do not perfectly align. Each row documents what the companion says, what the archive actually does, what the paper says (when it speaks to the same issue), and whether the item is currently resolved or still open.</p>
+<p>The register serves four purposes:</p>
+<ol type="1">
+<li><strong>Transparency</strong>: readers should never be surprised by a silent mismatch between the companion’s prose and the saved archive outputs.</li>
+<li><strong>Audit trail</strong>: every time the archive is updated or the paper’s prose is re-read, the register is the single place to check for drift.</li>
+<li><strong>Prevention</strong>: the act of maintaining the register forces every future edit to decide explicitly whether a newly found discrepancy is a bug, a documentation gap, or a deliberate simplification.</li>
+<li><strong>Internal-inconsistency tracking</strong>: discrepancies introduced by the companion’s own correction infrastructure — for example, a “machine-checked” appendix that turned out to read the wrong column, or a canonical notation callout that propagated a wrong index order — are logged in their own subsection (<code>@sec-appendix-b-internal</code>) so that the register catches the kind of self-inflicted error that a single sweep is most likely to miss.</li>
+</ol>
+<p>For the companion’s release history, see <code>CHANGELOG.md</code> at the repository root.</p>
+<hr>
+</section>
+<section id="sec-appendix-b-active" class="level2" data-number="34.2">
+<h2 data-number="34.2" class="anchored" data-anchor-id="sec-appendix-b-active"><span class="header-section-number">34.2</span> Active entries</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 10%">
+<col style="width: 24%">
+<col style="width: 25%">
+<col style="width: 24%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Topic</th>
+<th>Companion claim</th>
+<th>Archive behavior</th>
+<th>Paper statement</th>
+<th style="text-align: center;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>B.1</strong></td>
+<td>Credible interval level</td>
+<td>Captions in Chs. 22–24 say “95% credible intervals” (following paper convention); the prose in Chs. 23 and 27 describes the shipped baseline <code>lci</code>/<code>uci</code> columns as 5/95 percentiles (90% nominal)</td>
+<td>One-level Matlab path: 90% (5%/95%); two-level simulated Matlab: 95% (2.5%/97.5%); Python: 95% (<code>alpha=0.05</code> default)</td>
+<td>The paper labels figure intervals as 95% uniformly</td>
+<td style="text-align: center;"><strong>Documented, not reconciled</strong> — archive inconsistency is real and the companion exposes it via <a href="19-posteriors.html#sec-credible-interval-levels" class="quarto-xref"><span>Section 20.4.4</span></a> in Ch. 19</td>
+</tr>
+<tr class="even">
+<td><strong>B.2</strong></td>
+<td><code>clean_data()</code> diagonal check</td>
+<td>Chs. 1, 5, 30, and 31 all explain that the archive’s <code>0.5*np.eye(n)</code> is wrong and fires a spurious warning on every valid antisymmetric input; the library’s <code>np.eye(n)</code> is the mathematically correct version</td>
+<td>Archive at <code>drrank.py:33-37</code> uses <code>p_ij + 0.5*np.eye(n)</code> and <code>np.allclose</code> with default tolerances, so diagonal mismatch = 0.5 fails on every run; the pip-installable library uses <code>np.eye(n)</code> correctly</td>
+<td>Not discussed</td>
+<td style="text-align: center;"><strong>Resolved</strong> — archive warning is cosmetic, output unaffected, and the explanation is uniform across Chs. 1, 5, 30, and 31. See <a href="05-drrank-package.html#sec-clean-data" class="quarto-xref"><span>Section 6.4.1</span></a> (Ch. 5) and <a href="30-drrank-api.html#sec-api-clean-data" class="quarto-xref"><span>Section 31.2.1</span></a> (Ch. 30) for the canonical derivation</td>
+</tr>
+<tr class="odd">
+<td><strong>B.3</strong></td>
+<td><code>grades_lamb1</code> as complete ordering</td>
+<td>Chs. 4, 5, 21, 22, and 23 describe <span class="math inline">\(\lambda = 1\)</span> as the <strong>finest</strong> grade assignment the optimizer returns, not as a guaranteed permutation</td>
+<td>Race baseline: 97 unique values for 97 firms; gender baseline: <strong>96</strong> unique values for 97 firms (one pair tied even at <span class="math inline">\(\lambda = 1\)</span>)</td>
+<td><code>aer_v3.tex:251-257</code> warns that transitivity constraints can force ties at <span class="math inline">\(\lambda = 1\)</span></td>
+<td style="text-align: center;"><strong>Resolved</strong> — the entire warmstart description references the empirical 96-vs-97 contrast and the paper’s explicit warning. See <a href="A-machine-checked-facts.html#sec-appendix-a5" class="quarto-xref"><span>Section 33.6</span></a> for the exact counts</td>
+</tr>
+<tr class="even">
+<td><strong>B.4</strong></td>
+<td>Bartlett citation for VST</td>
+<td>Ch. 7 cites <code>@Bartlett1947</code> (“The Use of Transformations,” <em>Biometrics</em> 3(1))</td>
+<td>N/A (bibliographic choice)</td>
+<td><code>bibfile.bib:181-189</code> in the arXiv source cites <code>bartlett1936square</code> (the 1936 square-root paper); the companion cites the 1947 general-transformations paper that generalizes it</td>
+<td style="text-align: center;"><strong>Documented</strong> — bibliographically distinct but mathematically equivalent references; Ch. 7 includes an explicit note acknowledging both</td>
+</tr>
+<tr class="odd">
+<td><strong>B.5</strong></td>
+<td>Ch. 26 studentization formula — race vs.&nbsp;gender denominator</td>
+<td>Ch. 26 transcribes the Stata script faithfully: race uses <code>est^(2*beta)</code> in the denominator, gender uses <code>se^(2*beta)</code></td>
+<td>The underlying <code>dependence_diagnostics.do</code> script itself has this asymmetry — it is not a transcription error in the companion</td>
+<td>The paper’s Appendix F describes a single studentization formula symmetric across race and gender; it does not flag the code-level asymmetry</td>
+<td style="text-align: center;"><strong>Documented</strong> — faithful transcription; the asymmetry belongs to the archive, and Ch. 26 flags it in a “Code vs.&nbsp;theory” callout</td>
+</tr>
+<tr class="even">
+<td><strong>B.6</strong></td>
+<td>Grade direction (paper ordinal notation vs.&nbsp;archive exported labels)</td>
+<td>Chs. 4 and 5 document <span class="math inline">\(d_i^* = 1 + \sum_j d_{ji}^*\)</span> as the paper-style ordinal notation, and document the code-level computation as <span class="math inline">\(S_i = \sum_j D_{ij}\)</span> (note the index order: <code>obs_idx = i</code> is the <strong>first</strong> tuple element, so the sum is over the <strong>second</strong> index <span class="math inline">\(j\)</span>); the exported <code>grades_lamb*</code> columns are produced from <span class="math inline">\(S_i\)</span> via <code>rank(..., ascending=False)</code></td>
+<td><code>drrank.py:182-186</code> assigns grade 1 to the firm (or name) with the largest <span class="math inline">\(\sum_j D_{ij}\)</span>. Note: <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are independent Gurobi variables, so <span class="math inline">\(\sum_j D_{ij} \neq \sum_j D_{ji}\)</span> in general</td>
+<td>The paper uses the ordinal notation consistently; it does not discuss the exported-label direction</td>
+<td style="text-align: center;"><strong>Resolved</strong> — documented in <a href="04-optimization-social-choice.html#sec-notation-vs-csv" class="quarto-xref"><span>Section 5.2.5</span></a> (Ch. 4), cross-referenced from Chs. 5, 9, 10</td>
+</tr>
+<tr class="odd">
+<td><strong>B.7</strong></td>
+<td>Python two-level industry-effects support</td>
+<td>Chs. 16, 19 explicitly scope the Python implementation to the one-level analytical posterior only; the two-level simulation-based posterior is Matlab-only</td>
+<td><code>drrank_prior.py</code> has no group-handling machinery; <code>drrank_distribution.py:241-340</code> implements only the one-level analytical posterior; the two-level simulation-based posterior lives only in <code>get_posteriors.m:71-203</code></td>
+<td>The paper does not claim Python support for two-level; it attributes industry-effects estimation to Matlab throughout</td>
+<td style="text-align: center;"><strong>Resolved</strong> — a “Scope of the Python implementation” callout in Ch. 19 makes this explicit</td>
+</tr>
+<tr class="even">
+<td><strong>B.8</strong></td>
+<td>97 vs.&nbsp;96 firm count in <code>theta_estimates_matlab_*.csv</code></td>
+<td>Ch. 1 states 97 rows per file, matching the headered counterparts</td>
+<td>All four <code>theta_estimates_matlab_*.csv</code> files contain <strong>97 data rows</strong> (same 97 firms as the headered counterparts); the files are headerless because Stata wrote them with <code>outsheet ..., nonames</code></td>
+<td>Not discussed</td>
+<td style="text-align: center;"><strong>Resolved</strong> — Ch. 1 contains an updated callout and data table; see <a href="A-machine-checked-facts.html#sec-appendix-a4" class="quarto-xref"><span>Section 33.5</span></a></td>
+</tr>
+<tr class="odd">
+<td><strong>B.9</strong></td>
+<td>Ch. 9 loss formula</td>
+<td>Ch. 9 displays the Bayes-risk form <span class="math inline">\((1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}\)</span> and cross-references <code>@eq-bayes-risk</code> in Ch. 3</td>
+<td><code>drrank.py:112-119</code> implements the Bayes-risk objective <code>(1-λ)·dp - λ·tau</code> with <code>dp()</code> and <code>tau()</code> defined in <code>drrank_loss.py</code></td>
+<td>The paper derives the Bayes-risk form in Section III (Equation 3; the integer-program objective it is recast into is Equation 5)</td>
+<td style="text-align: center;"><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B.10</strong></td>
+<td><code>power</code> parameter semantics</td>
+<td>Ch. 9 documents <code>power=0</code> as the binary baseline (used by the names pipeline), <code>power=1</code> as absolute-gap weighted, and <code>power=2</code> as square-weighted, matching the library docstring</td>
+<td><code>drrank_distribution.py:288-300</code> documents <code>power=1</code> as absolute-gap weighted and <code>power=2</code> as square-weighted; <code>power=0</code> is the binary baseline used by the names pipeline</td>
+<td>Not discussed (the paper speaks in terms of the mathematical variant, not the code argument)</td>
+<td style="text-align: center;"><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B.11</strong></td>
+<td>Names “perfect separation” claim</td>
+<td>Chs. 6, 9, 10, 11 say the <span class="math inline">\(\lambda = 0.25\)</span> grades are <em>strongly aligned with</em> race but do not perfectly separate Black and White names; 21 names cross the boundary</td>
+<td><code>dump/ranking_names.csv</code> merged with <code>data/theta_names_estimates.csv</code>: Grade 1 has 35 White + 18 Black; Grade 2 has 3 White + 20 Black (21 crossover names)</td>
+<td>The paper says grades “strongly” predict race, are “extremely correlated” with it, “with little error” — <strong>not</strong> an exact partition</td>
+<td style="text-align: center;"><strong>Resolved</strong> — exact cross-tabs appear in Chs. 6, 9, 10, 11; see <a href="A-machine-checked-facts.html#sec-appendix-a2" class="quarto-xref"><span>Section 33.3</span></a></td>
+</tr>
+<tr class="even">
+<td><strong>B.12</strong></td>
+<td><span class="math inline">\(\lambda\)</span> direction in overview chapters</td>
+<td>Chs. 2, 6, 21 state that higher <span class="math inline">\(\lambda\)</span> produces <strong>more, finer</strong> grade tiers (not fewer)</td>
+<td>Empirically, names data: <span class="math inline">\(\lambda = 0 \to 1\)</span> grade, <span class="math inline">\(\lambda = 0.25 \to 2\)</span>, <span class="math inline">\(\lambda = 0.5 \to 4\)</span>, <span class="math inline">\(\lambda = 1 \to 76\)</span> (more grades at higher <span class="math inline">\(\lambda\)</span>)</td>
+<td>The paper’s Equation 3 (the Bayes risk) makes the direction unambiguous: higher <span class="math inline">\(\lambda\)</span> increases the weight on <span class="math inline">\(\bar{\tau}\)</span>, incentivizing finer rankings</td>
+<td style="text-align: center;"><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B.13</strong></td>
+<td>MC posterior simulation draws</td>
+<td>Ch. 28 describes the two branches explicitly: <code>group_fx=1, simulate=1</code> uses 10 million simulated draws; <code>group_fx=0, simulate=0</code> is fully analytic</td>
+<td>Only the two-level industry-effects branch (<code>get_posteriors.m:71-203</code>) uses simulated draws; the one-level branch (<code>get_posteriors.m:22-67</code>) is fully analytic</td>
+<td>Not discussed in detail</td>
+<td style="text-align: center;"><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B.14</strong></td>
+<td><span class="math inline">\(\bar\tau = 1 - 2\cdot\text{DR}\)</span> identity (discordance rate)</td>
+<td>Ch. 29 states the identity holds only for strict complete orderings with no ties, and explains that the MC procedure at <span class="math inline">\(\lambda = 0.25\)</span> produces coarse grades with ties so the identity does not apply directly</td>
+<td>The identity holds only for strict complete orderings with no ties; the MC procedure at <span class="math inline">\(\lambda = 0.25\)</span> produces coarse grades (2–4 groups) with ties, so it does <strong>not</strong> hold there</td>
+<td>Not discussed</td>
+<td style="text-align: center;"><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B.15</strong></td>
+<td><code>table2.csv</code> column-label swap (<code>njobs</code>/<code>napps</code>)</td>
+<td>Ch. 27 reports applications <span class="math inline">\(= 78{,}910\)</span> and jobs <span class="math inline">\(= 10{,}453\)</span>, reading the two counts <strong>positionally</strong> (<code>krw_table2_napps()</code> / <code>krw_table2_njobs()</code>) precisely because the shipped column labels are swapped</td>
+<td><code>sumstats.do:50-51</code> writes <code>tables/table2.csv</code> with its <code>njobs</code> and <code>napps</code> headers swapped relative to their contents: the column labelled <code>njobs</code> holds the 78,910 applications and the column labelled <code>napps</code> holds the 10,453 jobs. <code>tableF3.csv</code> re-swaps to correct labels and <code>theta_estimates_race.csv</code> is correctly labelled, so the hazard is confined to <code>table2.csv</code></td>
+<td>The paper’s Table 2 reports 78,910 applications and 10,453 jobs (97-firm sample) without noting the label swap</td>
+<td style="text-align: center;"><strong>Resolved</strong> — the render-time checks read by position; see the “Column-label hazard” callout at <a href="27-firms-verification.html#sec-table2-verification" class="quarto-xref"><span>Section 28.2</span></a> (Ch. 27)</td>
+</tr>
+<tr class="even">
+<td><strong>B.16</strong></td>
+<td>Black Female Wald statistic — archive vs.&nbsp;published Table 1</td>
+<td>Ch. 11 reports the archive value <span class="math inline">\(21.86\)</span> (<span class="math inline">\(\chi^2(18)\)</span>, upper-tail <span class="math inline">\(p = 0.238 \approx 0.24\)</span>) as the self-consistent figure and flags the published <span class="math inline">\(21.2\)</span> as a likely transcription error</td>
+<td>The archive’s names within-group homogeneity Wald test outputs <span class="math inline">\(21.86\)</span>, whose p-value <span class="math inline">\(0.238\)</span> rounds to the <span class="math inline">\(0.24\)</span> the paper itself reports</td>
+<td><span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> Table 1 prints <span class="math inline">\(21.2\)</span> for the Black Female Wald statistic; that value implies <span class="math inline">\(p \approx 0.27\)</span>, which is inconsistent with the paper’s own reported <span class="math inline">\(p = 0.24\)</span></td>
+<td style="text-align: center;"><strong>Documented</strong> — likely published typo; the replication is internally self-consistent and the substantive conclusion (no group rejects within-group name homogeneity at the <span class="math inline">\(0.05\)</span> level) is unaffected. The render-time check at <a href="11-names-verification.html#sec-table1-verification" class="quarto-xref"><span>Section 12.2</span></a> (Ch. 11) records this as the single non-matching cell</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="sec-appendix-b-internal" class="level2" data-number="34.3">
+<h2 data-number="34.3" class="anchored" data-anchor-id="sec-appendix-b-internal"><span class="header-section-number">34.3</span> Internal inconsistencies introduced by the companion’s own infrastructure</h2>
+<p>This subsection logs cases where a correction infrastructure inside the companion — a “machine-checked” appendix, a “canonical” notation callout, a sync-pass — ended up encoding its own error. These entries exist because the ordinary discrepancy register (archive vs.&nbsp;paper vs.&nbsp;companion) can miss self-inflicted drift where the companion simply contradicts itself. Future edits should add to this subsection whenever a “fix” turns out to itself be wrong.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 12%">
+<col style="width: 29%">
+<col style="width: 38%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Topic</th>
+<th>What went wrong</th>
+<th>How it was corrected</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>B-int.1</strong></td>
+<td>Appendix A.2b aggregated raw inputs as posteriors</td>
+<td>An earlier R chunk aggregated <code>cbind(p, vst)</code> from <code>data/theta_names_estimates.csv</code> (the <strong>raw, unshrunken</strong> inputs) but labelled the result as “Mean posterior contact rate / arcsine.” A subsequent check computed the actual posterior values from <code>dump/ranking_names.csv</code> (<code>pmean</code>, <code>pmean_trans</code>) and found the discrepancy.</td>
+<td>The current chunk reads the actual posterior columns from <code>dump/ranking_names.csv</code>. While doing so, the companion also discovered (and documents) that the archive’s column <strong>names are misleading</strong>: <code>pmean_trans</code> is on the <strong>probability</strong> scale (matching raw <code>p</code>, ~0.25) and <code>pmean</code> is on the <strong>arcsine</strong> scale (matching raw <code>vst</code>, ~0.5). The R chunk uses the columns in that order, the labels were corrected, and the numerical posteriors (Grade 1: <span class="math inline">\(p = 0.244\)</span>, <span class="math inline">\(\theta = 0.516\)</span>; Grade 2: <span class="math inline">\(p = 0.231\)</span>, <span class="math inline">\(\theta = 0.501\)</span>) propagated to Chs. 4, 9, 10.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B-int.2</strong></td>
+<td>Ch. 4 canonical notation callout used <span class="math inline">\(\sum_j d_{ji}^*\)</span> but the code computes <span class="math inline">\(\sum_j D_{ij}\)</span></td>
+<td>The earlier version of the callout (intended as the “single source of truth” for grade direction) wrote the sum with the indices in the order <span class="math inline">\(D_{ji}\)</span>, which is the paper’s ordinal notation. The actual code (<code>drrank.py:182-186</code>) computes <code>df.groupby('obs_idx').D_ij.sum()</code> with <code>obs_idx = i</code> (the <strong>first</strong> tuple element), so the sum is mathematically <span class="math inline">\(\sum_j D_{ij}\)</span> — the second index is the dummy. Because <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are independent Gurobi binaries, the two sums are different, so the older callout was technically wrong. The same wrong notation had propagated to Ch. 5, Appendix A.3 caption, and Appendix B.6.</td>
+<td>The Ch. 4 callout is rewritten into three explicitly separated objects (Object 1: paper notation, Object 2: code-level <span class="math inline">\(\sum_j D_{ij}\)</span>, Object 3: exported <code>grades_lamb*</code> ranks) with an explicit warning that <span class="math inline">\(D_{ij}\)</span> and <span class="math inline">\(D_{ji}\)</span> are independent Gurobi variables. The wrong index order was removed from Ch. 5, Appendix A.3, and Appendix B.6. The callout also adds a “Style rules” subsection that bans “beats / wins / dominates” language and forbids chapter-local re-derivation of the notation.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B-int.3</strong></td>
+<td>Ch. 1 / Ch. 31 told an inverted <code>clean_data()</code> story that contradicted Chs. 5 and 30</td>
+<td>An earlier pass had corrected the <code>clean_data()</code> callouts in Chs. 5 and 30 but did not propagate the fix to the front matter (Ch. 1) or the conclusion (Ch. 31). Ch. 1 still said “the library version flags valid archive matrices as suspicious,” and Ch. 31 still labelled <code>clean_data()</code> as “a bug in the DRrank library.” This was a self-contradiction inside the same book.</td>
+<td>Both Ch. 1 (<code>@tbl-drrank-versions</code> row plus the prose paragraph at line 327) and Ch. 31 (lesson item 4) were rewritten to match the Ch. 5 / Ch. 30 explanation: the <strong>library</strong> is mathematically correct, the <strong>archive</strong> is wrong but inconsequential because outputs are unaffected.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B-int.4</strong></td>
+<td>Ch. 27 Table 3 had garbled standard errors and reversed <span class="math inline">\(\sigma_\eta\)</span>/<span class="math inline">\(\sigma_\xi\)</span> labels</td>
+<td>An earlier static edition of the Table 3 verification transcribed the GMM standard errors in a garbled layout and labelled <span class="math inline">\(\sigma_\eta\)</span> as the within-industry SD and <span class="math inline">\(\sigma_\xi\)</span> as the between-industry SD — the reverse of the paper’s hierarchical decomposition <span class="math inline">\(v_i = \eta_{k(i)}\xi_i\)</span>, in which <span class="math inline">\(\eta\)</span> indexes the industry <span class="math inline">\(k(i)\)</span> and <span class="math inline">\(\xi\)</span> the firm within it.</td>
+<td>Table 3 was rebuilt as render-time positional reads of <code>tables/table3.csv</code> (<code>t3[row, col]</code>), recomputing every estimate and standard error from the shipped artifact; the <span class="math inline">\(\sigma_\eta\)</span> (between-industry) / <span class="math inline">\(\sigma_\xi\)</span> (within-industry) labels were corrected to match the decomposition. See <a href="27-firms-verification.html#sec-table3-verification" class="quarto-xref"><span>Section 28.3</span></a>.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B-int.5</strong></td>
+<td>Ch. 27 race industry-effects grade counts mis-stated as 2/25/56/14; gender counts left as solver-dependent placeholders</td>
+<td>An earlier static grade-count table reported the race industry-effects per-grade firm counts as 2/25/56/14 and described the gender specifications’ counts as solver-indeterminate placeholders.</td>
+<td>The table now tabulates per-grade counts at render time from the shipped <code>dump/ranking_results_*</code> grade columns, giving race industry-effects counts of 9/17/60/11 and concrete (non-placeholder) gender counts; what is robust to solver choice is the <strong>number</strong> of distinct grades (3/4/4/5), which is reported as such. See <a href="27-firms-verification.html#tbl-grade-counts" class="quarto-xref">Table&nbsp;<span>28.8</span></a>.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B-int.6</strong></td>
+<td>Ch. 14 misattributed the minimized GMM objective to <code>gmm_obj.m</code> / <code>get_moments.m</code></td>
+<td>An earlier version of Ch. 14 presented <code>gmm_obj.m</code> (the scalar <span class="math inline">\(J = N\,g'Wg\)</span>) and/or <code>get_moments.m</code> (a bias-corrected mean/SD helper) as the function the GMM optimizer minimizes. In the archive both are <strong>uncalled</strong>: the estimator minimizes the weighted moment vector <span class="math inline">\(W\bar g\)</span> returned by <code>moment_conditions_w.m</code> via <code>lsqnonlin</code> in <code>estimate_lsqnonlin.m</code>, and starting values are hardcoded at <code>estimate_lsqnonlin.m:65,67</code> (or random at :75) rather than seeded from <code>get_moments.m</code>.</td>
+<td>Ch. 14 now names <code>moment_conditions_w.m</code> as the actually-minimized objective and labels <code>gmm_obj.m</code> / <code>get_moments.m</code> as shipped-but-uncalled illustrations. See <a href="14-precision-dependence.html#sec-gmm-obj-code" class="quarto-xref"><span>Section 15.7</span></a> and <a href="14-precision-dependence.html#sec-get-moments-code" class="quarto-xref"><span>Section 15.8</span></a>.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B-int.7</strong></td>
+<td>Published Online Appendix lettering and precision-dependence equation map drift</td>
+<td>An earlier draft used a stale Online Appendix map in the preface and several chapters: log-spline theory was labelled Appendix C, posterior computation and between-grade variance Appendix B/B.2, and square-weighted loss Appendix D/D.1. Chapter 14 also labelled the precision-dependence model as Eq. (9) and the four individual moments as Eq. (10).</td>
+<td>The published Online Appendix map is now enforced: weighted loss = Online Appendix A; proposition proofs = B; posteriors and between-grade variance = C/C.2; hierarchical log-spline = D; Monte Carlo = E; additional figures/tables = F. Ch. 14 now maps the precision model to Eq. (8), the four moments to Eq. (9), and the industry additions to Eq. (10).</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="even">
+<td><strong>B-int.8</strong></td>
+<td>Ch. 19 same-industry likelihood and Python posterior API prose</td>
+<td>Ch. 19 described the two-level same-industry override <code>L_ij=L(i,:)'</code> as using “firm i’s likelihood alone,” even though <code>get_posteriors.m</code> first computes an industry-block likelihood and copies it to every firm in that industry. The same chapter also displayed a compact free-function <code>compute_posteriors(theta_hat, se, ...)</code> block without marking it as schematic.</td>
+<td>Ch. 19 now explains that same-industry pairs use the shared copied industry likelihood once and that multiplying the copied rows would square the same evidence. The quoted Matlab block was completed with the missing <code>xi</code>, <code>psi</code>, and <code>s_bar</code> extraction lines. The compact Python block is now labelled as a schematic one-level update and names the actual archive methods.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B-int.9</strong></td>
+<td>Ch. 27 producer-script provenance table named stale or nonexistent writers</td>
+<td>The Ch. 27 verification scope table identified Table 2/F3 as produced by <code>generate_estimates.do</code>, Table 3/F4 by <code>estimate_gmm.m</code>, and F5/F6 by <code>grade_optimization.py</code> / <code>generate_figures.py</code>, although the artifact map and shipped scripts show different final writers.</td>
+<td>Ch. 27 now distinguishes upstream estimates from final table writers: Table 2/F3 are written by <code>sumstats.do</code>, Table 3/F4 by <code>decons.m</code>, and F5/F6 by <code>print_results.do</code>, with upstream ranking dumps from the grading pipeline.</td>
+<td><strong>Resolved</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="sec-appendix-b-notes" class="level2" data-number="34.4">
+<h2 data-number="34.4" class="anchored" data-anchor-id="sec-appendix-b-notes"><span class="header-section-number">34.4</span> Notes</h2>
+<ul>
+<li>Entries <strong>B.1, B.4, B.5, B.16</strong> remain in a “Documented” state rather than “Resolved” because the underlying discrepancy is real and cannot be reconciled by the companion — either the archive is internally inconsistent (B.1), or the paper’s bibliography and the companion’s deliberately diverge (B.4), or the archive code is faithful to itself but asymmetric between two branches (B.5), or the published table prints a value that contradicts the paper’s own reported p-value (B.16). In each case, the companion’s job is to document the mismatch, not to silently paper over it.</li>
+<li>Entries <strong>B.2, B.3, B.6–B.14</strong> all correspond to drafting errors in earlier passes of the companion that have since been corrected; they are kept in the register so that readers who encounter pre-corrected copies elsewhere can cross-check the current explanation. Entry <strong>B.15</strong> is an archive-side column-label swap (not a companion error); it is marked “Resolved” because the render-time checks read the affected counts positionally rather than by header.</li>
+<li>The <strong>internal-inconsistency</strong> subsection at <code>@sec-appendix-b-internal</code> tracks self-inflicted drift introduced by the companion’s own correction infrastructure. Entries <strong>B-int.4–B-int.6</strong> were added when converting static transcriptions to render-time checks surfaced earlier drafting errors (garbled Table 3 SEs and reversed <span class="math inline">\(\sigma_\eta\)</span>/<span class="math inline">\(\sigma_\xi\)</span> labels; mis-stated race industry grade counts; a mis-attributed GMM objective). Entries <strong>B-int.7–B-int.9</strong> were added in a later correction pass to record corrected appendix/equation references, Ch. 19 posterior prose/API drift, and Ch. 27 provenance drift. Further such cases would be added here as they are discovered.</li>
+<li>Readers who find additional discrepancies should add rows here following the same format.</li>
+</ul>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A-machine-checked-facts.html" class="pagination-link" aria-label="Appendix A — Machine-checked Facts">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Appendix B — Discrepancy Register"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Purpose {#sec-appendix-b-purpose}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>This register lists points at which the **companion book's claim**, the **replication archive's behavior**, and the **published paper's statement** do not perfectly align. Each row documents what the companion says, what the archive actually does, what the paper says (when it speaks to the same issue), and whether the item is currently resolved or still open.</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>The register serves four purposes:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Transparency**: readers should never be surprised by a silent mismatch between the companion's prose and the saved archive outputs.</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Audit trail**: every time the archive is updated or the paper's prose is re-read, the register is the single place to check for drift.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Prevention**: the act of maintaining the register forces every future edit to decide explicitly whether a newly found discrepancy is a bug, a documentation gap, or a deliberate simplification.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Internal-inconsistency tracking**: discrepancies introduced by the companion's own correction infrastructure --- for example, a "machine-checked" appendix that turned out to read the wrong column, or a canonical notation callout that propagated a wrong index order --- are logged in their own subsection (<span class="in">`@sec-appendix-b-internal`</span>) so that the register catches the kind of self-inflicted error that a single sweep is most likely to miss.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>For the companion's release history, see <span class="in">`CHANGELOG.md`</span> at the repository root.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## Active entries {#sec-appendix-b-active}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> # <span class="pp">|</span> Topic <span class="pp">|</span> Companion claim <span class="pp">|</span> Archive behavior <span class="pp">|</span> Paper statement <span class="pp">|</span> Status <span class="pp">|</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|-------|-----------------|------------------|-----------------|:------:|</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.1** | Credible interval level | Captions in Chs. 22--24 say "95% credible intervals" (following paper convention); the prose in Chs. 23 and 27 describes the shipped baseline `lci`/`uci` columns as 5/95 percentiles (90% nominal) | One-level Matlab path: 90% (5%/95%); two-level simulated Matlab: 95% (2.5%/97.5%); Python: 95% (`alpha=0.05` default) | The paper labels figure intervals as 95% uniformly | **Documented, not reconciled** --- archive inconsistency is real and the companion exposes it via @sec-credible-interval-levels in Ch. 19 <span class="pp">|</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.2** | `clean_data()` diagonal check | Chs. 1, 5, 30, and 31 all explain that the archive's `0.5*np.eye(n)` is wrong and fires a spurious warning on every valid antisymmetric input; the library's `np.eye(n)` is the mathematically correct version | Archive at `drrank.py:33-37` uses `p_ij + 0.5*np.eye(n)` and `np.allclose` with default tolerances, so diagonal mismatch = 0.5 fails on every run; the pip-installable library uses `np.eye(n)` correctly | Not discussed | **Resolved** --- archive warning is cosmetic, output unaffected, and the explanation is uniform across Chs. 1, 5, 30, and 31. See @sec-clean-data (Ch. 5) and @sec-api-clean-data (Ch. 30) for the canonical derivation <span class="pp">|</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.3** | `grades_lamb1` as complete ordering | Chs. 4, 5, 21, 22, and 23 describe $\lambda = 1$ as the **finest** grade assignment the optimizer returns, not as a guaranteed permutation | Race baseline: 97 unique values for 97 firms; gender baseline: **96** unique values for 97 firms (one pair tied even at $\lambda = 1$) | `aer_v3.tex:251-257` warns that transitivity constraints can force ties at $\lambda = 1$ | **Resolved** --- the entire warmstart description references the empirical 96-vs-97 contrast and the paper's explicit warning. See @sec-appendix-a5 for the exact counts <span class="pp">|</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.4** | Bartlett citation for VST | Ch. 7 cites `@Bartlett1947` ("The Use of Transformations," *Biometrics* 3(1)) | N/A (bibliographic choice) | `bibfile.bib:181-189` in the arXiv source cites `bartlett1936square` (the 1936 square-root paper); the companion cites the 1947 general-transformations paper that generalizes it | **Documented** --- bibliographically distinct but mathematically equivalent references; Ch. 7 includes an explicit note acknowledging both <span class="pp">|</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.5** | Ch. 26 studentization formula --- race vs. gender denominator | Ch. 26 transcribes the Stata script faithfully: race uses `est^(2*beta)` in the denominator, gender uses `se^(2*beta)` | The underlying `dependence_diagnostics.do` script itself has this asymmetry --- it is not a transcription error in the companion | The paper's Appendix F describes a single studentization formula symmetric across race and gender; it does not flag the code-level asymmetry | **Documented** --- faithful transcription; the asymmetry belongs to the archive, and Ch. 26 flags it in a "Code vs. theory" callout <span class="pp">|</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.6** | Grade direction (paper ordinal notation vs. archive exported labels) | Chs. 4 and 5 document $d_i^* = 1 + \sum_j d_{ji}^*$ as the paper-style ordinal notation, and document the code-level computation as $S_i = \sum_j D_{ij}$ (note the index order: `obs_idx = i` is the **first** tuple element, so the sum is over the **second** index $j$); the exported `grades_lamb*` columns are produced from $S_i$ via `rank(..., ascending=False)` | `drrank.py:182-186` assigns grade 1 to the firm (or name) with the largest $\sum_j D_{ij}$. Note: $D_{ij}$ and $D_{ji}$ are independent Gurobi variables, so $\sum_j D_{ij} \neq \sum_j D_{ji}$ in general | The paper uses the ordinal notation consistently; it does not discuss the exported-label direction | **Resolved** --- documented in @sec-notation-vs-csv (Ch. 4), cross-referenced from Chs. 5, 9, 10 <span class="pp">|</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.7** | Python two-level industry-effects support | Chs. 16, 19 explicitly scope the Python implementation to the one-level analytical posterior only; the two-level simulation-based posterior is Matlab-only | `drrank_prior.py` has no group-handling machinery; `drrank_distribution.py:241-340` implements only the one-level analytical posterior; the two-level simulation-based posterior lives only in `get_posteriors.m:71-203` | The paper does not claim Python support for two-level; it attributes industry-effects estimation to Matlab throughout | **Resolved** --- a "Scope of the Python implementation" callout in Ch. 19 makes this explicit <span class="pp">|</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.8** | 97 vs. 96 firm count in `theta_estimates_matlab_*.csv` | Ch. 1 states 97 rows per file, matching the headered counterparts | All four `theta_estimates_matlab_*.csv` files contain **97 data rows** (same 97 firms as the headered counterparts); the files are headerless because Stata wrote them with `outsheet ..., nonames` | Not discussed | **Resolved** --- Ch. 1 contains an updated callout and data table; see @sec-appendix-a4 <span class="pp">|</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.9** | Ch. 9 loss formula | Ch. 9 displays the Bayes-risk form $(1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}$ and cross-references `@eq-bayes-risk` in Ch. 3 | `drrank.py:112-119` implements the Bayes-risk objective `(1-λ)·dp - λ·tau` with `dp()` and `tau()` defined in `drrank_loss.py` | The paper derives the Bayes-risk form in Section III (Equation 3; the integer-program objective it is recast into is Equation 5) | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.10** | `power` parameter semantics | Ch. 9 documents `power=0` as the binary baseline (used by the names pipeline), `power=1` as absolute-gap weighted, and `power=2` as square-weighted, matching the library docstring | `drrank_distribution.py:288-300` documents `power=1` as absolute-gap weighted and `power=2` as square-weighted; `power=0` is the binary baseline used by the names pipeline | Not discussed (the paper speaks in terms of the mathematical variant, not the code argument) | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.11** | Names "perfect separation" claim | Chs. 6, 9, 10, 11 say the $\lambda = 0.25$ grades are *strongly aligned with* race but do not perfectly separate Black and White names; 21 names cross the boundary | `dump/ranking_names.csv` merged with `data/theta_names_estimates.csv`: Grade 1 has 35 White + 18 Black; Grade 2 has 3 White + 20 Black (21 crossover names) | The paper says grades "strongly" predict race, are "extremely correlated" with it, "with little error" --- **not** an exact partition | **Resolved** --- exact cross-tabs appear in Chs. 6, 9, 10, 11; see @sec-appendix-a2 <span class="pp">|</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.12** | $\lambda$ direction in overview chapters | Chs. 2, 6, 21 state that higher $\lambda$ produces **more, finer** grade tiers (not fewer) | Empirically, names data: $\lambda = 0 \to 1$ grade, $\lambda = 0.25 \to 2$, $\lambda = 0.5 \to 4$, $\lambda = 1 \to 76$ (more grades at higher $\lambda$) | The paper's Equation 3 (the Bayes risk) makes the direction unambiguous: higher $\lambda$ increases the weight on $\bar{\tau}$, incentivizing finer rankings | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.13** | MC posterior simulation draws | Ch. 28 describes the two branches explicitly: `group_fx=1, simulate=1` uses 10 million simulated draws; `group_fx=0, simulate=0` is fully analytic | Only the two-level industry-effects branch (`get_posteriors.m:71-203`) uses simulated draws; the one-level branch (`get_posteriors.m:22-67`) is fully analytic | Not discussed in detail | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.14** | $\bar\tau = 1 - 2\cdot\text{DR}$ identity (discordance rate) | Ch. 29 states the identity holds only for strict complete orderings with no ties, and explains that the MC procedure at $\lambda = 0.25$ produces coarse grades with ties so the identity does not apply directly | The identity holds only for strict complete orderings with no ties; the MC procedure at $\lambda = 0.25$ produces coarse grades (2--4 groups) with ties, so it does **not** hold there | Not discussed | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.15** | `table2.csv` column-label swap (`njobs`/`napps`) | Ch. 27 reports applications $= 78{,}910$ and jobs $= 10{,}453$, reading the two counts **positionally** (`krw_table2_napps()` / `krw_table2_njobs()`) precisely because the shipped column labels are swapped | `sumstats.do:50-51` writes `tables/table2.csv` with its `njobs` and `napps` headers swapped relative to their contents: the column labelled `njobs` holds the 78,910 applications and the column labelled `napps` holds the 10,453 jobs. `tableF3.csv` re-swaps to correct labels and `theta_estimates_race.csv` is correctly labelled, so the hazard is confined to `table2.csv` | The paper's Table 2 reports 78,910 applications and 10,453 jobs (97-firm sample) without noting the label swap | **Resolved** --- the render-time checks read by position; see the "Column-label hazard" callout at @sec-table2-verification (Ch. 27) <span class="pp">|</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B.16** | Black Female Wald statistic --- archive vs. published Table 1 | Ch. 11 reports the archive value $21.86$ ($\chi^2(18)$, upper-tail $p = 0.238 \approx 0.24$) as the self-consistent figure and flags the published $21.2$ as a likely transcription error | The archive's names within-group homogeneity Wald test outputs $21.86$, whose p-value $0.238$ rounds to the $0.24$ the paper itself reports | @KRW2024 Table 1 prints $21.2$ for the Black Female Wald statistic; that value implies $p \approx 0.27$, which is inconsistent with the paper's own reported $p = 0.24$ | **Documented** --- likely published typo; the replication is internally self-consistent and the substantive conclusion (no group rejects within-group name homogeneity at the $0.05$ level) is unaffected. The render-time check at @sec-table1-verification (Ch. 11) records this as the single non-matching cell <span class="pp">|</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## Internal inconsistencies introduced by the companion's own infrastructure {#sec-appendix-b-internal}</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>This subsection logs cases where a correction infrastructure inside the companion --- a "machine-checked" appendix, a "canonical" notation callout, a sync-pass --- ended up encoding its own error. These entries exist because the ordinary discrepancy register (archive vs. paper vs. companion) can miss self-inflicted drift where the companion simply contradicts itself. Future edits should add to this subsection whenever a "fix" turns out to itself be wrong.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> # <span class="pp">|</span> Topic <span class="pp">|</span> What went wrong <span class="pp">|</span> How it was corrected <span class="pp">|</span> Status <span class="pp">|</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|-------|-----------------|----------------------|--------|</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.1** | Appendix A.2b aggregated raw inputs as posteriors | An earlier R chunk aggregated `cbind(p, vst)` from `data/theta_names_estimates.csv` (the **raw, unshrunken** inputs) but labelled the result as "Mean posterior contact rate / arcsine." A subsequent check computed the actual posterior values from `dump/ranking_names.csv` (`pmean`, `pmean_trans`) and found the discrepancy. | The current chunk reads the actual posterior columns from `dump/ranking_names.csv`. While doing so, the companion also discovered (and documents) that the archive's column **names are misleading**: `pmean_trans` is on the **probability** scale (matching raw `p`, ~0.25) and `pmean` is on the **arcsine** scale (matching raw `vst`, ~0.5). The R chunk uses the columns in that order, the labels were corrected, and the numerical posteriors (Grade 1: $p = 0.244$, $\theta = 0.516$; Grade 2: $p = 0.231$, $\theta = 0.501$) propagated to Chs. 4, 9, 10. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.2** | Ch. 4 canonical notation callout used $\sum_j d_{ji}^*$ but the code computes $\sum_j D_{ij}$ | The earlier version of the callout (intended as the "single source of truth" for grade direction) wrote the sum with the indices in the order $D_{ji}$, which is the paper's ordinal notation. The actual code (`drrank.py:182-186`) computes `df.groupby('obs_idx').D_ij.sum()` with `obs_idx = i` (the **first** tuple element), so the sum is mathematically $\sum_j D_{ij}$ --- the second index is the dummy. Because $D_{ij}$ and $D_{ji}$ are independent Gurobi binaries, the two sums are different, so the older callout was technically wrong. The same wrong notation had propagated to Ch. 5, Appendix A.3 caption, and Appendix B.6. | The Ch. 4 callout is rewritten into three explicitly separated objects (Object 1: paper notation, Object 2: code-level $\sum_j D_{ij}$, Object 3: exported `grades_lamb*` ranks) with an explicit warning that $D_{ij}$ and $D_{ji}$ are independent Gurobi variables. The wrong index order was removed from Ch. 5, Appendix A.3, and Appendix B.6. The callout also adds a "Style rules" subsection that bans "beats / wins / dominates" language and forbids chapter-local re-derivation of the notation. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.3** | Ch. 1 / Ch. 31 told an inverted `clean_data()` story that contradicted Chs. 5 and 30 | An earlier pass had corrected the `clean_data()` callouts in Chs. 5 and 30 but did not propagate the fix to the front matter (Ch. 1) or the conclusion (Ch. 31). Ch. 1 still said "the library version flags valid archive matrices as suspicious," and Ch. 31 still labelled `clean_data()` as "a bug in the DRrank library." This was a self-contradiction inside the same book. | Both Ch. 1 (`@tbl-drrank-versions` row plus the prose paragraph at line 327) and Ch. 31 (lesson item 4) were rewritten to match the Ch. 5 / Ch. 30 explanation: the **library** is mathematically correct, the **archive** is wrong but inconsequential because outputs are unaffected. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.4** | Ch. 27 Table 3 had garbled standard errors and reversed $\sigma_\eta$/$\sigma_\xi$ labels | An earlier static edition of the Table 3 verification transcribed the GMM standard errors in a garbled layout and labelled $\sigma_\eta$ as the within-industry SD and $\sigma_\xi$ as the between-industry SD --- the reverse of the paper's hierarchical decomposition $v_i = \eta_{k(i)}\xi_i$, in which $\eta$ indexes the industry $k(i)$ and $\xi$ the firm within it. | Table 3 was rebuilt as render-time positional reads of `tables/table3.csv` (`t3[row, col]`), recomputing every estimate and standard error from the shipped artifact; the $\sigma_\eta$ (between-industry) / $\sigma_\xi$ (within-industry) labels were corrected to match the decomposition. See @sec-table3-verification. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.5** | Ch. 27 race industry-effects grade counts mis-stated as 2/25/56/14; gender counts left as solver-dependent placeholders | An earlier static grade-count table reported the race industry-effects per-grade firm counts as 2/25/56/14 and described the gender specifications' counts as solver-indeterminate placeholders. | The table now tabulates per-grade counts at render time from the shipped `dump/ranking_results_*` grade columns, giving race industry-effects counts of 9/17/60/11 and concrete (non-placeholder) gender counts; what is robust to solver choice is the **number** of distinct grades (3/4/4/5), which is reported as such. See @tbl-grade-counts. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.6** | Ch. 14 misattributed the minimized GMM objective to `gmm_obj.m` / `get_moments.m` | An earlier version of Ch. 14 presented `gmm_obj.m` (the scalar $J = N\,g'Wg$) and/or `get_moments.m` (a bias-corrected mean/SD helper) as the function the GMM optimizer minimizes. In the archive both are **uncalled**: the estimator minimizes the weighted moment vector $W\bar g$ returned by `moment_conditions_w.m` via `lsqnonlin` in `estimate_lsqnonlin.m`, and starting values are hardcoded at `estimate_lsqnonlin.m:65,67` (or random at :75) rather than seeded from `get_moments.m`. | Ch. 14 now names `moment_conditions_w.m` as the actually-minimized objective and labels `gmm_obj.m` / `get_moments.m` as shipped-but-uncalled illustrations. See @sec-gmm-obj-code and @sec-get-moments-code. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.7** | Published Online Appendix lettering and precision-dependence equation map drift | An earlier draft used a stale Online Appendix map in the preface and several chapters: log-spline theory was labelled Appendix C, posterior computation and between-grade variance Appendix B/B.2, and square-weighted loss Appendix D/D.1. Chapter 14 also labelled the precision-dependence model as Eq. (9) and the four individual moments as Eq. (10). | The published Online Appendix map is now enforced: weighted loss = Online Appendix A; proposition proofs = B; posteriors and between-grade variance = C/C.2; hierarchical log-spline = D; Monte Carlo = E; additional figures/tables = F. Ch. 14 now maps the precision model to Eq. (8), the four moments to Eq. (9), and the industry additions to Eq. (10). | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.8** | Ch. 19 same-industry likelihood and Python posterior API prose | Ch. 19 described the two-level same-industry override `L_ij=L(i,:)'` as using "firm i's likelihood alone," even though `get_posteriors.m` first computes an industry-block likelihood and copies it to every firm in that industry. The same chapter also displayed a compact free-function `compute_posteriors(theta_hat, se, ...)` block without marking it as schematic. | Ch. 19 now explains that same-industry pairs use the shared copied industry likelihood once and that multiplying the copied rows would square the same evidence. The quoted Matlab block was completed with the missing `xi`, `psi`, and `s_bar` extraction lines. The compact Python block is now labelled as a schematic one-level update and names the actual archive methods. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **B-int.9** | Ch. 27 producer-script provenance table named stale or nonexistent writers | The Ch. 27 verification scope table identified Table 2/F3 as produced by `generate_estimates.do`, Table 3/F4 by `estimate_gmm.m`, and F5/F6 by `grade_optimization.py` / `generate_figures.py`, although the artifact map and shipped scripts show different final writers. | Ch. 27 now distinguishes upstream estimates from final table writers: Table 2/F3 are written by `sumstats.do`, Table 3/F4 by `decons.m`, and F5/F6 by `print_results.do`, with upstream ranking dumps from the grading pipeline. | **Resolved** <span class="pp">|</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## Notes {#sec-appendix-b-notes}</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Entries **B.1, B.4, B.5, B.16** remain in a "Documented" state rather than "Resolved" because the underlying discrepancy is real and cannot be reconciled by the companion --- either the archive is internally inconsistent (B.1), or the paper's bibliography and the companion's deliberately diverge (B.4), or the archive code is faithful to itself but asymmetric between two branches (B.5), or the published table prints a value that contradicts the paper's own reported p-value (B.16). In each case, the companion's job is to document the mismatch, not to silently paper over it.</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Entries **B.2, B.3, B.6--B.14** all correspond to drafting errors in earlier passes of the companion that have since been corrected; they are kept in the register so that readers who encounter pre-corrected copies elsewhere can cross-check the current explanation. Entry **B.15** is an archive-side column-label swap (not a companion error); it is marked "Resolved" because the render-time checks read the affected counts positionally rather than by header.</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The **internal-inconsistency** subsection at `@sec-appendix-b-internal` tracks self-inflicted drift introduced by the companion's own correction infrastructure. Entries **B-int.4--B-int.6** were added when converting static transcriptions to render-time checks surfaced earlier drafting errors (garbled Table 3 SEs and reversed $\sigma_\eta$/$\sigma_\xi$ labels; mis-stated race industry grade counts; a mis-attributed GMM objective). Entries **B-int.7--B-int.9** were added in a later correction pass to record corrected appendix/equation references, Ch. 19 posterior prose/API drift, and Ch. 27 provenance drift. Further such cases would be added here as they are discovered.</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Readers who find additional discrepancies should add rows here following the same format.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

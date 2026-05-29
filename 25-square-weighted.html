@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>26&nbsp; Square-Weighted Loss Results – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./26-diagnostics.html" rel="next">
+<link href="./24-report-cards-industry.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./25-square-weighted.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-square-weighted" id="toc-sec-square-weighted" class="nav-link active" data-scroll-target="#sec-square-weighted"><span class="header-section-number">26.1</span> Overview</a></li>
+  <li><a href="#sec-sq-loss" id="toc-sec-sq-loss" class="nav-link" data-scroll-target="#sec-sq-loss"><span class="header-section-number">26.2</span> Square-Weighted Loss (Equation 12)</a></li>
+  <li><a href="#sec-sq-decomposition" id="toc-sec-sq-decomposition" class="nav-link" data-scroll-target="#sec-sq-decomposition"><span class="header-section-number">26.3</span> Square-Weighted <span class="math inline">\(\tau^2\)</span> and DR<span class="math inline">\(^2\)</span></a></li>
+  <li><a href="#sec-pi-sq-computation" id="toc-sec-pi-sq-computation" class="nav-link" data-scroll-target="#sec-pi-sq-computation"><span class="header-section-number">26.4</span> Computing <span class="math inline">\(\Pi^{(2)}\)</span>: The Pre-Computed Inputs</a></li>
+  <li><a href="#sec-sq-results" id="toc-sec-sq-results" class="nav-link" data-scroll-target="#sec-sq-results"><span class="header-section-number">26.5</span> What the Paper Finds</a></li>
+  <li><a href="#sec-binary-preferred" id="toc-sec-binary-preferred" class="nav-link" data-scroll-target="#sec-binary-preferred"><span class="header-section-number">26.6</span> Why Binary Loss Is Foregrounded</a></li>
+  <li><a href="#sec-sq-summary" id="toc-sec-sq-summary" class="nav-link" data-scroll-target="#sec-sq-summary"><span class="header-section-number">26.7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part6-reportcards.html">Report Cards</a></li><li class="breadcrumb-item"><a href="./25-square-weighted.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-square-weighted" class="level2" data-number="26.1">
+<h2 data-number="26.1" class="anchored" data-anchor-id="sec-square-weighted"><span class="header-section-number">26.1</span> Overview</h2>
+<p>This chapter documents the square-weighted loss extension described in Section 3.6 and Online Appendix A of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. Where the binary loss treated every misranked pair identically, the square-weighted loss scales the penalty by <span class="math inline">\(|\theta_i - \theta_j|^2\)</span>, so that confusing a highly discriminatory firm with a nearly non-discriminatory one is far more costly than confusing two firms with similar discrimination levels. The extension is theoretically important — it demonstrates that the report card methodology generalizes beyond the simple concordance/discordance framework — but the paper treats it as a robustness check. The binary loss results documented in Chapters 22–24 remain the primary findings.</p>
+<div id="tbl-sq-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sq-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;26.1: Chapter metadata
+</figcaption>
+<div aria-describedby="tbl-sq-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paper section</td>
+<td>Section 3.6 and Online Appendix A of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Archive script</td>
+<td><code>generate_grades.py</code> (with <code>losses = ["weighted_sq"]</code>; not the default)</td>
+</tr>
+<tr class="odd">
+<td>Pre-computed inputs</td>
+<td><code>dump/Pi_sq_groupfx{0,1}_{race,gender}.csv</code></td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code> / <code>source-audit-only</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>No script in the replication archive generates square-weighted figures under the default configuration. The <code>generate_grades.py</code> script accepts a <code>losses</code> parameter, but the archive default is <code>losses = ["binary"]</code>. The eight TeX-labeled square-weighted appendix figures in the pre-publication TeX source do not appear in the published Online Appendix. However, the pre-computed <span class="math inline">\(\Pi^{(2)}\)</span> matrices — the square-weighted pairwise inputs — do exist in <code>dump/</code> and are produced by the Matlab posterior computation documented in Chapter 19.</p>
+</section>
+<section id="sec-sq-loss" class="level2" data-number="26.2">
+<h2 data-number="26.2" class="anchored" data-anchor-id="sec-sq-loss"><span class="header-section-number">26.2</span> Square-Weighted Loss (Equation 12)</h2>
+<p>The binary compound loss from Chapter 3 (<a href="03-loss-risk.html#eq-compound-loss" class="quarto-xref">Equation&nbsp;<span>4.3</span></a>) treats every pairwise comparison symmetrically: a discordant pair contributes <span class="math inline">\(+1\)</span> to the loss and a concordant pair contributes <span class="math inline">\(-\lambda\)</span>, regardless of how far apart the two firms are in true discrimination. Section 3.6 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> generalizes this by introducing magnitude-dependent weights. The square-weighted compound loss is:</p>
+<p><span id="eq-sq-loss"><span class="math display">\[
+L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i&gt;j}|\theta_i - \theta_j|^2\left[\mathbf{1}\{\text{discordant}\} - \lambda\cdot\mathbf{1}\{\text{concordant}\}\right]
+\tag{26.1}\]</span></span></p>
+<p>This is Equation 12 in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>, reproduced from the definition in Chapter 4 (<a href="04-optimization-social-choice.html#eq-square-weighted" class="quarto-xref">Equation&nbsp;<span>5.9</span></a>). Each pairwise term is now weighted by the squared gap <span class="math inline">\(|\theta_i - \theta_j|^2\)</span>. The intuition is straightforward: misranking a firm with <span class="math inline">\(\theta_i = 0.25\)</span> against a firm with <span class="math inline">\(\theta_j = 0.02\)</span> (a 23-percentage-point gap in contact penalties) is a far more consequential error than misranking two firms whose true discrimination levels differ by 1 percentage point. The squared weighting makes this hierarchy of errors explicit in the loss function.</p>
+<p>The binary loss is the special case where the weight function is constant (equivalently, <span class="math inline">\(|\theta_i - \theta_j|^0 = 1\)</span> for all pairs). The paper’s framework permits any power <span class="math inline">\(p \geq 0\)</span>; the squared weighting (<span class="math inline">\(p = 2\)</span>) is the specific extension analyzed in Online Appendix A.</p>
+</section>
+<section id="sec-sq-decomposition" class="level2" data-number="26.3">
+<h2 data-number="26.3" class="anchored" data-anchor-id="sec-sq-decomposition"><span class="header-section-number">26.3</span> Square-Weighted <span class="math inline">\(\tau^2\)</span> and DR<span class="math inline">\(^2\)</span></h2>
+<p>Just as the binary loss decomposes into the discordance proportion DP and Kendall’s <span class="math inline">\(\bar{\tau}\)</span> (Chapter 3, <a href="03-loss-risk.html#sec-dp-tau" class="quarto-xref"><span>Section 4.4</span></a>), the square-weighted loss admits an analogous decomposition. Online Appendix A of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> defines:</p>
+<ul>
+<li><p><strong><span class="math inline">\(\text{DR}^2(\mathbf{d})\)</span></strong>: the square-weighted discordance rate. This is the fraction of pairwise loss attributable to discordant pairs, where each pair’s contribution is weighted by <span class="math inline">\(|\theta_i - \theta_j|^2\)</span>. Pairs with large discrimination differences contribute more to DR<span class="math inline">\(^2\)</span> when misranked.</p></li>
+<li><p><strong><span class="math inline">\(\tau^2(\mathbf{d}, \boldsymbol{\theta})\)</span></strong>: the square-weighted rank correlation. This generalizes Kendall’s <span class="math inline">\(\tau\)</span> by weighting concordant and discordant pairs by the squared gap. It captures how well the grades track the true ordering, with greater emphasis on getting the large-gap comparisons right.</p></li>
+</ul>
+<p>The square-weighted risk decomposes as:</p>
+<p><span id="eq-sq-risk"><span class="math display">\[
+R^2(\mathbf{d}; \lambda) = (1 - \lambda)\,\text{DR}^2(\mathbf{d}) - \lambda\,\tau^2(\mathbf{d})
+\tag{26.2}\]</span></span></p>
+<p>This parallels the binary risk decomposition <span class="math inline">\(R(\mathbf{d}; \lambda) = (1-\lambda)\,\text{DR}(\mathbf{d}) - \lambda\,\bar{\tau}(\mathbf{d})\)</span> from Chapter 3. The optimizer minimizes <span class="math inline">\(R^2(\mathbf{d}; \lambda)\)</span> over all transitive grade assignments, using the same ILP machinery described in Chapter 4. The only change is the input matrix: instead of the binary pairwise probabilities <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>, the square-weighted formulation uses <span class="math inline">\(\mu^{(2)}_{ij} = \mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Same optimizer, different inputs
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The ILP formulation, transitivity constraints, and Gurobi solver are identical between binary and square-weighted loss. The entire difference is encoded in the <span class="math inline">\(\Pi\)</span> matrix fed to the optimizer. This modularity is a design strength of the <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> framework: the loss function choice enters only through the pairwise inputs, and the optimization code does not need to know which loss generated them.</p>
+</div>
+</div>
+</section>
+<section id="sec-pi-sq-computation" class="level2" data-number="26.4">
+<h2 data-number="26.4" class="anchored" data-anchor-id="sec-pi-sq-computation"><span class="header-section-number">26.4</span> Computing <span class="math inline">\(\Pi^{(2)}\)</span>: The Pre-Computed Inputs</h2>
+<p>The square-weighted pairwise matrices are computed alongside the binary matrices in the Matlab posterior code documented in Chapter 19. The key loop iterates over all pairs <span class="math inline">\((i,j)\)</span> and all support points <span class="math inline">\((m_1, m_2)\)</span> of the posterior:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">Pi_sq</span>(<span class="va">i</span><span class="op">,</span><span class="va">j</span>) <span class="op">=</span> <span class="va">Pi_sq</span>(<span class="va">i</span><span class="op">,</span><span class="va">j</span>) <span class="op">+</span> <span class="va">joint</span>(<span class="va">m1</span><span class="op">,</span><span class="va">m2</span>) <span class="op">*</span> <span class="op">...</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    (<span class="va">supp_theta</span>(<span class="va">m1</span>) <span class="op">-</span> <span class="va">supp_theta</span>(<span class="va">m2</span>))<span class="op">^</span><span class="fl">2</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Where <code>joint(m1,m2) = f_post(i,m1) * f_post(j,m2)</code> is the joint posterior mass at support points <span class="math inline">\(m_1\)</span> and <span class="math inline">\(m_2\)</span> (under posterior independence), and the squared gap <span class="math inline">\((\theta_{m_1} - \theta_{m_2})^2\)</span> provides the weight. The summation runs only over cells where <span class="math inline">\(\theta_{m_1} &gt; \theta_{m_2}\)</span>, so the result is <span class="math inline">\(\mu^{(2)}_{ij} = \mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid Y, G]\)</span>.</p>
+<p>The resulting matrices are written to four CSV files:</p>
+<div id="tbl-pi-sq-files" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pi-sq-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;26.2: Pre-computed square-weighted pairwise matrices in <code>dump/</code>.
+</figcaption>
+<div aria-describedby="tbl-pi-sq-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Pi_sq_groupfx0_race.csv</code></td>
+<td>Square-weighted Pi, baseline model, race</td>
+</tr>
+<tr class="even">
+<td><code>Pi_sq_groupfx0_gender.csv</code></td>
+<td>Square-weighted Pi, baseline model, gender</td>
+</tr>
+<tr class="odd">
+<td><code>Pi_sq_groupfx1_race.csv</code></td>
+<td>Square-weighted Pi, industry effects model, race</td>
+</tr>
+<tr class="even">
+<td><code>Pi_sq_groupfx1_gender.csv</code></td>
+<td>Square-weighted Pi, industry effects model, gender</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>These files have the same <span class="math inline">\(97 \times 97\)</span> (firm-level) or $$19 <span class="math inline">\(\times\)</span> 19 (industry-level) dimension as the binary <span class="math inline">\(\Pi\)</span> matrices. The Python grading pipeline can process them by setting <code>losses = ["weighted_sq"]</code> in <code>generate_grades.py</code>, which directs the code to load <code>Pi_sq_*</code> files instead of <code>Pi_*</code> files. Under the archive default (<code>losses = ["binary"]</code>), these matrices are computed but not consumed by the downstream grading code.</p>
+<p>On the Python side, the <code>compute_pis()</code> method in <code>drrank_distribution.py</code> accepts a <code>power</code> parameter that controls the weighting:</p>
+<ul>
+<li><strong><code>power=0</code></strong> (default): binary pairwise probabilities <span class="math inline">\(\pi_{ij}\)</span>.</li>
+<li><strong><code>power=2</code></strong>: square-weighted quantities <span class="math inline">\(\mu^{(2)}_{ij}\)</span>.</li>
+</ul>
+<p>The <code>drrank</code> package documentation in Chapter 5 provides the full API reference for this parameter.</p>
+</section>
+<section id="sec-sq-results" class="level2" data-number="26.5">
+<h2 data-number="26.5" class="anchored" data-anchor-id="sec-sq-results"><span class="header-section-number">26.5</span> What the Paper Finds</h2>
+<p>Online Appendix A of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> presents the weighted-loss framework, and the pre-publication square-weighted results serve as a robustness check on the binary loss findings. The key conclusions are:</p>
+<p><strong>Qualitative similarity.</strong> For the race specification, the square-weighted loss produces grade assignments that are qualitatively similar to the binary loss results. The same firms tend to receive the worst grades under both loss functions, and the information–reliability frontier has a similar shape. This similarity is not surprising: the squared weighting primarily amplifies the contribution of pairs in the tails of the discrimination distribution, but those are also the pairs where the binary posterior probabilities are closest to 0 or 1, so the binary loss already handles them decisively.</p>
+<p><strong>Emphasis on large gaps.</strong> The square-weighted loss places greater emphasis on correctly ranking pairs with large discrimination differences. In practice, this means the optimizer works harder to separate the most and least discriminatory firms — precisely the pairs where the posterior evidence is already strongest. The result is that the square-weighted grades largely agree with the binary grades for firms in the tails, while potentially differing for firms in the middle of the distribution where discrimination differences are small and the weighting has less bite.</p>
+<p><strong>Robustness interpretation.</strong> The paper presents the square-weighted results as evidence that the report card findings are not artifacts of the binary loss specification. The choice of loss function — whether to penalize all misrankings equally or to weight by magnitude — is a normative decision that depends on the intended use of the grades. The convergence of results across loss functions strengthens the paper’s empirical conclusions, since the grade assignments are not sensitive to this particular modeling choice.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Figures not generated by default
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The eight TeX-labeled figures for the pre-publication square-weighted appendix (analogous to the baseline and industry report cards, frontiers, and DR matrices in Chapters 22–24) do not appear in the published Online Appendix. The replication archive does not generate them under the default configuration. To produce them, one would set <code>losses = ["weighted_sq"]</code> in <code>generate_grades.py</code> and run the full grading pipeline against the <code>Pi_sq_*</code> matrices. The pre-computed inputs are available; only the downstream figure generation is not executed.</p>
+</div>
+</div>
+</section>
+<section id="sec-binary-preferred" class="level2" data-number="26.6">
+<h2 data-number="26.6" class="anchored" data-anchor-id="sec-binary-preferred"><span class="header-section-number">26.6</span> Why Binary Loss Is Foregrounded</h2>
+<p>Given that both loss functions produce similar results, why does the paper use binary loss as its primary specification? Several considerations favor this choice:</p>
+<ol type="1">
+<li><p><strong>Interpretability.</strong> The binary discordance rate DR has a clean probabilistic interpretation: the fraction of between-grade pairs that are misranked. The square-weighted analogue DR<span class="math inline">\(^2\)</span> is harder to explain to a non-technical audience because the weighting makes the scale dependent on the distribution of <span class="math inline">\(\theta\)</span> values.</p></li>
+<li><p><strong>Comparability with Kendall’s <span class="math inline">\(\tau\)</span>.</strong> At <span class="math inline">\(\lambda = 1\)</span>, the binary loss reduces to negative Kendall’s <span class="math inline">\(\tau\)</span>, a well-known rank correlation measure. The square-weighted analogue does not correspond to a standard nonparametric statistic, making it less familiar to applied researchers.</p></li>
+<li><p><strong>Separation of concerns.</strong> The binary loss answers the question “how often are grades wrong?” while the square-weighted loss answers “how badly are grades wrong?” The paper argues that the first question is more natural for a regulatory report card, where the primary concern is whether the grade ordering is defensible, not how far apart the misranked firms are.</p></li>
+<li><p><strong>Computational simplicity.</strong> While both loss functions use the same optimizer, the binary <span class="math inline">\(\Pi\)</span> matrix has a bounded range <span class="math inline">\([0, 1]\)</span>, which aids numerical stability. The square-weighted matrix entries can span a wider range depending on the posterior support, requiring more care in solver tolerances.</p></li>
+</ol>
+<p>These considerations explain why Online Appendix A treats the weighted-loss extension as supplementary rather than primary. The theoretical contribution of the extension is to demonstrate that the framework accommodates a family of loss functions parameterized by the weighting power, of which binary (<span class="math inline">\(p = 0\)</span>) and square-weighted (<span class="math inline">\(p = 2\)</span>) are two members.</p>
+</section>
+<section id="sec-sq-summary" class="level2" data-number="26.7">
+<h2 data-number="26.7" class="anchored" data-anchor-id="sec-sq-summary"><span class="header-section-number">26.7</span> Summary</h2>
+<p>The square-weighted loss extension demonstrates the generality of the report card methodology developed in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. By weighting each pairwise comparison by <span class="math inline">\(|\theta_i - \theta_j|^2\)</span>, the loss function penalizes large-gap misrankings more heavily than small-gap ones. The entire modification enters through the pairwise input matrix: replacing the binary <span class="math inline">\(\Pi\)</span> with the square-weighted <span class="math inline">\(\Pi^{(2)}\)</span> is the only change required, and the optimization code runs identically.</p>
+<p>The pre-computed <span class="math inline">\(\Pi^{(2)}\)</span> matrices are available in <code>dump/</code> (four files covering the baseline and industry models for race and gender), but the downstream grading and figure generation are not executed under the archive default. The paper reports that the square-weighted results are qualitatively similar to the binary results, reinforcing the robustness of the empirical findings. The binary loss remains the preferred specification for its interpretability, its connection to Kendall’s <span class="math inline">\(\tau\)</span>, and the clean probabilistic meaning of the discordance rate.</p>
+<p>For readers interested in reproducing the square-weighted grades, the path is: load the <code>Pi_sq_*</code> files, set <code>losses = ["weighted_sq"]</code> in <code>generate_grades.py</code>, and run the grade optimization pipeline of Chapter 21. The same frontier, report card, and DR matrix visualizations from Chapters 22–24 can then be generated with the weighted inputs, producing the pre-publication square-weighted appendix figures.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./24-report-cards-industry.html" class="pagination-link" aria-label="Industry Effects Report Cards">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./26-diagnostics.html" class="pagination-link" aria-label="Diagnostics and All Grades">
+        <span class="nav-page-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Square-Weighted Loss Results"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-square-weighted}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the square-weighted loss extension described in Section 3.6 and Online Appendix A of @KRW2024. Where the binary loss treated every misranked pair identically, the square-weighted loss scales the penalty by $|\theta_i - \theta_j|^2$, so that confusing a highly discriminatory firm with a nearly non-discriminatory one is far more costly than confusing two firms with similar discrimination levels. The extension is theoretically important --- it demonstrates that the report card methodology generalizes beyond the simple concordance/discordance framework --- but the paper treats it as a robustness check. The binary loss results documented in Chapters 22--24 remain the primary findings.</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 3.6 and Online Appendix A of @KRW2024 <span class="pp">|</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Archive script <span class="pp">|</span> <span class="in">`generate_grades.py`</span> (with <span class="in">`losses = ["weighted_sq"]`</span>; not the default) <span class="pp">|</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Pre-computed inputs <span class="pp">|</span> <span class="in">`dump/Pi_sq_groupfx{0,1}_{race,gender}.csv`</span> <span class="pp">|</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> / <span class="in">`source-audit-only`</span> <span class="pp">|</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>: Chapter metadata {#tbl-sq-meta}</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>No script in the replication archive generates square-weighted figures under the default configuration. The <span class="in">`generate_grades.py`</span> script accepts a <span class="in">`losses`</span> parameter, but the archive default is <span class="in">`losses = ["binary"]`</span>. The eight TeX-labeled square-weighted appendix figures in the pre-publication TeX source do not appear in the published Online Appendix. However, the pre-computed $\Pi^{(2)}$ matrices --- the square-weighted pairwise inputs --- do exist in <span class="in">`dump/`</span> and are produced by the Matlab posterior computation documented in Chapter 19.</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## Square-Weighted Loss (Equation 12) {#sec-sq-loss}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>The binary compound loss from Chapter 3 (@eq-compound-loss) treats every pairwise comparison symmetrically: a discordant pair contributes $+1$ to the loss and a concordant pair contributes $-\lambda$, regardless of how far apart the two firms are in true discrimination. Section 3.6 of @KRW2024 generalizes this by introducing magnitude-dependent weights. The square-weighted compound loss is:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i&gt;j}|\theta_i - \theta_j|^2\left<span class="co">[</span><span class="ot">\mathbf{1}\{\text{discordant}\} - \lambda\cdot\mathbf{1}\{\text{concordant}\}\right</span><span class="co">]</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>$$ {#eq-sq-loss}</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>This is Equation 12 in @KRW2024, reproduced from the definition in Chapter 4 (@eq-square-weighted). Each pairwise term is now weighted by the squared gap $|\theta_i - \theta_j|^2$. The intuition is straightforward: misranking a firm with $\theta_i = 0.25$ against a firm with $\theta_j = 0.02$ (a 23-percentage-point gap in contact penalties) is a far more consequential error than misranking two firms whose true discrimination levels differ by 1 percentage point. The squared weighting makes this hierarchy of errors explicit in the loss function.</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>The binary loss is the special case where the weight function is constant (equivalently, $|\theta_i - \theta_j|^0 = 1$ for all pairs). The paper's framework permits any power $p \geq 0$; the squared weighting ($p = 2$) is the specific extension analyzed in Online Appendix A.</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">## Square-Weighted $\tau^2$ and DR$^2$ {#sec-sq-decomposition}</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>Just as the binary loss decomposes into the discordance proportion DP and Kendall's $\bar{\tau}$ (Chapter 3, @sec-dp-tau), the square-weighted loss admits an analogous decomposition. Online Appendix A of @KRW2024 defines:</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\text{DR}^2(\mathbf{d})$**: the square-weighted discordance rate. This is the fraction of pairwise loss attributable to discordant pairs, where each pair's contribution is weighted by $|\theta_i - \theta_j|^2$. Pairs with large discrimination differences contribute more to DR$^2$ when misranked.</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\tau^2(\mathbf{d}, \boldsymbol{\theta})$**: the square-weighted rank correlation. This generalizes Kendall's $\tau$ by weighting concordant and discordant pairs by the squared gap. It captures how well the grades track the true ordering, with greater emphasis on getting the large-gap comparisons right.</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>The square-weighted risk decomposes as:</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>R^2(\mathbf{d}; \lambda) = (1 - \lambda)\,\text{DR}^2(\mathbf{d}) - \lambda\,\tau^2(\mathbf{d})</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>$$ {#eq-sq-risk}</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>This parallels the binary risk decomposition $R(\mathbf{d}; \lambda) = (1-\lambda)\,\text{DR}(\mathbf{d}) - \lambda\,\bar{\tau}(\mathbf{d})$ from Chapter 3. The optimizer minimizes $R^2(\mathbf{d}; \lambda)$ over all transitive grade assignments, using the same ILP machinery described in Chapter 4. The only change is the input matrix: instead of the binary pairwise probabilities $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$, the square-weighted formulation uses $\mu^{(2)}_{ij} = \mathbb{E}<span class="co">[</span><span class="ot">\max(\theta_i - \theta_j, 0)^2 \mid \text{data}</span><span class="co">]</span>$.</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="fu">### Same optimizer, different inputs</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>The ILP formulation, transitivity constraints, and Gurobi solver are identical between binary and square-weighted loss. The entire difference is encoded in the $\Pi$ matrix fed to the optimizer. This modularity is a design strength of the @KRW2024 framework: the loss function choice enters only through the pairwise inputs, and the optimization code does not need to know which loss generated them.</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Computing $\Pi^{(2)}$: The Pre-Computed Inputs {#sec-pi-sq-computation}</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>The square-weighted pairwise matrices are computed alongside the binary matrices in the Matlab posterior code documented in Chapter 19. The key loop iterates over all pairs $(i,j)$ and all support points $(m_1, m_2)$ of the posterior:</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="in">```matlab</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a><span class="va">Pi_sq</span>(<span class="va">i</span><span class="op">,</span><span class="va">j</span>) <span class="op">=</span> <span class="va">Pi_sq</span>(<span class="va">i</span><span class="op">,</span><span class="va">j</span>) <span class="op">+</span> <span class="va">joint</span>(<span class="va">m1</span><span class="op">,</span><span class="va">m2</span>) <span class="op">*</span> <span class="op">...</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>    (<span class="va">supp_theta</span>(<span class="va">m1</span>) <span class="op">-</span> <span class="va">supp_theta</span>(<span class="va">m2</span>))<span class="op">^</span><span class="fl">2</span><span class="op">;</span></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="va">Where</span> `<span class="va">joint</span>(<span class="va">m1</span><span class="op">,</span><span class="va">m2</span>) <span class="op">=</span> <span class="va">f_post</span>(<span class="va">i</span><span class="op">,</span><span class="va">m1</span>) <span class="op">*</span> <span class="va">f_post</span>(<span class="va">j</span><span class="op">,</span><span class="va">m2</span>)` <span class="va">is</span> <span class="va">the</span> <span class="va">joint</span> <span class="va">posterior</span> <span class="va">mass</span> <span class="va">at</span> <span class="va">support</span> <span class="va">points</span> $<span class="va">m_1</span>$ <span class="va">and</span> $<span class="va">m_2</span>$ (<span class="va">under</span> <span class="va">posterior</span> <span class="va">independence</span>)<span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">squared</span> <span class="va">gap</span> $(<span class="op">\</span><span class="va">theta_</span>{<span class="va">m_1</span>} <span class="op">-</span> <span class="op">\</span><span class="va">theta_</span>{<span class="va">m_2</span>})<span class="op">^</span><span class="fl">2</span>$ <span class="va">provides</span> <span class="va">the</span> <span class="va">weight</span>. <span class="va">The</span> <span class="va">summation</span> <span class="va">runs</span> <span class="va">only</span> <span class="va">over</span> <span class="va">cells</span> <span class="va">where</span> $<span class="op">\</span><span class="va">theta_</span>{<span class="va">m_1</span>} <span class="op">&gt;</span> <span class="op">\</span><span class="va">theta_</span>{<span class="va">m_2</span>}$<span class="op">,</span> <span class="va">so</span> <span class="va">the</span> <span class="va">result</span> <span class="va">is</span> $<span class="op">\</span><span class="va">mu</span><span class="op">^</span>{(<span class="fl">2</span>)}_{<span class="va">ij</span>} <span class="op">=</span> <span class="op">\</span><span class="va">mathbb</span>{<span class="va">E</span>}[<span class="op">\</span><span class="va">max</span>(<span class="op">\</span><span class="va">theta_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">theta_j</span><span class="op">,</span> <span class="fl">0</span>)<span class="op">^</span><span class="fl">2</span> <span class="op">\</span><span class="va">mid</span> <span class="va">Y</span><span class="op">,</span> <span class="va">G</span>]$.</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">resulting</span> <span class="va">matrices</span> <span class="va">are</span> <span class="va">written</span> <span class="va">to</span> <span class="va">four</span> <span class="va">CSV</span> <span class="va">files</span><span class="op">:</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="va">File</span> <span class="op">|</span> <span class="va">Description</span> <span class="op">|</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="op">|------|-------------|</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> `<span class="va">Pi_sq_groupfx0_race</span>.<span class="va">csv</span>` <span class="op">|</span> <span class="va">Square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">Pi</span><span class="op">,</span> <span class="va">baseline</span> <span class="va">model</span><span class="op">,</span> <span class="va">race</span> <span class="op">|</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> `<span class="va">Pi_sq_groupfx0_gender</span>.<span class="va">csv</span>` <span class="op">|</span> <span class="va">Square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">Pi</span><span class="op">,</span> <span class="va">baseline</span> <span class="va">model</span><span class="op">,</span> <span class="va">gender</span> <span class="op">|</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> `<span class="va">Pi_sq_groupfx1_race</span>.<span class="va">csv</span>` <span class="op">|</span> <span class="va">Square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">Pi</span><span class="op">,</span> <span class="va">industry</span> <span class="va">effects</span> <span class="va">model</span><span class="op">,</span> <span class="va">race</span> <span class="op">|</span></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> `<span class="va">Pi_sq_groupfx1_gender</span>.<span class="va">csv</span>` <span class="op">|</span> <span class="va">Square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">Pi</span><span class="op">,</span> <span class="va">industry</span> <span class="va">effects</span> <span class="va">model</span><span class="op">,</span> <span class="va">gender</span> <span class="op">|</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a><span class="op">:</span> <span class="va">Pre</span><span class="op">-</span><span class="va">computed</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">pairwise</span> <span class="va">matrices</span> <span class="va">in</span> `<span class="va">dump</span><span class="op">/</span>`. {#<span class="va">tbl</span><span class="op">-</span><span class="va">pi</span><span class="op">-</span><span class="va">sq</span><span class="op">-</span><span class="va">files</span>}</span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a><span class="va">These</span> <span class="va">files</span> <span class="va">have</span> <span class="va">the</span> <span class="va">same</span> $<span class="fl">97</span> <span class="op">\</span><span class="va">times</span> <span class="fl">97</span>$ (<span class="va">firm</span><span class="op">-</span><span class="va">level</span>) <span class="va">or</span> $<span class="op">\</span><span class="va">sim</span>$<span class="fl">19</span> $<span class="op">\</span><span class="va">times</span>$ <span class="fl">19</span> (<span class="va">industry</span><span class="op">-</span><span class="va">level</span>) <span class="va">dimension</span> <span class="va">as</span> <span class="va">the</span> <span class="va">binary</span> $<span class="op">\</span><span class="va">Pi</span>$ <span class="va">matrices</span>. <span class="va">The</span> <span class="va">Python</span> <span class="va">grading</span> <span class="va">pipeline</span> <span class="va">can</span> <span class="va">process</span> <span class="va">them</span> <span class="va">by</span> <span class="va">setting</span> `<span class="va">losses</span> <span class="op">=</span> [<span class="st">"weighted_sq"</span>]` <span class="va">in</span> `<span class="va">generate_grades</span>.<span class="va">py</span>`<span class="op">,</span> <span class="va">which</span> <span class="va">directs</span> <span class="va">the</span> <span class="va">code</span> <span class="va">to</span> <span class="va">load</span> `<span class="va">Pi_sq_</span><span class="op">*</span>` <span class="va">files</span> <span class="va">instead</span> <span class="va">of</span> `<span class="va">Pi_</span><span class="op">*</span>` <span class="va">files</span>. <span class="va">Under</span> <span class="va">the</span> <span class="va">archive</span> <span class="va">default</span> (`<span class="va">losses</span> <span class="op">=</span> [<span class="st">"binary"</span>]`)<span class="op">,</span> <span class="va">these</span> <span class="va">matrices</span> <span class="va">are</span> <span class="va">computed</span> <span class="va">but</span> <span class="va">not</span> <span class="va">consumed</span> <span class="va">by</span> <span class="va">the</span> <span class="va">downstream</span> <span class="va">grading</span> <span class="va">code</span>.</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a><span class="va">On</span> <span class="va">the</span> <span class="va">Python</span> <span class="va">side</span><span class="op">,</span> <span class="va">the</span> `<span class="va">compute_pis</span>()` <span class="va">method</span> <span class="va">in</span> `<span class="va">drrank_distribution</span>.<span class="va">py</span>` <span class="va">accepts</span> <span class="va">a</span> `<span class="va">power</span>` <span class="va">parameter</span> <span class="va">that</span> <span class="va">controls</span> <span class="va">the</span> <span class="va">weighting</span><span class="op">:</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="op">-</span> <span class="op">**</span>`<span class="va">power</span><span class="op">=</span><span class="fl">0</span>`<span class="op">**</span> (<span class="va">default</span>)<span class="op">:</span> <span class="va">binary</span> <span class="va">pairwise</span> <span class="va">probabilities</span> $<span class="op">\</span><span class="va">pi_</span>{<span class="va">ij</span>}$.</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="op">-</span> <span class="op">**</span>`<span class="va">power</span><span class="op">=</span><span class="fl">2</span>`<span class="op">**:</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">quantities</span> $<span class="op">\</span><span class="va">mu</span><span class="op">^</span>{(<span class="fl">2</span>)}_{<span class="va">ij</span>}$.</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> `<span class="va">drrank</span>` <span class="va">package</span> <span class="va">documentation</span> <span class="va">in</span> <span class="va">Chapter</span> <span class="fl">5</span> <span class="va">provides</span> <span class="va">the</span> <span class="va">full</span> <span class="va">API</span> <span class="va">reference</span> <span class="kw">for</span> <span class="va">this</span> <span class="va">parameter</span>.</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>## <span class="va">What</span> <span class="va">the</span> <span class="va">Paper</span> <span class="va">Finds</span> {#<span class="va">sec</span><span class="op">-</span><span class="va">sq</span><span class="op">-</span><span class="va">results</span>}</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="va">Online</span> <span class="va">Appendix</span> <span class="va">A</span> <span class="va">of</span> <span class="op">@</span><span class="va">KRW2024</span> <span class="va">presents</span> <span class="va">the</span> <span class="va">weighted</span><span class="op">-</span><span class="va">loss</span> <span class="va">framework</span><span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">pre</span><span class="op">-</span><span class="va">publication</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">results</span> <span class="va">serve</span> <span class="va">as</span> <span class="va">a</span> <span class="va">robustness</span> <span class="va">check</span> <span class="va">on</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">findings</span>. <span class="va">The</span> <span class="va">key</span> <span class="va">conclusions</span> <span class="va">are</span><span class="op">:</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="op">**</span><span class="va">Qualitative</span> <span class="va">similarity</span><span class="op">.**</span> <span class="va">For</span> <span class="va">the</span> <span class="va">race</span> <span class="va">specification</span><span class="op">,</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">loss</span> <span class="va">produces</span> <span class="va">grade</span> <span class="va">assignments</span> <span class="va">that</span> <span class="va">are</span> <span class="va">qualitatively</span> <span class="va">similar</span> <span class="va">to</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">results</span>. <span class="va">The</span> <span class="va">same</span> <span class="va">firms</span> <span class="va">tend</span> <span class="va">to</span> <span class="va">receive</span> <span class="va">the</span> <span class="va">worst</span> <span class="va">grades</span> <span class="va">under</span> <span class="va">both</span> <span class="va">loss</span> <span class="va">functions</span><span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">information</span><span class="op">--</span><span class="va">reliability</span> <span class="va">frontier</span> <span class="va">has</span> <span class="va">a</span> <span class="va">similar</span> <span class="va">shape</span>. <span class="va">This</span> <span class="va">similarity</span> <span class="va">is</span> <span class="va">not</span> <span class="va">surprising</span><span class="op">:</span> <span class="va">the</span> <span class="va">squared</span> <span class="va">weighting</span> <span class="va">primarily</span> <span class="va">amplifies</span> <span class="va">the</span> <span class="va">contribution</span> <span class="va">of</span> <span class="va">pairs</span> <span class="va">in</span> <span class="va">the</span> <span class="va">tails</span> <span class="va">of</span> <span class="va">the</span> <span class="va">discrimination</span> <span class="va">distribution</span><span class="op">,</span> <span class="va">but</span> <span class="va">those</span> <span class="va">are</span> <span class="va">also</span> <span class="va">the</span> <span class="va">pairs</span> <span class="va">where</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">posterior</span> <span class="va">probabilities</span> <span class="va">are</span> <span class="va">closest</span> <span class="va">to</span> <span class="fl">0</span> <span class="va">or</span> <span class="fl">1</span><span class="op">,</span> <span class="va">so</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">already</span> <span class="va">handles</span> <span class="va">them</span> <span class="va">decisively</span>.</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a><span class="op">**</span><span class="va">Emphasis</span> <span class="va">on</span> <span class="va">large</span> <span class="va">gaps</span><span class="op">.**</span> <span class="va">The</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">loss</span> <span class="va">places</span> <span class="va">greater</span> <span class="va">emphasis</span> <span class="va">on</span> <span class="va">correctly</span> <span class="va">ranking</span> <span class="va">pairs</span> <span class="va">with</span> <span class="va">large</span> <span class="va">discrimination</span> <span class="va">differences</span>. <span class="va">In</span> <span class="va">practice</span><span class="op">,</span> <span class="va">this</span> <span class="va">means</span> <span class="va">the</span> <span class="va">optimizer</span> <span class="va">works</span> <span class="va">harder</span> <span class="va">to</span> <span class="va">separate</span> <span class="va">the</span> <span class="va">most</span> <span class="va">and</span> <span class="va">least</span> <span class="va">discriminatory</span> <span class="va">firms</span> <span class="op">---</span> <span class="va">precisely</span> <span class="va">the</span> <span class="va">pairs</span> <span class="va">where</span> <span class="va">the</span> <span class="va">posterior</span> <span class="va">evidence</span> <span class="va">is</span> <span class="va">already</span> <span class="va">strongest</span>. <span class="va">The</span> <span class="va">result</span> <span class="va">is</span> <span class="va">that</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">grades</span> <span class="va">largely</span> <span class="va">agree</span> <span class="va">with</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">grades</span> <span class="kw">for</span> <span class="va">firms</span> <span class="va">in</span> <span class="va">the</span> <span class="va">tails</span><span class="op">,</span> <span class="kw">while</span> <span class="va">potentially</span> <span class="va">differing</span> <span class="kw">for</span> <span class="va">firms</span> <span class="va">in</span> <span class="va">the</span> <span class="va">middle</span> <span class="va">of</span> <span class="va">the</span> <span class="va">distribution</span> <span class="va">where</span> <span class="va">discrimination</span> <span class="va">differences</span> <span class="va">are</span> <span class="va">small</span> <span class="va">and</span> <span class="va">the</span> <span class="va">weighting</span> <span class="va">has</span> <span class="va">less</span> <span class="va">bite</span>.</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="op">**</span><span class="va">Robustness</span> <span class="va">interpretation</span><span class="op">.**</span> <span class="va">The</span> <span class="va">paper</span> <span class="va">presents</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">results</span> <span class="va">as</span> <span class="va">evidence</span> <span class="va">that</span> <span class="va">the</span> <span class="va">report</span> <span class="va">card</span> <span class="va">findings</span> <span class="va">are</span> <span class="va">not</span> <span class="va">artifacts</span> <span class="va">of</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">specification</span>. <span class="va">The</span> <span class="va">choice</span> <span class="va">of</span> <span class="va">loss</span> <span class="kw">function</span> <span class="op">---</span> <span class="va">whether</span> <span class="va">to</span> <span class="va">penalize</span> <span class="va">all</span> <span class="va">misrankings</span> <span class="va">equally</span> <span class="va">or</span> <span class="va">to</span> <span class="va">weight</span> <span class="va">by</span> <span class="va">magnitude</span> <span class="op">---</span> <span class="va">is</span> <span class="va">a</span> <span class="va">normative</span> <span class="va">decision</span> <span class="va">that</span> <span class="va">depends</span> <span class="va">on</span> <span class="va">the</span> <span class="va">intended</span> <span class="va">use</span> <span class="va">of</span> <span class="va">the</span> <span class="va">grades</span>. <span class="va">The</span> <span class="va">convergence</span> <span class="va">of</span> <span class="va">results</span> <span class="va">across</span> <span class="va">loss</span> <span class="va">functions</span> <span class="va">strengthens</span> <span class="va">the</span> <span class="va">paper</span><span class="op">'</span><span class="va">s</span> <span class="va">empirical</span> <span class="va">conclusions</span><span class="op">,</span> <span class="va">since</span> <span class="va">the</span> <span class="va">grade</span> <span class="va">assignments</span> <span class="va">are</span> <span class="va">not</span> <span class="va">sensitive</span> <span class="va">to</span> <span class="va">this</span> <span class="va">particular</span> <span class="va">modeling</span> <span class="va">choice</span>.</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">important</span>}</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>### <span class="va">Figures</span> <span class="va">not</span> <span class="va">generated</span> <span class="va">by</span> <span class="va">default</span></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">eight</span> <span class="va">TeX</span><span class="op">-</span><span class="va">labeled</span> <span class="va">figures</span> <span class="kw">for</span> <span class="va">the</span> <span class="va">pre</span><span class="op">-</span><span class="va">publication</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">appendix</span> (<span class="va">analogous</span> <span class="va">to</span> <span class="va">the</span> <span class="va">baseline</span> <span class="va">and</span> <span class="va">industry</span> <span class="va">report</span> <span class="va">cards</span><span class="op">,</span> <span class="va">frontiers</span><span class="op">,</span> <span class="va">and</span> <span class="va">DR</span> <span class="va">matrices</span> <span class="va">in</span> <span class="va">Chapters</span> <span class="fl">22</span><span class="op">--</span><span class="fl">24</span>) <span class="va">do</span> <span class="va">not</span> <span class="va">appear</span> <span class="va">in</span> <span class="va">the</span> <span class="va">published</span> <span class="va">Online</span> <span class="va">Appendix</span>. <span class="va">The</span> <span class="va">replication</span> <span class="va">archive</span> <span class="va">does</span> <span class="va">not</span> <span class="va">generate</span> <span class="va">them</span> <span class="va">under</span> <span class="va">the</span> <span class="va">default</span> <span class="va">configuration</span>. <span class="va">To</span> <span class="va">produce</span> <span class="va">them</span><span class="op">,</span> <span class="va">one</span> <span class="va">would</span> <span class="va">set</span> `<span class="va">losses</span> <span class="op">=</span> [<span class="st">"weighted_sq"</span>]` <span class="va">in</span> `<span class="va">generate_grades</span>.<span class="va">py</span>` <span class="va">and</span> <span class="va">run</span> <span class="va">the</span> <span class="va">full</span> <span class="va">grading</span> <span class="va">pipeline</span> <span class="va">against</span> <span class="va">the</span> `<span class="va">Pi_sq_</span><span class="op">*</span>` <span class="va">matrices</span>. <span class="va">The</span> <span class="va">pre</span><span class="op">-</span><span class="va">computed</span> <span class="va">inputs</span> <span class="va">are</span> <span class="va">available</span><span class="op">;</span> <span class="va">only</span> <span class="va">the</span> <span class="va">downstream</span> <span class="va">figure</span> <span class="va">generation</span> <span class="va">is</span> <span class="va">not</span> <span class="va">executed</span>.</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>## <span class="va">Why</span> <span class="va">Binary</span> <span class="va">Loss</span> <span class="va">Is</span> <span class="va">Foregrounded</span> {#<span class="va">sec</span><span class="op">-</span><span class="va">binary</span><span class="op">-</span><span class="va">preferred</span>}</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a><span class="va">Given</span> <span class="va">that</span> <span class="va">both</span> <span class="va">loss</span> <span class="va">functions</span> <span class="va">produce</span> <span class="va">similar</span> <span class="va">results</span><span class="op">,</span> <span class="va">why</span> <span class="va">does</span> <span class="va">the</span> <span class="va">paper</span> <span class="va">use</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">as</span> <span class="va">its</span> <span class="va">primary</span> <span class="va">specification</span>? <span class="va">Several</span> <span class="va">considerations</span> <span class="va">favor</span> <span class="va">this</span> <span class="va">choice</span><span class="op">:</span></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="fl">1</span>. <span class="op">**</span><span class="va">Interpretability</span><span class="op">.**</span> <span class="va">The</span> <span class="va">binary</span> <span class="va">discordance</span> <span class="va">rate</span> <span class="va">DR</span> <span class="va">has</span> <span class="va">a</span> <span class="va">clean</span> <span class="va">probabilistic</span> <span class="va">interpretation</span><span class="op">:</span> <span class="va">the</span> <span class="va">fraction</span> <span class="va">of</span> <span class="va">between</span><span class="op">-</span><span class="va">grade</span> <span class="va">pairs</span> <span class="va">that</span> <span class="va">are</span> <span class="va">misranked</span>. <span class="va">The</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">analogue</span> <span class="va">DR</span>$<span class="op">^</span><span class="fl">2</span>$ <span class="va">is</span> <span class="va">harder</span> <span class="va">to</span> <span class="va">explain</span> <span class="va">to</span> <span class="va">a</span> <span class="va">non</span><span class="op">-</span><span class="va">technical</span> <span class="va">audience</span> <span class="va">because</span> <span class="va">the</span> <span class="va">weighting</span> <span class="va">makes</span> <span class="va">the</span> <span class="va">scale</span> <span class="va">dependent</span> <span class="va">on</span> <span class="va">the</span> <span class="va">distribution</span> <span class="va">of</span> $<span class="op">\</span><span class="va">theta</span>$ <span class="va">values</span>.</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="fl">2</span>. <span class="op">**</span><span class="va">Comparability</span> <span class="va">with</span> <span class="va">Kendall</span><span class="op">'</span><span class="va">s</span> $<span class="op">\</span><span class="va">tau</span>$<span class="op">.**</span> <span class="va">At</span> $<span class="op">\</span><span class="va">lambda</span> <span class="op">=</span> <span class="fl">1</span>$<span class="op">,</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">reduces</span> <span class="va">to</span> <span class="va">negative</span> <span class="va">Kendall</span><span class="op">'</span><span class="va">s</span> $<span class="op">\</span><span class="va">tau</span>$<span class="op">,</span> <span class="va">a</span> <span class="va">well</span><span class="op">-</span><span class="va">known</span> <span class="va">rank</span> <span class="va">correlation</span> <span class="va">measure</span>. <span class="va">The</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">analogue</span> <span class="va">does</span> <span class="va">not</span> <span class="va">correspond</span> <span class="va">to</span> <span class="va">a</span> <span class="va">standard</span> <span class="va">nonparametric</span> <span class="va">statistic</span><span class="op">,</span> <span class="va">making</span> <span class="va">it</span> <span class="va">less</span> <span class="va">familiar</span> <span class="va">to</span> <span class="va">applied</span> <span class="va">researchers</span>.</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a><span class="fl">3</span>. <span class="op">**</span><span class="va">Separation</span> <span class="va">of</span> <span class="va">concerns</span><span class="op">.**</span> <span class="va">The</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">answers</span> <span class="va">the</span> <span class="va">question</span> <span class="st">"how often are grades wrong?"</span> <span class="kw">while</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">loss</span> <span class="va">answers</span> <span class="st">"how badly are grades wrong?"</span> <span class="va">The</span> <span class="va">paper</span> <span class="va">argues</span> <span class="va">that</span> <span class="va">the</span> <span class="va">first</span> <span class="va">question</span> <span class="va">is</span> <span class="va">more</span> <span class="va">natural</span> <span class="kw">for</span> <span class="va">a</span> <span class="va">regulatory</span> <span class="va">report</span> <span class="va">card</span><span class="op">,</span> <span class="va">where</span> <span class="va">the</span> <span class="va">primary</span> <span class="va">concern</span> <span class="va">is</span> <span class="va">whether</span> <span class="va">the</span> <span class="va">grade</span> <span class="va">ordering</span> <span class="va">is</span> <span class="va">defensible</span><span class="op">,</span> <span class="va">not</span> <span class="va">how</span> <span class="va">far</span> <span class="va">apart</span> <span class="va">the</span> <span class="va">misranked</span> <span class="va">firms</span> <span class="va">are</span>.</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a><span class="fl">4</span>. <span class="op">**</span><span class="va">Computational</span> <span class="va">simplicity</span><span class="op">.**</span> <span class="va">While</span> <span class="va">both</span> <span class="va">loss</span> <span class="va">functions</span> <span class="va">use</span> <span class="va">the</span> <span class="va">same</span> <span class="va">optimizer</span><span class="op">,</span> <span class="va">the</span> <span class="va">binary</span> $<span class="op">\</span><span class="va">Pi</span>$ <span class="va">matrix</span> <span class="va">has</span> <span class="va">a</span> <span class="va">bounded</span> <span class="va">range</span> $[<span class="fl">0</span><span class="op">,</span> <span class="fl">1</span>]$<span class="op">,</span> <span class="va">which</span> <span class="va">aids</span> <span class="va">numerical</span> <span class="va">stability</span>. <span class="va">The</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">matrix</span> <span class="va">entries</span> <span class="va">can</span> <span class="va">span</span> <span class="va">a</span> <span class="va">wider</span> <span class="va">range</span> <span class="va">depending</span> <span class="va">on</span> <span class="va">the</span> <span class="va">posterior</span> <span class="va">support</span><span class="op">,</span> <span class="va">requiring</span> <span class="va">more</span> <span class="va">care</span> <span class="va">in</span> <span class="va">solver</span> <span class="va">tolerances</span>.</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="va">These</span> <span class="va">considerations</span> <span class="va">explain</span> <span class="va">why</span> <span class="va">Online</span> <span class="va">Appendix</span> <span class="va">A</span> <span class="va">treats</span> <span class="va">the</span> <span class="va">weighted</span><span class="op">-</span><span class="va">loss</span> <span class="va">extension</span> <span class="va">as</span> <span class="va">supplementary</span> <span class="va">rather</span> <span class="va">than</span> <span class="va">primary</span>. <span class="va">The</span> <span class="va">theoretical</span> <span class="va">contribution</span> <span class="va">of</span> <span class="va">the</span> <span class="va">extension</span> <span class="va">is</span> <span class="va">to</span> <span class="va">demonstrate</span> <span class="va">that</span> <span class="va">the</span> <span class="va">framework</span> <span class="va">accommodates</span> <span class="va">a</span> <span class="va">family</span> <span class="va">of</span> <span class="va">loss</span> <span class="va">functions</span> <span class="va">parameterized</span> <span class="va">by</span> <span class="va">the</span> <span class="va">weighting</span> <span class="va">power</span><span class="op">,</span> <span class="va">of</span> <span class="va">which</span> <span class="va">binary</span> ($<span class="va">p</span> <span class="op">=</span> <span class="fl">0</span>$) <span class="va">and</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> ($<span class="va">p</span> <span class="op">=</span> <span class="fl">2</span>$) <span class="va">are</span> <span class="va">two</span> <span class="va">members</span>.</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>## <span class="va">Summary</span> {#<span class="va">sec</span><span class="op">-</span><span class="va">sq</span><span class="op">-</span><span class="va">summary</span>}</span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">loss</span> <span class="va">extension</span> <span class="va">demonstrates</span> <span class="va">the</span> <span class="va">generality</span> <span class="va">of</span> <span class="va">the</span> <span class="va">report</span> <span class="va">card</span> <span class="va">methodology</span> <span class="va">developed</span> <span class="va">in</span> <span class="op">@</span><span class="va">KRW2024</span>. <span class="va">By</span> <span class="va">weighting</span> <span class="va">each</span> <span class="va">pairwise</span> <span class="va">comparison</span> <span class="va">by</span> $<span class="op">|\</span><span class="va">theta_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">theta_j</span><span class="op">|^</span><span class="fl">2</span>$<span class="op">,</span> <span class="va">the</span> <span class="va">loss</span> <span class="kw">function</span> <span class="va">penalizes</span> <span class="va">large</span><span class="op">-</span><span class="va">gap</span> <span class="va">misrankings</span> <span class="va">more</span> <span class="va">heavily</span> <span class="va">than</span> <span class="va">small</span><span class="op">-</span><span class="va">gap</span> <span class="va">ones</span>. <span class="va">The</span> <span class="va">entire</span> <span class="va">modification</span> <span class="va">enters</span> <span class="va">through</span> <span class="va">the</span> <span class="va">pairwise</span> <span class="va">input</span> <span class="va">matrix</span><span class="op">:</span> <span class="va">replacing</span> <span class="va">the</span> <span class="va">binary</span> $<span class="op">\</span><span class="va">Pi</span>$ <span class="va">with</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> $<span class="op">\</span><span class="va">Pi</span><span class="op">^</span>{(<span class="fl">2</span>)}$ <span class="va">is</span> <span class="va">the</span> <span class="va">only</span> <span class="va">change</span> <span class="va">required</span><span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">optimization</span> <span class="va">code</span> <span class="va">runs</span> <span class="va">identically</span>.</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">pre</span><span class="op">-</span><span class="va">computed</span> $<span class="op">\</span><span class="va">Pi</span><span class="op">^</span>{(<span class="fl">2</span>)}$ <span class="va">matrices</span> <span class="va">are</span> <span class="va">available</span> <span class="va">in</span> `<span class="va">dump</span><span class="op">/</span>` (<span class="va">four</span> <span class="va">files</span> <span class="va">covering</span> <span class="va">the</span> <span class="va">baseline</span> <span class="va">and</span> <span class="va">industry</span> <span class="va">models</span> <span class="kw">for</span> <span class="va">race</span> <span class="va">and</span> <span class="va">gender</span>)<span class="op">,</span> <span class="va">but</span> <span class="va">the</span> <span class="va">downstream</span> <span class="va">grading</span> <span class="va">and</span> <span class="va">figure</span> <span class="va">generation</span> <span class="va">are</span> <span class="va">not</span> <span class="va">executed</span> <span class="va">under</span> <span class="va">the</span> <span class="va">archive</span> <span class="va">default</span>. <span class="va">The</span> <span class="va">paper</span> <span class="va">reports</span> <span class="va">that</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">results</span> <span class="va">are</span> <span class="va">qualitatively</span> <span class="va">similar</span> <span class="va">to</span> <span class="va">the</span> <span class="va">binary</span> <span class="va">results</span><span class="op">,</span> <span class="va">reinforcing</span> <span class="va">the</span> <span class="va">robustness</span> <span class="va">of</span> <span class="va">the</span> <span class="va">empirical</span> <span class="va">findings</span>. <span class="va">The</span> <span class="va">binary</span> <span class="va">loss</span> <span class="va">remains</span> <span class="va">the</span> <span class="va">preferred</span> <span class="va">specification</span> <span class="kw">for</span> <span class="va">its</span> <span class="va">interpretability</span><span class="op">,</span> <span class="va">its</span> <span class="va">connection</span> <span class="va">to</span> <span class="va">Kendall</span><span class="op">'</span><span class="va">s</span> $<span class="op">\</span><span class="va">tau</span>$<span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">clean</span> <span class="va">probabilistic</span> <span class="va">meaning</span> <span class="va">of</span> <span class="va">the</span> <span class="va">discordance</span> <span class="va">rate</span>.</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a><span class="va">For</span> <span class="va">readers</span> <span class="va">interested</span> <span class="va">in</span> <span class="va">reproducing</span> <span class="va">the</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">grades</span><span class="op">,</span> <span class="va">the</span> <span class="va">path</span> <span class="va">is</span><span class="op">:</span> <span class="va">load</span> <span class="va">the</span> `<span class="va">Pi_sq_</span><span class="op">*</span>` <span class="va">files</span><span class="op">,</span> <span class="va">set</span> `<span class="va">losses</span> <span class="op">=</span> [<span class="st">"weighted_sq"</span>]` <span class="va">in</span> `<span class="va">generate_grades</span>.<span class="va">py</span>`<span class="op">,</span> <span class="va">and</span> <span class="va">run</span> <span class="va">the</span> <span class="va">grade</span> <span class="va">optimization</span> <span class="va">pipeline</span> <span class="va">of</span> <span class="va">Chapter</span> <span class="fl">21</span>. <span class="va">The</span> <span class="va">same</span> <span class="va">frontier</span><span class="op">,</span> <span class="va">report</span> <span class="va">card</span><span class="op">,</span> <span class="va">and</span> <span class="va">DR</span> <span class="va">matrix</span> <span class="va">visualizations</span> <span class="va">from</span> <span class="va">Chapters</span> <span class="fl">22</span><span class="op">--</span><span class="fl">24</span> <span class="va">can</span> <span class="va">then</span> <span class="va">be</span> <span class="va">generated</span> <span class="va">with</span> <span class="va">the</span> <span class="va">weighted</span> <span class="va">inputs</span><span class="op">,</span> <span class="va">producing</span> <span class="va">the</span> <span class="va">pre</span><span class="op">-</span><span class="va">publication</span> <span class="va">square</span><span class="op">-</span><span class="va">weighted</span> <span class="va">appendix</span> <span class="va">figures</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

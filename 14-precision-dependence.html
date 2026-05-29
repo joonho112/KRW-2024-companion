@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>15&nbsp; Precision Dependence Model – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./15-infrastructure-reference.html" rel="next">
+<link href="./13-firms-sumstats.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./14-precision-dependence.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-precision-dependence" id="toc-sec-precision-dependence" class="nav-link active" data-scroll-target="#sec-precision-dependence"><span class="header-section-number">15.1</span> Overview</a></li>
+  <li><a href="#sec-why-precision-dependence" id="toc-sec-why-precision-dependence" class="nav-link" data-scroll-target="#sec-why-precision-dependence"><span class="header-section-number">15.2</span> Why Precision Dependence Matters</a></li>
+  <li><a href="#sec-eq8" id="toc-sec-eq8" class="nav-link" data-scroll-target="#sec-eq8"><span class="header-section-number">15.3</span> Precision Dependence Model — Equation (8)</a></li>
+  <li><a href="#sec-studentized-T" id="toc-sec-studentized-T" class="nav-link" data-scroll-target="#sec-studentized-T"><span class="header-section-number">15.4</span> The Studentized Statistic <span class="math inline">\(T_i\)</span></a></li>
+  <li><a href="#sec-moment-conditions" id="toc-sec-moment-conditions" class="nav-link" data-scroll-target="#sec-moment-conditions"><span class="header-section-number">15.5</span> Moment Conditions — Equation (9)</a></li>
+  <li><a href="#sec-moment-conditions-code" id="toc-sec-moment-conditions-code" class="nav-link" data-scroll-target="#sec-moment-conditions-code"><span class="header-section-number">15.6</span> Code Walkthrough — <code>moment_conditions.m</code></a>
+  <ul class="collapse">
+  <li><a href="#inputs-and-data-unpacking-lines-18" id="toc-inputs-and-data-unpacking-lines-18" class="nav-link" data-scroll-target="#inputs-and-data-unpacking-lines-18"><span class="header-section-number">15.6.1</span> Inputs and data unpacking (Lines 1–8)</a></li>
+  <li><a href="#parameter-unpacking-lines-1023" id="toc-parameter-unpacking-lines-1023" class="nav-link" data-scroll-target="#parameter-unpacking-lines-1023"><span class="header-section-number">15.6.2</span> Parameter unpacking (Lines 10–23)</a></li>
+  <li><a href="#forming-the-standardized-residual-lines-2535" id="toc-forming-the-standardized-residual-lines-2535" class="nav-link" data-scroll-target="#forming-the-standardized-residual-lines-2535"><span class="header-section-number">15.6.3</span> Forming the standardized residual (Lines 25–35)</a></li>
+  <li><a href="#moment-conditions-lines-3763" id="toc-moment-conditions-lines-3763" class="nav-link" data-scroll-target="#moment-conditions-lines-3763"><span class="header-section-number">15.6.4</span> Moment conditions (Lines 37–63)</a></li>
+  <li><a href="#covariance-matrix-lines-6588" id="toc-covariance-matrix-lines-6588" class="nav-link" data-scroll-target="#covariance-matrix-lines-6588"><span class="header-section-number">15.6.5</span> Covariance matrix (Lines 65–88)</a></li>
+  </ul></li>
+  <li><a href="#sec-gmm-obj-code" id="toc-sec-gmm-obj-code" class="nav-link" data-scroll-target="#sec-gmm-obj-code"><span class="header-section-number">15.7</span> Code Walkthrough — <code>gmm_obj.m</code></a></li>
+  <li><a href="#sec-get-moments-code" id="toc-sec-get-moments-code" class="nav-link" data-scroll-target="#sec-get-moments-code"><span class="header-section-number">15.8</span> Code Walkthrough — <code>get_moments.m</code></a></li>
+  <li><a href="#sec-appendix-figures" id="toc-sec-appendix-figures" class="nav-link" data-scroll-target="#sec-appendix-figures"><span class="header-section-number">15.9</span> Appendix Figures F3–F4</a></li>
+  <li><a href="#sec-precision-dependence-summary" id="toc-sec-precision-dependence-summary" class="nav-link" data-scroll-target="#sec-precision-dependence-summary"><span class="header-section-number">15.10</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./14-precision-dependence.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-precision-dependence" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="sec-precision-dependence"><span class="header-section-number">15.1</span> Overview</h2>
+<p>This chapter documents the precision dependence model from Section 5.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>, corresponding to Equations (8)–(10) in the paper. Precision dependence addresses a core threat to empirical Bayes inference: if the latent discrimination parameter <span class="math inline">\(\theta_i\)</span> is correlated with the standard error <span class="math inline">\(s_i\)</span> of its estimate <span class="math inline">\(\hat\theta_i\)</span>, then naive shrinkage — which assumes independence between the signal and its precision — will be biased.</p>
+<div id="tbl-precision-dependence-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-precision-dependence-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;15.1: Script metadata for precision dependence support functions
+</figcaption>
+<div aria-describedby="tbl-precision-dependence-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scripts</td>
+<td><code>code/matlab_support/moment_conditions.m</code> (88 lines); <code>code/matlab_support/moment_conditions_w.m</code> (the weighted moment vector actually minimized); <code>code/matlab_support/gmm_obj.m</code> (11 lines, <strong>unused</strong>); <code>code/matlab_support/get_moments.m</code> (8 lines, <strong>unused</strong>)</td>
+</tr>
+<tr class="even">
+<td>Called by</td>
+<td><code>moment_conditions.m</code> → <code>moment_conditions_w.m</code> → <code>lsqnonlin</code> in <code>estimate_lsqnonlin.m</code> (invoked from <code>decons.m</code>, Chapter 17)</td>
+</tr>
+<tr class="odd">
+<td>Paper section</td>
+<td>Section 5.1, Equations (8)–(10) of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Execution status</td>
+<td><code>documented-not-rerun</code> — executed as part of the deconvolution pipeline in Chapter 17</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The moment conditions that identify the precision-dependence parameter <span class="math inline">\(\beta\)</span> and the mixing-distribution parameters are built in <code>moment_conditions.m</code>. The estimator actually minimizes the <strong>weighted moment vector</strong> returned by <code>moment_conditions_w.m</code> (the <span class="math inline">\(W\cdot g\)</span> residual), which is passed to Matlab’s <code>lsqnonlin</code> inside <code>estimate_lsqnonlin.m</code>; <code>lsqnonlin</code> minimizes <span class="math inline">\(\lVert W g\rVert^2\)</span> rather than forming a scalar quadratic objective. Two helpers in the archive are <strong>not</strong> on this estimation path: <code>gmm_obj.m</code> (which assembles the scalar GMM objective <span class="math inline">\(J = N\,g'Wg\)</span>) and <code>get_moments.m</code> (a bias-corrected mean/SD helper) are present but <strong>uncalled anywhere</strong> in <code>code/</code>. The optimizer’s starting values are instead hardcoded in <code>estimate_lsqnonlin.m</code> (lines 65 and 67, or drawn randomly at line 75). The two unused helpers are documented here for completeness, not because they execute.</p>
+</section>
+<section id="sec-why-precision-dependence" class="level2" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="sec-why-precision-dependence"><span class="header-section-number">15.2</span> Why Precision Dependence Matters</h2>
+<p>The standard empirical Bayes framework assumes that the latent parameters <span class="math inline">\(\theta_i\)</span> are drawn independently of the standard errors <span class="math inline">\(s_i\)</span>. In the firm discrimination setting, this assumption is unlikely to hold. Firms with more job postings generate more applications in the correspondence experiment, producing estimates with smaller standard errors. If larger firms also differ systematically in their discrimination levels — for example, if firms with many postings tend to be larger corporations with stronger HR practices and lower discrimination — then <span class="math inline">\(\theta_i\)</span> and <span class="math inline">\(s_i\)</span> will be correlated.</p>
+<p>This correlation creates a concrete problem for shrinkage. Empirical Bayes posterior means shrink each estimate toward the grand mean, with the amount of shrinkage determined by the ratio of the prior variance to the total variance (prior plus noise). If firms with small <span class="math inline">\(s_i\)</span> tend to have different <span class="math inline">\(\theta_i\)</span> values than firms with large <span class="math inline">\(s_i\)</span>, then using a single prior distribution fitted to the entire sample will over-shrink some firms and under-shrink others.</p>
+<p>The solution proposed in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> is to model the dependence between <span class="math inline">\(\theta_i\)</span> and <span class="math inline">\(s_i\)</span> explicitly using a power-law relationship. This is the precision dependence model.</p>
+</section>
+<section id="sec-eq8" class="level2" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="sec-eq8"><span class="header-section-number">15.3</span> Precision Dependence Model — Equation (8)</h2>
+<p>The precision dependence model specifies:</p>
+<p><span id="eq-precision-dependence"><span class="math display">\[
+\theta_i = s_i^\beta \cdot v_i, \quad v_i \mid s_i \stackrel{\text{iid}}{\sim} G_v
+\tag{15.1}\]</span></span></p>
+<p>where:</p>
+<ul>
+<li><span class="math inline">\(\theta_i\)</span> is the latent log contact penalty for firm <span class="math inline">\(i\)</span>,</li>
+<li><span class="math inline">\(s_i\)</span> is the standard error of <span class="math inline">\(\hat\theta_i\)</span>,</li>
+<li><span class="math inline">\(\beta\)</span> is the precision dependence parameter,</li>
+<li><span class="math inline">\(v_i\)</span> is the precision-adjusted residual, and</li>
+<li><span class="math inline">\(G_v\)</span> is the mixing distribution of these residuals, to be estimated via deconvolution in Chapter 17.</li>
+</ul>
+<p>The key feature of <a href="#eq-precision-dependence" class="quarto-xref">Equation&nbsp;<span>15.1</span></a> is the <span class="math inline">\(s_i^\beta\)</span> scaling factor. When <span class="math inline">\(\beta = 0\)</span>, the model reduces to <span class="math inline">\(\theta_i = v_i\)</span>, which is the standard homoscedastic empirical Bayes setup with no precision dependence. When <span class="math inline">\(\beta &gt; 0\)</span>, firms with larger standard errors (less precise estimates) are modeled as having systematically larger latent parameters. When <span class="math inline">\(\beta &lt; 0\)</span>, the relationship is reversed.</p>
+<p>By dividing out the <span class="math inline">\(s_i^\beta\)</span> factor, the residuals <span class="math inline">\(v_i = \theta_i / s_i^\beta\)</span> are conditionally independent of <span class="math inline">\(s_i\)</span>, restoring the independence assumption that empirical Bayes requires. The deconvolution in Chapter 17 then operates on these residuals rather than on the raw <span class="math inline">\(\theta_i\)</span> values.</p>
+</section>
+<section id="sec-studentized-T" class="level2" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="sec-studentized-T"><span class="header-section-number">15.4</span> The Studentized Statistic <span class="math inline">\(T_i\)</span></h2>
+<p>Given the model in <a href="#eq-precision-dependence" class="quarto-xref">Equation&nbsp;<span>15.1</span></a>, define the estimated residual <span class="math inline">\(\hat v_i = \hat\theta_i / s_i^\beta\)</span> with adjusted standard error <span class="math inline">\(s_v = s_i^{1-\beta}\)</span>. Let <span class="math inline">\(\mu_v\)</span> and <span class="math inline">\(\sigma_v^2\)</span> denote the mean and variance of <span class="math inline">\(G_v\)</span>. The studentized statistic is:</p>
+<p><span id="eq-studentized-T"><span class="math display">\[
+T_i = \frac{\hat\theta_i - s_i^\beta \mu_v}{\sqrt{s_i^{2\beta}\sigma_v^2 + s_i^2}}
+\tag{15.2}\]</span></span></p>
+<p>Equivalently, working in terms of the residuals:</p>
+<p><span class="math display">\[
+T_i = \frac{\hat v_i - \mu_v}{\sqrt{\sigma_v^2 + s_v^2}}
+\]</span></p>
+<p>Under correct specification, <span class="math inline">\(T_i\)</span> should be approximately i.i.d. with mean zero and unit variance, regardless of <span class="math inline">\(s_i\)</span>. The moment conditions in the next section formalize this requirement.</p>
+</section>
+<section id="sec-moment-conditions" class="level2" data-number="15.5">
+<h2 data-number="15.5" class="anchored" data-anchor-id="sec-moment-conditions"><span class="header-section-number">15.5</span> Moment Conditions — Equation (9)</h2>
+<p>The parameters <span class="math inline">\((\mu_v, \sigma_v, \beta)\)</span> are estimated by GMM using moment conditions derived from the requirement that <span class="math inline">\(T_i\)</span> be mean-zero, unit-variance, and uncorrelated with <span class="math inline">\(s_i\)</span>.</p>
+<p><strong>Without industry effects</strong> (<code>group_fx=0</code>), the GMM system uses four moment conditions:</p>
+<p><span id="eq-moment-conditions"><span class="math display">\[
+E[T_i] = 0, \quad E[T_i \cdot s_i] = 0, \quad E[T_i^2 - 1] = 0, \quad E[(T_i^2 - 1) \cdot s_i] = 0
+\tag{15.3}\]</span></span></p>
+<p>The first condition sets the mean of <span class="math inline">\(T_i\)</span> to zero. The second ensures that the mean is zero <em>conditional on</em> <span class="math inline">\(s_i\)</span> — that is, the residuals do not trend with precision. The third normalizes the variance to one. The fourth ensures the variance does not depend on <span class="math inline">\(s_i\)</span> either. Together, these four conditions identify three parameters (<span class="math inline">\(\mu_v\)</span>, <span class="math inline">\(\sigma_v\)</span>, <span class="math inline">\(\beta\)</span>), leaving one over-identifying restriction that provides a specification test.</p>
+<p><strong>With industry effects</strong> (<code>group_fx=1</code>), the model adds a between-industry variance component <span class="math inline">\(\sigma_\psi^2\)</span>. Two additional moment conditions target this component; these are the paper’s Equation (10):</p>
+<p><span class="math display">\[
+E\!\Big[(\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\Big] = 0, \quad E\!\Big[\big((\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\big) \cdot \bar{s}_d\Big] = 0
+\]</span></p>
+<p>where <span class="math inline">\(\bar{v}_d\)</span> is the (weighted) industry mean of <span class="math inline">\(v_i\)</span> and <span class="math inline">\(V_{\bar{v}_d}\)</span> is its variance under the null of no between-industry heterogeneity beyond within-industry variation. The first condition identifies <span class="math inline">\(\sigma_\psi^2\)</span>; the second ensures this estimate does not depend on the average precision within each industry.</p>
+</section>
+<section id="sec-moment-conditions-code" class="level2" data-number="15.6">
+<h2 data-number="15.6" class="anchored" data-anchor-id="sec-moment-conditions-code"><span class="header-section-number">15.6</span> Code Walkthrough — <code>moment_conditions.m</code></h2>
+<p>The function <code>moment_conditions.m</code> is the workhorse of the GMM estimation. It takes the candidate parameter vector, forms the studentized residuals, and returns the sample moment conditions.</p>
+<section id="inputs-and-data-unpacking-lines-18" class="level3" data-number="15.6.1">
+<h3 data-number="15.6.1" class="anchored" data-anchor-id="inputs-and-data-unpacking-lines-18"><span class="header-section-number">15.6.1</span> Inputs and data unpacking (Lines 1–8)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">g</span> <span class="va">V</span>] <span class="op">=</span> <span class="va">moment_conditions</span>(<span class="va">delta</span><span class="op">,</span><span class="va">data</span><span class="op">,</span><span class="va">get_cov</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Unpack data;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">l</span><span class="op">=</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">d</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span> <span class="va">l</span><span class="op">=</span><span class="va">l</span><span class="op">+</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">theta_hat</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span> <span class="va">l</span><span class="op">=</span><span class="va">l</span><span class="op">+</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">s</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">N</span><span class="op">=</span><span class="va">length</span>(<span class="va">s</span>)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The function signature takes five arguments: <code>delta</code> (parameter vector), <code>data</code> (an <span class="math inline">\(N \times 3\)</span> matrix of industry indicators, estimates, and standard errors), <code>get_cov</code> (flag for computing the variance-covariance matrix of the moments), <code>group_fx</code> (0 or 1 for industry effects), and <code>characteristic</code> (either <code>'race'</code> or <code>'gender'</code>). The data columns are unpacked into <code>d</code> (industry group), <code>theta_hat</code> (<span class="math inline">\(\hat\theta_i\)</span>), and <code>s</code> (<span class="math inline">\(s_i\)</span>).</p>
+</section>
+<section id="parameter-unpacking-lines-1023" class="level3" data-number="15.6.2">
+<h3 data-number="15.6.2" class="anchored" data-anchor-id="parameter-unpacking-lines-1023"><span class="header-section-number">15.6.2</span> Parameter unpacking (Lines 10–23)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Unpack parameters;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">mu</span><span class="op">=</span><span class="va">delta</span>(<span class="fl">1</span>)<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma_xi</span><span class="op">=</span><span class="va">exp</span>(<span class="va">delta</span>(<span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">beta</span><span class="op">=</span><span class="va">delta</span>(<span class="fl">3</span>)<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma_psi</span><span class="op">=</span><span class="fl">0</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">group_fx</span><span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">sigma_psi</span><span class="op">=</span><span class="va">exp</span>(<span class="va">delta</span>(<span class="fl">4</span>))<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma</span><span class="op">=</span><span class="va">sqrt</span>((<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'race'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">mu</span><span class="op">=</span><span class="va">exp</span>(<span class="va">mu</span>)<span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">sigma</span><span class="op">=</span><span class="va">sqrt</span>(((<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>)<span class="op">*</span>(<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">+</span>((<span class="va">mu</span><span class="op">^</span><span class="fl">2</span>)<span class="op">*</span>(<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">+</span>(<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The parameter vector <code>delta</code> contains <span class="math inline">\([\mu, \log(\sigma_\xi), \beta]\)</span> without industry effects, or <span class="math inline">\([\mu, \log(\sigma_\xi), \beta, \log(\sigma_\psi)]\)</span> with industry effects. The within-industry standard deviation <span class="math inline">\(\sigma_\xi\)</span> and between-industry standard deviation <span class="math inline">\(\sigma_\psi\)</span> are stored in logs to enforce positivity during optimization.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Race vs.&nbsp;gender functional form
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The race and gender models differ in an important way. For <strong>race</strong>, <span class="math inline">\(\mu\)</span> is exponentiated (<code>mu=exp(mu)</code>), ensuring the mean is positive. This reflects the multiplicative structure: a positive <span class="math inline">\(\mu\)</span> means the average firm discriminates against Black applicants. The total variance formula also changes for race, incorporating cross-terms between <span class="math inline">\(\sigma_\xi\)</span>, <span class="math inline">\(\sigma_\psi\)</span>, and <span class="math inline">\(\mu\)</span>.</p>
+<p>For <strong>gender</strong>, <span class="math inline">\(\mu\)</span> is used directly (centered at zero), reflecting the additive structure where the average gender gap could go in either direction.</p>
+</div>
+</div>
+</section>
+<section id="forming-the-standardized-residual-lines-2535" class="level3" data-number="15.6.3">
+<h3 data-number="15.6.3" class="anchored" data-anchor-id="forming-the-standardized-residual-lines-2535"><span class="header-section-number">15.6.3</span> Forming the standardized residual (Lines 25–35)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form standardized resid;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'race'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_hat</span><span class="op">=</span><span class="va">theta_hat</span><span class="op">./</span>(<span class="va">s</span><span class="op">.^</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_v</span><span class="op">=</span><span class="va">s</span><span class="op">.^</span>(<span class="fl">1</span><span class="op">-</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">r</span><span class="op">=</span>(<span class="va">v_hat</span><span class="op">-</span><span class="va">mu</span>)<span class="op">./</span><span class="va">sqrt</span>((<span class="va">sigma</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">s_v</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'gender'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_hat</span><span class="op">=</span>(<span class="va">theta_hat</span> <span class="op">-</span> <span class="va">mu</span>)<span class="op">./</span>(<span class="va">s</span><span class="op">.^</span>(<span class="va">beta</span>))<span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_v</span><span class="op">=</span><span class="va">s</span><span class="op">.^</span>(<span class="fl">1</span><span class="op">-</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">r</span><span class="op">=</span><span class="va">v_hat</span><span class="op">./</span><span class="va">sqrt</span>((<span class="va">sigma</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">s_v</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This block implements the core of the precision dependence model. For race, the estimated residual is <span class="math inline">\(\hat v_i = \hat\theta_i / s_i^\beta\)</span> (multiplicative), and the standardized residual is <span class="math inline">\(r_i = (\hat v_i - \mu) / \sqrt{\sigma^2 + s_v^2}\)</span>. For gender, the mean is subtracted first: <span class="math inline">\(\hat v_i = (\hat\theta_i - \mu) / s_i^\beta\)</span> (additive), and the standardized residual is <span class="math inline">\(r_i = \hat v_i / \sqrt{\sigma^2 + s_v^2}\)</span>. In both cases, the adjusted standard error is <span class="math inline">\(s_v = s_i^{1-\beta}\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why <span class="math inline">\(s_v = s^{1-\beta}\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Under the model <span class="math inline">\(\theta_i = s_i^\beta \cdot v_i\)</span>, the observed estimate is <span class="math inline">\(\hat\theta_i = \theta_i + \varepsilon_i\)</span> where <span class="math inline">\(\varepsilon_i \sim N(0, s_i^2)\)</span>. Dividing by <span class="math inline">\(s_i^\beta\)</span> gives <span class="math inline">\(\hat v_i = v_i + \varepsilon_i / s_i^\beta\)</span>, so the noise in the residual has standard deviation <span class="math inline">\(s_i / s_i^\beta = s_i^{1-\beta}\)</span>. This is the adjusted standard error <span class="math inline">\(s_v\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="moment-conditions-lines-3763" class="level3" data-number="15.6.4">
+<h3 data-number="15.6.4" class="anchored" data-anchor-id="moment-conditions-lines-3763"><span class="header-section-number">15.6.4</span> Moment conditions (Lines 37–63)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form moment conditions;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_i</span><span class="op">=</span>[<span class="va">r</span> (<span class="va">r</span><span class="op">.*</span><span class="va">s</span>) (<span class="va">r</span><span class="op">.^</span><span class="fl">2</span><span class="op">-</span><span class="fl">1</span>) ((<span class="va">r</span><span class="op">.^</span><span class="fl">2</span><span class="op">-</span><span class="fl">1</span>)<span class="op">.*</span><span class="va">s</span>)]<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This single line constructs the four individual-level moment conditions from <a href="#eq-moment-conditions" class="quarto-xref">Equation&nbsp;<span>15.3</span></a>. Each row of <code>g_i</code> is a <span class="math inline">\(1 \times 4\)</span> vector <span class="math inline">\([r_i, \; r_i \cdot s_i, \; r_i^2 - 1, \; (r_i^2 - 1) \cdot s_i]\)</span>.</p>
+<p>When <code>group_fx=1</code>, the function adds the two between-industry moment conditions. Lines 41–61 compute the industry-level means <span class="math inline">\(\bar{v}_d\)</span> and <span class="math inline">\(\bar{s}_d\)</span> using projection matrices built from industry dummies, then form the excess variance <span class="math inline">\((\ \bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\)</span> and its interaction with <span class="math inline">\(\bar{s}_d\)</span>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form group-level moment conditions;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">group_fx</span><span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">D</span><span class="op">=</span><span class="va">dummyvar</span>(<span class="va">d</span>)<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">P_D</span><span class="op">=</span><span class="va">D</span><span class="op">*</span><span class="va">inv</span>(<span class="va">D</span><span class="op">'*</span><span class="va">D</span>)<span class="op">*</span><span class="va">D</span><span class="op">';</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">n</span><span class="op">=</span><span class="va">D</span><span class="op">*</span>(<span class="va">sum</span>(<span class="va">D</span><span class="op">,</span><span class="fl">1</span>)<span class="op">'</span>)<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">w</span><span class="op">=</span><span class="va">ones</span>(<span class="va">N</span><span class="op">,</span><span class="fl">1</span>)<span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">wsum</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span><span class="va">w</span>)<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">w</span><span class="op">=</span><span class="va">w</span><span class="op">./</span><span class="va">wsum</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_bar</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span>(<span class="va">w</span><span class="op">.*</span><span class="va">v_hat</span>))<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_bar</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span>(<span class="va">w</span><span class="op">.*</span><span class="va">s</span>))<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The projection matrix <code>P_D</code> maps individual-level data to industry means. The weighting variable <code>w</code> is constructed so that <code>v_bar</code> yields the simple within-industry average of <span class="math inline">\(\hat v_i\)</span>. The variance <span class="math inline">\(V_{\bar{v}_d}\)</span> is computed differently for race (with multiplicative cross-terms) and gender (with additive components).</p>
+<p>The function concludes by averaging the moment conditions across observations: <code>g=mean(g_i)'</code>.</p>
+</section>
+<section id="covariance-matrix-lines-6588" class="level3" data-number="15.6.5">
+<h3 data-number="15.6.5" class="anchored" data-anchor-id="covariance-matrix-lines-6588"><span class="header-section-number">15.6.5</span> Covariance matrix (Lines 65–88)</h3>
+<p>The optional covariance computation (<code>get_cov=1</code>) constructs the variance of the moment conditions, which is needed for the weighting matrix in efficient two-step GMM. Without industry effects, this is the standard <span class="math inline">\(V = (1/N) \sum_i g_i g_i'\)</span>. With industry effects, the covariance accounts for within-industry clustering by including cross-terms between firms in the same industry: <span class="math inline">\(V = (1/N) \sum_i \sum_{j: d_j = d_i} g_i g_j'\)</span>.</p>
+</section>
+</section>
+<section id="sec-gmm-obj-code" class="level2" data-number="15.7">
+<h2 data-number="15.7" class="anchored" data-anchor-id="sec-gmm-obj-code"><span class="header-section-number">15.7</span> Code Walkthrough — <code>gmm_obj.m</code></h2>
+<p>The GMM objective function is a thin wrapper around <code>moment_conditions.m</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">J</span>] <span class="op">=</span> <span class="va">gmm_obj</span>(<span class="va">delta</span><span class="op">,</span><span class="va">data</span><span class="op">,</span><span class="va">W</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Compute moment conditions;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">g</span><span class="op">=</span><span class="va">moment_conditions</span>(<span class="va">delta</span><span class="op">,</span> <span class="va">data</span><span class="op">,</span><span class="fl">0</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form GMM objective;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">N</span><span class="op">=</span><span class="va">length</span>(<span class="va">data</span>(<span class="op">:,</span><span class="fl">1</span>))<span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">J</span><span class="op">=</span><span class="va">N</span><span class="op">*</span><span class="va">g</span><span class="op">'*</span><span class="va">W</span><span class="op">*</span><span class="va">g</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Given a parameter vector <code>delta</code> and a weighting matrix <span class="math inline">\(W\)</span>, this function forms <span class="math inline">\(J = N \cdot \bar{g}' W \bar{g}\)</span>, the standard GMM quadratic form. It is shown here because it expresses the GMM objective transparently — but <code>gmm_obj.m</code> is <strong>not the function the optimizer actually calls</strong> (it is uncalled anywhere in the archive). The Stage 1 GMM step inside <code>estimate_lsqnonlin.m</code> (Chapter 17) instead minimizes the <strong>weighted moment vector</strong> <span class="math inline">\(W\bar g\)</span> returned by <code>moment_conditions_w.m</code>, passed to Matlab’s <code>lsqnonlin</code> (called at lines 69, 75, 88, 93, 104, 110, 450); <code>lsqnonlin</code> minimizes <span class="math inline">\(\lVert W\bar g\rVert^2\)</span>, which drives the same <span class="math inline">\(J\)</span> to its minimum. The optimizer runs first with an identity weighting matrix and then with the efficient <span class="math inline">\(W = \hat V^{-1}\)</span> obtained from the first-stage estimates. The Stage 2 penalized log-spline likelihood that follows uses <code>fminunc</code> instead (lines 366, 428, 431, 536); see <a href="15-infrastructure-reference.html#sec-estimate-lsqnonlin" class="quarto-xref"><span>Section 16.2.1.1</span></a> in Chapter 15 for the canonical two-stage optimizer split.</p>
+</section>
+<section id="sec-get-moments-code" class="level2" data-number="15.8">
+<h2 data-number="15.8" class="anchored" data-anchor-id="sec-get-moments-code"><span class="header-section-number">15.8</span> Code Walkthrough — <code>get_moments.m</code></h2>
+<p>This short function computes a bias-corrected mean and standard deviation (a standalone helper — see the note below on its execution status):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">m</span>] <span class="op">=</span> <span class="va">get_moments</span>(<span class="va">y</span><span class="op">,</span><span class="va">s</span>)<span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Mean;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">mu</span><span class="op">=</span><span class="va">mean</span>(<span class="va">y</span>)<span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">m</span><span class="op">=</span><span class="va">mu</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Overall standard deviation;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma</span> <span class="op">=</span> <span class="va">sqrt</span>(<span class="va">mean</span>( (<span class="va">y</span> <span class="op">-</span> <span class="va">mu</span>)<span class="op">.^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">s</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">m</span><span class="op">=</span>[<span class="va">m</span><span class="op">;</span> <span class="va">sigma</span>]<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The mean is simply <span class="math inline">\(\hat\mu = \bar{y}\)</span>. The standard deviation uses the bias-corrected formula <span class="math inline">\(\hat\sigma = \sqrt{\overline{(y_i - \bar{y})^2 - s_i^2}}\)</span>, which subtracts the noise variance <span class="math inline">\(s_i^2\)</span> from the total squared deviation before averaging. Without this correction, the sample variance of <span class="math inline">\(\hat\theta_i\)</span> would overstate the true prior variance <span class="math inline">\(\sigma^2\)</span> because it conflates signal variance with estimation noise.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Bias correction in empirical Bayes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The formula <span class="math inline">\(\hat\sigma^2 = \overline{(y_i - \bar{y})^2} - \overline{s_i^2}\)</span> is the standard bias-corrected variance estimator in the empirical Bayes literature. It exploits the decomposition <span class="math inline">\(\text{Var}(\hat\theta_i) = \text{Var}(\theta_i) + E[s_i^2]\)</span>, solving for the prior variance on the left. Note, however, that <code>get_moments.m</code> is <strong>not called</strong> anywhere in the archive: the GMM optimizer’s starting values are hardcoded directly in <code>estimate_lsqnonlin.m</code> (lines 65 and 67; or drawn randomly at line 75). <code>get_moments.m</code> is shipped as a standalone illustration of the bias correction, not as a live input to the estimation.</p>
+</div>
+</div>
+</section>
+<section id="sec-appendix-figures" class="level2" data-number="15.9">
+<h2 data-number="15.9" class="anchored" data-anchor-id="sec-appendix-figures"><span class="header-section-number">15.9</span> Appendix Figures F3–F4</h2>
+<p>Figures F3 and F4 in the appendix of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> provide visual motivation for the precision dependence model. These figures are generated by <code>dependence_diagnostics.do</code> (covered in Chapter 26).</p>
+<ul>
+<li><p><strong>Figure F3a/F3b</strong> plots unadjusted racial contact gaps (<span class="math inline">\(\hat\theta_i\)</span>) against their standard errors (<span class="math inline">\(s_i\)</span>) for the 97 firms. If the standard empirical Bayes assumption <span class="math inline">\(\theta_i \perp s_i\)</span> held, these scatterplots would show no systematic relationship between the estimates and their precision. A visible trend indicates precision dependence.</p></li>
+<li><p><strong>Figure F4a/F4b</strong> presents the same diagnostic for gender. The pattern (or lack thereof) determines whether <span class="math inline">\(\beta\)</span> differs meaningfully from zero in the gender specification.</p></li>
+</ul>
+<p>These diagnostics are complementary to the formal GMM estimation: the figures provide visual evidence of the problem, while the GMM procedure provides the parametric correction.</p>
+</section>
+<section id="sec-precision-dependence-summary" class="level2" data-number="15.10">
+<h2 data-number="15.10" class="anchored" data-anchor-id="sec-precision-dependence-summary"><span class="header-section-number">15.10</span> Summary</h2>
+<p>This chapter documented the precision dependence model, a critical methodological innovation in the <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> discrimination report card framework. The key ideas are:</p>
+<ol type="1">
+<li><p><strong>The problem.</strong> Firms with more job postings generate more precise estimates (smaller <span class="math inline">\(s_i\)</span>). If these firms also differ systematically in their discrimination levels, the standard EB assumption <span class="math inline">\(\theta_i \perp s_i\)</span> fails, and naive shrinkage will be biased.</p></li>
+<li><p><strong>The solution.</strong> The model <span class="math inline">\(\theta_i = s_i^\beta \cdot v_i\)</span> captures precision dependence through the power-law parameter <span class="math inline">\(\beta\)</span>. Dividing out <span class="math inline">\(s_i^\beta\)</span> produces residuals <span class="math inline">\(v_i\)</span> that are conditionally independent of <span class="math inline">\(s_i\)</span>.</p></li>
+<li><p><strong>Estimation.</strong> The parameter <span class="math inline">\(\beta\)</span>, together with the mean <span class="math inline">\(\mu_v\)</span> and within-industry standard deviation <span class="math inline">\(\sigma_\xi\)</span>, is estimated by GMM using four moment conditions (six with industry effects). These conditions require the studentized residuals <span class="math inline">\(T_i\)</span> to have mean zero and unit variance, with no residual dependence on <span class="math inline">\(s_i\)</span>.</p></li>
+<li><p><strong>Race vs.&nbsp;gender asymmetry.</strong> The race model uses a multiplicative form (<span class="math inline">\(\hat v_i = \hat\theta_i / s_i^\beta\)</span>, <span class="math inline">\(\mu &gt; 0\)</span>) while the gender model uses an additive form (<span class="math inline">\(\hat v_i = (\hat\theta_i - \mu) / s_i^\beta\)</span>, <span class="math inline">\(\mu\)</span> centered at zero). This difference propagates through the moment conditions and the variance formulas.</p></li>
+<li><p><strong>Downstream role.</strong> The precision dependence parameters feed into the deconvolution procedure in Chapter 17, where the mixing distribution <span class="math inline">\(G_v\)</span> of the residuals — not the raw <span class="math inline">\(\theta_i\)</span> — is estimated via log-spline density estimation.</p></li>
+</ol>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./13-firms-sumstats.html" class="pagination-link" aria-label="Summary Statistics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./15-infrastructure-reference.html" class="pagination-link" aria-label="Infrastructure Reference">
+        <span class="nav-page-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Precision Dependence Model"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-precision-dependence}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the precision dependence model from Section 5.1 of @KRW2024, corresponding to Equations (8)--(10) in the paper. Precision dependence addresses a core threat to empirical Bayes inference: if the latent discrimination parameter $\theta_i$ is correlated with the standard error $s_i$ of its estimate $\hat\theta_i$, then naive shrinkage --- which assumes independence between the signal and its precision --- will be biased.</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scripts <span class="pp">|</span> <span class="in">`code/matlab_support/moment_conditions.m`</span> (88 lines); <span class="in">`code/matlab_support/moment_conditions_w.m`</span> (the weighted moment vector actually minimized); <span class="in">`code/matlab_support/gmm_obj.m`</span> (11 lines, **unused**); `code/matlab_support/get_moments.m` (8 lines, **unused**) <span class="pp">|</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Called by <span class="pp">|</span> <span class="in">`moment_conditions.m`</span> → <span class="in">`moment_conditions_w.m`</span> → <span class="in">`lsqnonlin`</span> in <span class="in">`estimate_lsqnonlin.m`</span> (invoked from <span class="in">`decons.m`</span>, Chapter 17) <span class="pp">|</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 5.1, Equations (8)--(10) of @KRW2024 <span class="pp">|</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`documented-not-rerun`</span> --- executed as part of the deconvolution pipeline in Chapter 17 <span class="pp">|</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>: Script metadata for precision dependence support functions {#tbl-precision-dependence-meta}</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>The moment conditions that identify the precision-dependence parameter $\beta$ and the mixing-distribution parameters are built in <span class="in">`moment_conditions.m`</span>. The estimator actually minimizes the **weighted moment vector** returned by `moment_conditions_w.m` (the $W\cdot g$ residual), which is passed to Matlab's `lsqnonlin` inside `estimate_lsqnonlin.m`; `lsqnonlin` minimizes $\lVert W g\rVert^2$ rather than forming a scalar quadratic objective. Two helpers in the archive are **not** on this estimation path: `gmm_obj.m` (which assembles the scalar GMM objective $J = N\,g'Wg$) and `get_moments.m` (a bias-corrected mean/SD helper) are present but **uncalled anywhere** in <span class="in">`code/`</span>. The optimizer's starting values are instead hardcoded in <span class="in">`estimate_lsqnonlin.m`</span> (lines 65 and 67, or drawn randomly at line 75). The two unused helpers are documented here for completeness, not because they execute.</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why Precision Dependence Matters {#sec-why-precision-dependence}</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>The standard empirical Bayes framework assumes that the latent parameters $\theta_i$ are drawn independently of the standard errors $s_i$. In the firm discrimination setting, this assumption is unlikely to hold. Firms with more job postings generate more applications in the correspondence experiment, producing estimates with smaller standard errors. If larger firms also differ systematically in their discrimination levels --- for example, if firms with many postings tend to be larger corporations with stronger HR practices and lower discrimination --- then $\theta_i$ and $s_i$ will be correlated.</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>This correlation creates a concrete problem for shrinkage. Empirical Bayes posterior means shrink each estimate toward the grand mean, with the amount of shrinkage determined by the ratio of the prior variance to the total variance (prior plus noise). If firms with small $s_i$ tend to have different $\theta_i$ values than firms with large $s_i$, then using a single prior distribution fitted to the entire sample will over-shrink some firms and under-shrink others.</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>The solution proposed in @KRW2024 is to model the dependence between $\theta_i$ and $s_i$ explicitly using a power-law relationship. This is the precision dependence model.</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Precision Dependence Model --- Equation (8) {#sec-eq8}</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>The precision dependence model specifies:</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>\theta_i = s_i^\beta \cdot v_i, \quad v_i \mid s_i \stackrel{\text{iid}}{\sim} G_v</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>$$ {#eq-precision-dependence}</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>where:</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\theta_i$ is the latent log contact penalty for firm $i$,</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$s_i$ is the standard error of $\hat\theta_i$,</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta$ is the precision dependence parameter,</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$v_i$ is the precision-adjusted residual, and</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$G_v$ is the mixing distribution of these residuals, to be estimated via deconvolution in Chapter 17.</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>The key feature of @eq-precision-dependence is the $s_i^\beta$ scaling factor. When $\beta = 0$, the model reduces to $\theta_i = v_i$, which is the standard homoscedastic empirical Bayes setup with no precision dependence. When $\beta &gt; 0$, firms with larger standard errors (less precise estimates) are modeled as having systematically larger latent parameters. When $\beta &lt; 0$, the relationship is reversed.</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>By dividing out the $s_i^\beta$ factor, the residuals $v_i = \theta_i / s_i^\beta$ are conditionally independent of $s_i$, restoring the independence assumption that empirical Bayes requires. The deconvolution in Chapter 17 then operates on these residuals rather than on the raw $\theta_i$ values.</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Studentized Statistic $T_i$ {#sec-studentized-T}</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>Given the model in @eq-precision-dependence, define the estimated residual $\hat v_i = \hat\theta_i / s_i^\beta$ with adjusted standard error $s_v = s_i^{1-\beta}$. Let $\mu_v$ and $\sigma_v^2$ denote the mean and variance of $G_v$. The studentized statistic is:</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>T_i = \frac{\hat\theta_i - s_i^\beta \mu_v}{\sqrt{s_i^{2\beta}\sigma_v^2 + s_i^2}}</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>$$ {#eq-studentized-T}</span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>Equivalently, working in terms of the residuals:</span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>T_i = \frac{\hat v_i - \mu_v}{\sqrt{\sigma_v^2 + s_v^2}}</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>Under correct specification, $T_i$ should be approximately i.i.d. with mean zero and unit variance, regardless of $s_i$. The moment conditions in the next section formalize this requirement.</span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="fu">## Moment Conditions --- Equation (9) {#sec-moment-conditions}</span></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>The parameters $(\mu_v, \sigma_v, \beta)$ are estimated by GMM using moment conditions derived from the requirement that $T_i$ be mean-zero, unit-variance, and uncorrelated with $s_i$.</span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>**Without industry effects** (<span class="in">`group_fx=0`</span>), the GMM system uses four moment conditions:</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>E<span class="co">[</span><span class="ot">T_i</span><span class="co">]</span> = 0, \quad E<span class="co">[</span><span class="ot">T_i \cdot s_i</span><span class="co">]</span> = 0, \quad E<span class="co">[</span><span class="ot">T_i^2 - 1</span><span class="co">]</span> = 0, \quad E<span class="co">[</span><span class="ot">(T_i^2 - 1) \cdot s_i</span><span class="co">]</span> = 0</span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>$$ {#eq-moment-conditions}</span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a>The first condition sets the mean of $T_i$ to zero. The second ensures that the mean is zero *conditional on* $s_i$ --- that is, the residuals do not trend with precision. The third normalizes the variance to one. The fourth ensures the variance does not depend on $s_i$ either. Together, these four conditions identify three parameters ($\mu_v$, $\sigma_v$, $\beta$), leaving one over-identifying restriction that provides a specification test.</span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a>**With industry effects** (<span class="in">`group_fx=1`</span>), the model adds a between-industry variance component $\sigma_\psi^2$. Two additional moment conditions target this component; these are the paper's Equation (10):</span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a>E<span class="sc">\!</span>\Big<span class="co">[</span><span class="ot">(\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\Big</span><span class="co">]</span> = 0, \quad E<span class="sc">\!</span>\Big<span class="co">[</span><span class="ot">\big((\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\big) \cdot \bar{s}_d\Big</span><span class="co">]</span> = 0</span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a>where $\bar{v}_d$ is the (weighted) industry mean of $v_i$ and $V_{\bar{v}_d}$ is its variance under the null of no between-industry heterogeneity beyond within-industry variation. The first condition identifies $\sigma_\psi^2$; the second ensures this estimate does not depend on the average precision within each industry.</span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## Code Walkthrough --- `moment_conditions.m` {#sec-moment-conditions-code}</span></span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>The function <span class="in">`moment_conditions.m`</span> is the workhorse of the GMM estimation. It takes the candidate parameter vector, forms the studentized residuals, and returns the sample moment conditions.</span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a><span class="fu">### Inputs and data unpacking (Lines 1--8)</span></span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a><span class="in">```matlab</span></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">g</span> <span class="va">V</span>] <span class="op">=</span> <span class="va">moment_conditions</span>(<span class="va">delta</span><span class="op">,</span><span class="va">data</span><span class="op">,</span><span class="va">get_cov</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Unpack data;</span></span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a>    <span class="va">l</span><span class="op">=</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a>    <span class="va">d</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span> <span class="va">l</span><span class="op">=</span><span class="va">l</span><span class="op">+</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>    <span class="va">theta_hat</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span> <span class="va">l</span><span class="op">=</span><span class="va">l</span><span class="op">+</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a>    <span class="va">s</span><span class="op">=</span><span class="va">data</span>(<span class="op">:,</span><span class="va">l</span>)<span class="op">;</span></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a>    <span class="va">N</span><span class="op">=</span><span class="va">length</span>(<span class="va">s</span>)<span class="op">;</span></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="kw">function</span> <span class="va">signature</span> <span class="va">takes</span> <span class="va">five</span> <span class="va">arguments</span><span class="op">:</span> `<span class="va">delta</span>` (<span class="va">parameter</span> <span class="va">vector</span>)<span class="op">,</span> `<span class="va">data</span>` (<span class="va">an</span> $<span class="va">N</span> <span class="op">\</span><span class="va">times</span> <span class="fl">3</span>$ <span class="va">matrix</span> <span class="va">of</span> <span class="va">industry</span> <span class="va">indicators</span><span class="op">,</span> <span class="va">estimates</span><span class="op">,</span> <span class="va">and</span> <span class="va">standard</span> <span class="va">errors</span>)<span class="op">,</span> `<span class="va">get_cov</span>` (<span class="va">flag</span> <span class="kw">for</span> <span class="va">computing</span> <span class="va">the</span> <span class="va">variance</span><span class="op">-</span><span class="va">covariance</span> <span class="va">matrix</span> <span class="va">of</span> <span class="va">the</span> <span class="va">moments</span>)<span class="op">,</span> `<span class="va">group_fx</span>` (<span class="fl">0</span> <span class="va">or</span> <span class="fl">1</span> <span class="kw">for</span> <span class="va">industry</span> <span class="va">effects</span>)<span class="op">,</span> <span class="va">and</span> `<span class="va">characteristic</span>` (<span class="va">either</span> `<span class="ss">'race'</span>` <span class="va">or</span> `<span class="ss">'gender'</span>`). <span class="va">The</span> <span class="va">data</span> <span class="va">columns</span> <span class="va">are</span> <span class="va">unpacked</span> <span class="va">into</span> `<span class="va">d</span>` (<span class="va">industry</span> <span class="va">group</span>)<span class="op">,</span> `<span class="va">theta_hat</span>` ($<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span>$)<span class="op">,</span> <span class="va">and</span> `<span class="va">s</span>` ($<span class="va">s_i</span>$).</span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>### <span class="va">Parameter</span> <span class="va">unpacking</span> (<span class="va">Lines</span> <span class="fl">10</span><span class="op">--</span><span class="fl">23</span>)</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Unpack parameters;</span></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a>    <span class="va">mu</span><span class="op">=</span><span class="va">delta</span>(<span class="fl">1</span>)<span class="op">;</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma_xi</span><span class="op">=</span><span class="va">exp</span>(<span class="va">delta</span>(<span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>    <span class="va">beta</span><span class="op">=</span><span class="va">delta</span>(<span class="fl">3</span>)<span class="op">;</span></span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma_psi</span><span class="op">=</span><span class="fl">0</span><span class="op">;</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">group_fx</span><span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a>        <span class="va">sigma_psi</span><span class="op">=</span><span class="va">exp</span>(<span class="va">delta</span>(<span class="fl">4</span>))<span class="op">;</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma</span><span class="op">=</span><span class="va">sqrt</span>((<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'race'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a>        <span class="va">mu</span><span class="op">=</span><span class="va">exp</span>(<span class="va">mu</span>)<span class="op">;</span></span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a>        <span class="va">sigma</span><span class="op">=</span><span class="va">sqrt</span>(((<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>)<span class="op">*</span>(<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">+</span>((<span class="va">mu</span><span class="op">^</span><span class="fl">2</span>)<span class="op">*</span>(<span class="va">sigma_psi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">+</span>(<span class="va">sigma_xi</span><span class="op">^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">parameter</span> <span class="va">vector</span> `<span class="va">delta</span>` <span class="va">contains</span> $[<span class="op">\</span><span class="va">mu</span><span class="op">,</span> <span class="op">\</span><span class="va">log</span>(<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">xi</span>)<span class="op">,</span> <span class="op">\</span><span class="va">beta</span>]$ <span class="va">without</span> <span class="va">industry</span> <span class="va">effects</span><span class="op">,</span> <span class="va">or</span> $[<span class="op">\</span><span class="va">mu</span><span class="op">,</span> <span class="op">\</span><span class="va">log</span>(<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">xi</span>)<span class="op">,</span> <span class="op">\</span><span class="va">beta</span><span class="op">,</span> <span class="op">\</span><span class="va">log</span>(<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">psi</span>)]$ <span class="va">with</span> <span class="va">industry</span> <span class="va">effects</span>. <span class="va">The</span> <span class="va">within</span><span class="op">-</span><span class="va">industry</span> <span class="va">standard</span> <span class="va">deviation</span> $<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">xi</span>$ <span class="va">and</span> <span class="va">between</span><span class="op">-</span><span class="va">industry</span> <span class="va">standard</span> <span class="va">deviation</span> $<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">psi</span>$ <span class="va">are</span> <span class="va">stored</span> <span class="va">in</span> <span class="va">logs</span> <span class="va">to</span> <span class="va">enforce</span> <span class="va">positivity</span> <span class="va">during</span> <span class="va">optimization</span>.</span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">important</span>}</span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a>### <span class="va">Race</span> <span class="va">vs</span>. <span class="va">gender</span> <span class="va">functional</span> <span class="va">form</span></span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">race</span> <span class="va">and</span> <span class="va">gender</span> <span class="va">models</span> <span class="va">differ</span> <span class="va">in</span> <span class="va">an</span> <span class="va">important</span> <span class="va">way</span>. <span class="va">For</span> <span class="op">**</span><span class="va">race</span><span class="op">**,</span> $<span class="op">\</span><span class="va">mu</span>$ <span class="va">is</span> <span class="va">exponentiated</span> (`<span class="va">mu</span><span class="op">=</span><span class="va">exp</span>(<span class="va">mu</span>)`)<span class="op">,</span> <span class="va">ensuring</span> <span class="va">the</span> <span class="va">mean</span> <span class="va">is</span> <span class="va">positive</span>. <span class="va">This</span> <span class="va">reflects</span> <span class="va">the</span> <span class="va">multiplicative</span> <span class="va">structure</span><span class="op">:</span> <span class="va">a</span> <span class="va">positive</span> $<span class="op">\</span><span class="va">mu</span>$ <span class="va">means</span> <span class="va">the</span> <span class="va">average</span> <span class="va">firm</span> <span class="va">discriminates</span> <span class="va">against</span> <span class="va">Black</span> <span class="va">applicants</span>. <span class="va">The</span> <span class="va">total</span> <span class="va">variance</span> <span class="va">formula</span> <span class="va">also</span> <span class="va">changes</span> <span class="kw">for</span> <span class="va">race</span><span class="op">,</span> <span class="va">incorporating</span> <span class="va">cross</span><span class="op">-</span><span class="va">terms</span> <span class="va">between</span> $<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">xi</span>$<span class="op">,</span> $<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">psi</span>$<span class="op">,</span> <span class="va">and</span> $<span class="op">\</span><span class="va">mu</span>$.</span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a><span class="va">For</span> <span class="op">**</span><span class="va">gender</span><span class="op">**,</span> $<span class="op">\</span><span class="va">mu</span>$ <span class="va">is</span> <span class="va">used</span> <span class="va">directly</span> (<span class="va">centered</span> <span class="va">at</span> <span class="va">zero</span>)<span class="op">,</span> <span class="va">reflecting</span> <span class="va">the</span> <span class="va">additive</span> <span class="va">structure</span> <span class="va">where</span> <span class="va">the</span> <span class="va">average</span> <span class="va">gender</span> <span class="va">gap</span> <span class="va">could</span> <span class="va">go</span> <span class="va">in</span> <span class="va">either</span> <span class="va">direction</span>.</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a>### <span class="va">Forming</span> <span class="va">the</span> <span class="va">standardized</span> <span class="va">residual</span> (<span class="va">Lines</span> <span class="fl">25</span><span class="op">--</span><span class="fl">35</span>)</span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form standardized resid;</span></span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'race'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_hat</span><span class="op">=</span><span class="va">theta_hat</span><span class="op">./</span>(<span class="va">s</span><span class="op">.^</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_v</span><span class="op">=</span><span class="va">s</span><span class="op">.^</span>(<span class="fl">1</span><span class="op">-</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a>        <span class="va">r</span><span class="op">=</span>(<span class="va">v_hat</span><span class="op">-</span><span class="va">mu</span>)<span class="op">./</span><span class="va">sqrt</span>((<span class="va">sigma</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">s_v</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">isequal</span>(<span class="va">characteristic</span><span class="op">,</span><span class="ss">'gender'</span>)<span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_hat</span><span class="op">=</span>(<span class="va">theta_hat</span> <span class="op">-</span> <span class="va">mu</span>)<span class="op">./</span>(<span class="va">s</span><span class="op">.^</span>(<span class="va">beta</span>))<span class="op">;</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_v</span><span class="op">=</span><span class="va">s</span><span class="op">.^</span>(<span class="fl">1</span><span class="op">-</span><span class="va">beta</span>)<span class="op">;</span></span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>        <span class="va">r</span><span class="op">=</span><span class="va">v_hat</span><span class="op">./</span><span class="va">sqrt</span>((<span class="va">sigma</span><span class="op">^</span><span class="fl">2</span>)<span class="op">+</span>(<span class="va">s_v</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span><span class="op">;</span></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a><span class="va">This</span> <span class="va">block</span> <span class="va">implements</span> <span class="va">the</span> <span class="va">core</span> <span class="va">of</span> <span class="va">the</span> <span class="va">precision</span> <span class="va">dependence</span> <span class="va">model</span>. <span class="va">For</span> <span class="va">race</span><span class="op">,</span> <span class="va">the</span> <span class="va">estimated</span> <span class="va">residual</span> <span class="va">is</span> $<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">=</span> <span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span> <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$ (<span class="va">multiplicative</span>)<span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">standardized</span> <span class="va">residual</span> <span class="va">is</span> $<span class="va">r_i</span> <span class="op">=</span> (<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">mu</span>) <span class="op">/</span> <span class="op">\</span><span class="va">sqrt</span>{<span class="op">\</span><span class="va">sigma</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">s_v</span><span class="op">^</span><span class="fl">2</span>}$. <span class="va">For</span> <span class="va">gender</span><span class="op">,</span> <span class="va">the</span> <span class="va">mean</span> <span class="va">is</span> <span class="va">subtracted</span> <span class="va">first</span><span class="op">:</span> $<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">=</span> (<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">mu</span>) <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$ (<span class="va">additive</span>)<span class="op">,</span> <span class="va">and</span> <span class="va">the</span> <span class="va">standardized</span> <span class="va">residual</span> <span class="va">is</span> $<span class="va">r_i</span> <span class="op">=</span> <span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">/</span> <span class="op">\</span><span class="va">sqrt</span>{<span class="op">\</span><span class="va">sigma</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">s_v</span><span class="op">^</span><span class="fl">2</span>}$. <span class="va">In</span> <span class="va">both</span> <span class="va">cases</span><span class="op">,</span> <span class="va">the</span> <span class="va">adjusted</span> <span class="va">standard</span> <span class="va">error</span> <span class="va">is</span> $<span class="va">s_v</span> <span class="op">=</span> <span class="va">s_i</span><span class="op">^</span>{<span class="fl">1</span><span class="op">-\</span><span class="va">beta</span>}$.</span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">note</span>}</span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a>### <span class="va">Why</span> $<span class="va">s_v</span> <span class="op">=</span> <span class="va">s</span><span class="op">^</span>{<span class="fl">1</span><span class="op">-\</span><span class="va">beta</span>}$</span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a><span class="va">Under</span> <span class="va">the</span> <span class="va">model</span> $<span class="op">\</span><span class="va">theta_i</span> <span class="op">=</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span> <span class="op">\</span><span class="va">cdot</span> <span class="va">v_i</span>$<span class="op">,</span> <span class="va">the</span> <span class="va">observed</span> <span class="va">estimate</span> <span class="va">is</span> $<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span> <span class="op">=</span> <span class="op">\</span><span class="va">theta_i</span> <span class="op">+</span> <span class="op">\</span><span class="va">varepsilon_i</span>$ <span class="va">where</span> $<span class="op">\</span><span class="va">varepsilon_i</span> <span class="op">\</span><span class="va">sim</span> <span class="va">N</span>(<span class="fl">0</span><span class="op">,</span> <span class="va">s_i</span><span class="op">^</span><span class="fl">2</span>)$. <span class="va">Dividing</span> <span class="va">by</span> $<span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$ <span class="va">gives</span> $<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">=</span> <span class="va">v_i</span> <span class="op">+</span> <span class="op">\</span><span class="va">varepsilon_i</span> <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$<span class="op">,</span> <span class="va">so</span> <span class="va">the</span> <span class="va">noise</span> <span class="va">in</span> <span class="va">the</span> <span class="va">residual</span> <span class="va">has</span> <span class="va">standard</span> <span class="va">deviation</span> $<span class="va">s_i</span> <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span> <span class="op">=</span> <span class="va">s_i</span><span class="op">^</span>{<span class="fl">1</span><span class="op">-\</span><span class="va">beta</span>}$. <span class="va">This</span> <span class="va">is</span> <span class="va">the</span> <span class="va">adjusted</span> <span class="va">standard</span> <span class="va">error</span> $<span class="va">s_v</span>$.</span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a>### <span class="va">Moment</span> <span class="va">conditions</span> (<span class="va">Lines</span> <span class="fl">37</span><span class="op">--</span><span class="fl">63</span>)</span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form moment conditions;</span></span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>    <span class="va">g_i</span><span class="op">=</span>[<span class="va">r</span> (<span class="va">r</span><span class="op">.*</span><span class="va">s</span>) (<span class="va">r</span><span class="op">.^</span><span class="fl">2</span><span class="op">-</span><span class="fl">1</span>) ((<span class="va">r</span><span class="op">.^</span><span class="fl">2</span><span class="op">-</span><span class="fl">1</span>)<span class="op">.*</span><span class="va">s</span>)]<span class="op">;</span></span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a><span class="va">This</span> <span class="va">single</span> <span class="va">line</span> <span class="va">constructs</span> <span class="va">the</span> <span class="va">four</span> <span class="va">individual</span><span class="op">-</span><span class="va">level</span> <span class="va">moment</span> <span class="va">conditions</span> <span class="va">from</span> <span class="op">@</span><span class="va">eq</span><span class="op">-</span><span class="va">moment</span><span class="op">-</span><span class="va">conditions</span>. <span class="va">Each</span> <span class="va">row</span> <span class="va">of</span> `<span class="va">g_i</span>` <span class="va">is</span> <span class="va">a</span> $<span class="fl">1</span> <span class="op">\</span><span class="va">times</span> <span class="fl">4</span>$ <span class="va">vector</span> $[<span class="va">r_i</span><span class="op">,</span> <span class="op">\;</span> <span class="va">r_i</span> <span class="op">\</span><span class="va">cdot</span> <span class="va">s_i</span><span class="op">,</span> <span class="op">\;</span> <span class="va">r_i</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">1</span><span class="op">,</span> <span class="op">\;</span> (<span class="va">r_i</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">1</span>) <span class="op">\</span><span class="va">cdot</span> <span class="va">s_i</span>]$.</span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a><span class="va">When</span> `<span class="va">group_fx</span><span class="op">=</span><span class="fl">1</span>`<span class="op">,</span> <span class="va">the</span> <span class="kw">function</span> <span class="va">adds</span> <span class="va">the</span> <span class="va">two</span> <span class="va">between</span><span class="op">-</span><span class="va">industry</span> <span class="va">moment</span> <span class="va">conditions</span>. <span class="va">Lines</span> <span class="fl">41</span><span class="op">--</span><span class="fl">61</span> <span class="va">compute</span> <span class="va">the</span> <span class="va">industry</span><span class="op">-</span><span class="va">level</span> <span class="va">means</span> $<span class="op">\</span><span class="va">bar</span>{<span class="va">v</span>}_<span class="va">d</span>$ <span class="va">and</span> $<span class="op">\</span><span class="va">bar</span>{<span class="va">s</span>}_<span class="va">d</span>$ <span class="va">using</span> <span class="va">projection</span> <span class="va">matrices</span> <span class="va">built</span> <span class="va">from</span> <span class="va">industry</span> <span class="va">dummies</span><span class="op">,</span> <span class="va">then</span> <span class="va">form</span> <span class="va">the</span> <span class="va">excess</span> <span class="va">variance</span> $(<span class="op">\</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">v</span>}_<span class="va">d</span> <span class="op">-</span> <span class="op">\</span><span class="va">mu_v</span>)<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">V_</span>{<span class="op">\</span><span class="va">bar</span>{<span class="va">v</span>}_<span class="va">d</span>}$ <span class="va">and</span> <span class="va">its</span> <span class="va">interaction</span> <span class="va">with</span> $<span class="op">\</span><span class="va">bar</span>{<span class="va">s</span>}_<span class="va">d</span>$.</span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form group-level moment conditions;</span></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>    <span class="kw">if</span> <span class="va">group_fx</span><span class="op">==</span><span class="fl">1</span><span class="op">;</span></span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a>        <span class="va">D</span><span class="op">=</span><span class="va">dummyvar</span>(<span class="va">d</span>)<span class="op">;</span></span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a>        <span class="va">P_D</span><span class="op">=</span><span class="va">D</span><span class="op">*</span><span class="va">inv</span>(<span class="va">D</span><span class="op">'*</span><span class="va">D</span>)<span class="op">*</span><span class="va">D</span><span class="op">';</span></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a>        <span class="va">n</span><span class="op">=</span><span class="va">D</span><span class="op">*</span>(<span class="va">sum</span>(<span class="va">D</span><span class="op">,</span><span class="fl">1</span>)<span class="op">'</span>)<span class="op">;</span></span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a>        <span class="va">w</span><span class="op">=</span><span class="va">ones</span>(<span class="va">N</span><span class="op">,</span><span class="fl">1</span>)<span class="op">;</span></span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a>        <span class="va">wsum</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span><span class="va">w</span>)<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a>        <span class="va">w</span><span class="op">=</span><span class="va">w</span><span class="op">./</span><span class="va">wsum</span><span class="op">;</span></span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a>        <span class="va">v_bar</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span>(<span class="va">w</span><span class="op">.*</span><span class="va">v_hat</span>))<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a>        <span class="va">s_bar</span><span class="op">=</span>(<span class="va">P_D</span><span class="op">*</span>(<span class="va">w</span><span class="op">.*</span><span class="va">s</span>))<span class="op">.*</span><span class="va">n</span><span class="op">;</span></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">projection</span> <span class="va">matrix</span> `<span class="va">P_D</span>` <span class="va">maps</span> <span class="va">individual</span><span class="op">-</span><span class="va">level</span> <span class="va">data</span> <span class="va">to</span> <span class="va">industry</span> <span class="va">means</span>. <span class="va">The</span> <span class="va">weighting</span> <span class="va">variable</span> `<span class="va">w</span>` <span class="va">is</span> <span class="va">constructed</span> <span class="va">so</span> <span class="va">that</span> `<span class="va">v_bar</span>` <span class="va">yields</span> <span class="va">the</span> <span class="va">simple</span> <span class="va">within</span><span class="op">-</span><span class="va">industry</span> <span class="va">average</span> <span class="va">of</span> $<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span>$. <span class="va">The</span> <span class="va">variance</span> $<span class="va">V_</span>{<span class="op">\</span><span class="va">bar</span>{<span class="va">v</span>}_<span class="va">d</span>}$ <span class="va">is</span> <span class="va">computed</span> <span class="va">differently</span> <span class="kw">for</span> <span class="va">race</span> (<span class="va">with</span> <span class="va">multiplicative</span> <span class="va">cross</span><span class="op">-</span><span class="va">terms</span>) <span class="va">and</span> <span class="va">gender</span> (<span class="va">with</span> <span class="va">additive</span> <span class="va">components</span>).</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="kw">function</span> <span class="va">concludes</span> <span class="va">by</span> <span class="va">averaging</span> <span class="va">the</span> <span class="va">moment</span> <span class="va">conditions</span> <span class="va">across</span> <span class="va">observations</span><span class="op">:</span> `<span class="va">g</span><span class="op">=</span><span class="va">mean</span>(<span class="va">g_i</span>)<span class="op">'</span>`.</span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>### <span class="va">Covariance</span> <span class="va">matrix</span> (<span class="va">Lines</span> <span class="fl">65</span><span class="op">--</span><span class="fl">88</span>)</span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">optional</span> <span class="va">covariance</span> <span class="va">computation</span> (`<span class="va">get_cov</span><span class="op">=</span><span class="fl">1</span>`) <span class="va">constructs</span> <span class="va">the</span> <span class="va">variance</span> <span class="va">of</span> <span class="va">the</span> <span class="va">moment</span> <span class="va">conditions</span><span class="op">,</span> <span class="va">which</span> <span class="va">is</span> <span class="va">needed</span> <span class="kw">for</span> <span class="va">the</span> <span class="va">weighting</span> <span class="va">matrix</span> <span class="va">in</span> <span class="va">efficient</span> <span class="va">two</span><span class="op">-</span><span class="va">step</span> <span class="va">GMM</span>. <span class="va">Without</span> <span class="va">industry</span> <span class="va">effects</span><span class="op">,</span> <span class="va">this</span> <span class="va">is</span> <span class="va">the</span> <span class="va">standard</span> $<span class="va">V</span> <span class="op">=</span> (<span class="fl">1</span><span class="op">/</span><span class="va">N</span>) <span class="op">\</span><span class="va">sum_i</span> <span class="va">g_i</span> <span class="va">g_i</span><span class="op">'</span>$. <span class="va">With</span> <span class="va">industry</span> <span class="va">effects</span><span class="op">,</span> <span class="va">the</span> <span class="va">covariance</span> <span class="va">accounts</span> <span class="kw">for</span> <span class="va">within</span><span class="op">-</span><span class="va">industry</span> <span class="va">clustering</span> <span class="va">by</span> <span class="va">including</span> <span class="va">cross</span><span class="op">-</span><span class="va">terms</span> <span class="va">between</span> <span class="va">firms</span> <span class="va">in</span> <span class="va">the</span> <span class="va">same</span> <span class="va">industry</span><span class="op">:</span> $<span class="va">V</span> <span class="op">=</span> (<span class="fl">1</span><span class="op">/</span><span class="va">N</span>) <span class="op">\</span><span class="va">sum_i</span> <span class="op">\</span><span class="va">sum_</span>{<span class="va">j</span><span class="op">:</span> <span class="va">d_j</span> <span class="op">=</span> <span class="va">d_i</span>} <span class="va">g_i</span> <span class="va">g_j</span><span class="op">'</span>$.</span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a>## <span class="va">Code</span> <span class="va">Walkthrough</span> <span class="op">---</span> `<span class="va">gmm_obj</span>.<span class="va">m</span>` {#<span class="va">sec</span><span class="op">-</span><span class="va">gmm</span><span class="op">-</span><span class="va">obj</span><span class="op">-</span><span class="va">code</span>}</span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">GMM</span> <span class="va">objective</span> <span class="kw">function</span> <span class="va">is</span> <span class="va">a</span> <span class="va">thin</span> <span class="va">wrapper</span> <span class="va">around</span> `<span class="va">moment_conditions</span>.<span class="va">m</span>`<span class="op">:</span></span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">J</span>] <span class="op">=</span> <span class="va">gmm_obj</span>(<span class="va">delta</span><span class="op">,</span><span class="va">data</span><span class="op">,</span><span class="va">W</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Compute moment conditions;</span></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>    <span class="va">g</span><span class="op">=</span><span class="va">moment_conditions</span>(<span class="va">delta</span><span class="op">,</span> <span class="va">data</span><span class="op">,</span><span class="fl">0</span><span class="op">,</span><span class="va">group_fx</span><span class="op">,</span><span class="va">characteristic</span>)<span class="op">;</span></span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Form GMM objective;</span></span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a>    <span class="va">N</span><span class="op">=</span><span class="va">length</span>(<span class="va">data</span>(<span class="op">:,</span><span class="fl">1</span>))<span class="op">;</span></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>    <span class="va">J</span><span class="op">=</span><span class="va">N</span><span class="op">*</span><span class="va">g</span><span class="op">'*</span><span class="va">W</span><span class="op">*</span><span class="va">g</span><span class="op">;</span></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a><span class="va">Given</span> <span class="va">a</span> <span class="va">parameter</span> <span class="va">vector</span> `<span class="va">delta</span>` <span class="va">and</span> <span class="va">a</span> <span class="va">weighting</span> <span class="va">matrix</span> $<span class="va">W</span>$<span class="op">,</span> <span class="va">this</span> <span class="kw">function</span> <span class="va">forms</span> $<span class="va">J</span> <span class="op">=</span> <span class="va">N</span> <span class="op">\</span><span class="va">cdot</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">g</span>}<span class="op">'</span> <span class="va">W</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">g</span>}$<span class="op">,</span> <span class="va">the</span> <span class="va">standard</span> <span class="va">GMM</span> <span class="va">quadratic</span> <span class="va">form</span>. <span class="va">It</span> <span class="va">is</span> <span class="va">shown</span> <span class="va">here</span> <span class="va">because</span> <span class="va">it</span> <span class="va">expresses</span> <span class="va">the</span> <span class="va">GMM</span> <span class="va">objective</span> <span class="va">transparently</span> <span class="op">---</span> <span class="va">but</span> `<span class="va">gmm_obj</span>.<span class="va">m</span>` <span class="va">is</span> <span class="op">**</span><span class="va">not</span> <span class="va">the</span> <span class="kw">function</span> <span class="va">the</span> <span class="va">optimizer</span> <span class="va">actually</span> <span class="va">calls</span><span class="op">**</span> (<span class="va">it</span> <span class="va">is</span> <span class="va">uncalled</span> <span class="va">anywhere</span> <span class="va">in</span> <span class="va">the</span> <span class="va">archive</span>). <span class="va">The</span> <span class="va">Stage</span> <span class="fl">1</span> <span class="va">GMM</span> <span class="va">step</span> <span class="va">inside</span> `<span class="va">estimate_lsqnonlin</span>.<span class="va">m</span>` (<span class="va">Chapter</span> <span class="fl">17</span>) <span class="va">instead</span> <span class="va">minimizes</span> <span class="va">the</span> <span class="op">**</span><span class="va">weighted</span> <span class="va">moment</span> <span class="va">vector</span><span class="op">**</span> $<span class="va">W</span><span class="op">\</span><span class="va">bar</span> <span class="va">g</span>$ <span class="va">returned</span> <span class="va">by</span> `<span class="va">moment_conditions_w</span>.<span class="va">m</span>`<span class="op">,</span> <span class="va">passed</span> <span class="va">to</span> <span class="va">Matlab</span><span class="op">'</span><span class="va">s</span> `<span class="va">lsqnonlin</span>` (<span class="va">called</span> <span class="va">at</span> <span class="va">lines</span> <span class="fl">69</span><span class="op">,</span> <span class="fl">75</span><span class="op">,</span> <span class="fl">88</span><span class="op">,</span> <span class="fl">93</span><span class="op">,</span> <span class="fl">104</span><span class="op">,</span> <span class="fl">110</span><span class="op">,</span> <span class="fl">450</span>)<span class="op">;</span> `<span class="va">lsqnonlin</span>` <span class="va">minimizes</span> $<span class="op">\</span><span class="va">lVert</span> <span class="va">W</span><span class="op">\</span><span class="va">bar</span> <span class="va">g</span><span class="op">\</span><span class="va">rVert</span><span class="op">^</span><span class="fl">2</span>$<span class="op">,</span> <span class="va">which</span> <span class="va">drives</span> <span class="va">the</span> <span class="va">same</span> $<span class="va">J</span>$ <span class="va">to</span> <span class="va">its</span> <span class="va">minimum</span>. <span class="va">The</span> <span class="va">optimizer</span> <span class="va">runs</span> <span class="va">first</span> <span class="va">with</span> <span class="va">an</span> <span class="va">identity</span> <span class="va">weighting</span> <span class="va">matrix</span> <span class="va">and</span> <span class="va">then</span> <span class="va">with</span> <span class="va">the</span> <span class="va">efficient</span> $<span class="va">W</span> <span class="op">=</span> <span class="op">\</span><span class="va">hat</span> <span class="va">V</span><span class="op">^</span>{<span class="op">-</span><span class="fl">1</span>}$ <span class="va">obtained</span> <span class="va">from</span> <span class="va">the</span> <span class="va">first</span><span class="op">-</span><span class="va">stage</span> <span class="va">estimates</span>. <span class="va">The</span> <span class="va">Stage</span> <span class="fl">2</span> <span class="va">penalized</span> <span class="va">log</span><span class="op">-</span><span class="va">spline</span> <span class="va">likelihood</span> <span class="va">that</span> <span class="va">follows</span> <span class="va">uses</span> `<span class="va">fminunc</span>` <span class="va">instead</span> (<span class="va">lines</span> <span class="fl">366</span><span class="op">,</span> <span class="fl">428</span><span class="op">,</span> <span class="fl">431</span><span class="op">,</span> <span class="fl">536</span>)<span class="op">;</span> <span class="va">see</span> <span class="op">@</span><span class="va">sec</span><span class="op">-</span><span class="va">estimate</span><span class="op">-</span><span class="va">lsqnonlin</span> <span class="va">in</span> <span class="va">Chapter</span> <span class="fl">15</span> <span class="kw">for</span> <span class="va">the</span> <span class="va">canonical</span> <span class="va">two</span><span class="op">-</span><span class="va">stage</span> <span class="va">optimizer</span> <span class="va">split</span>.</span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>## <span class="va">Code</span> <span class="va">Walkthrough</span> <span class="op">---</span> `<span class="va">get_moments</span>.<span class="va">m</span>` {#<span class="va">sec</span><span class="op">-</span><span class="va">get</span><span class="op">-</span><span class="va">moments</span><span class="op">-</span><span class="va">code</span>}</span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a><span class="va">This</span> <span class="va">short</span> <span class="kw">function</span> <span class="va">computes</span> <span class="va">a</span> <span class="va">bias</span><span class="op">-</span><span class="va">corrected</span> <span class="va">mean</span> <span class="va">and</span> <span class="va">standard</span> <span class="va">deviation</span> (<span class="va">a</span> <span class="va">standalone</span> <span class="va">helper</span> <span class="op">---</span> <span class="va">see</span> <span class="va">the</span> <span class="va">note</span> <span class="va">below</span> <span class="va">on</span> <span class="va">its</span> <span class="va">execution</span> <span class="va">status</span>)<span class="op">:</span></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>```<span class="va">matlab</span></span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> [<span class="va">m</span>] <span class="op">=</span> <span class="va">get_moments</span>(<span class="va">y</span><span class="op">,</span><span class="va">s</span>)<span class="op">;</span></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Mean;</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a>    <span class="va">mu</span><span class="op">=</span><span class="va">mean</span>(<span class="va">y</span>)<span class="op">;</span></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a>    <span class="va">m</span><span class="op">=</span><span class="va">mu</span><span class="op">;</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a>    <span class="co">%Overall standard deviation;</span></span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a>    <span class="va">sigma</span> <span class="op">=</span> <span class="va">sqrt</span>(<span class="va">mean</span>( (<span class="va">y</span> <span class="op">-</span> <span class="va">mu</span>)<span class="op">.^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">s</span><span class="op">.^</span><span class="fl">2</span>))<span class="op">;</span></span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a>    <span class="va">m</span><span class="op">=</span>[<span class="va">m</span><span class="op">;</span> <span class="va">sigma</span>]<span class="op">;</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">mean</span> <span class="va">is</span> <span class="va">simply</span> $<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">mu</span> <span class="op">=</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">y</span>}$. <span class="va">The</span> <span class="va">standard</span> <span class="va">deviation</span> <span class="va">uses</span> <span class="va">the</span> <span class="va">bias</span><span class="op">-</span><span class="va">corrected</span> <span class="va">formula</span> $<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">sigma</span> <span class="op">=</span> <span class="op">\</span><span class="va">sqrt</span>{<span class="op">\</span><span class="va">overline</span>{(<span class="va">y_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">y</span>})<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="va">s_i</span><span class="op">^</span><span class="fl">2</span>}}$<span class="op">,</span> <span class="va">which</span> <span class="va">subtracts</span> <span class="va">the</span> <span class="va">noise</span> <span class="va">variance</span> $<span class="va">s_i</span><span class="op">^</span><span class="fl">2</span>$ <span class="va">from</span> <span class="va">the</span> <span class="va">total</span> <span class="va">squared</span> <span class="va">deviation</span> <span class="va">before</span> <span class="va">averaging</span>. <span class="va">Without</span> <span class="va">this</span> <span class="va">correction</span><span class="op">,</span> <span class="va">the</span> <span class="va">sample</span> <span class="va">variance</span> <span class="va">of</span> $<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span>$ <span class="va">would</span> <span class="va">overstate</span> <span class="va">the</span> <span class="va">true</span> <span class="va">prior</span> <span class="va">variance</span> $<span class="op">\</span><span class="va">sigma</span><span class="op">^</span><span class="fl">2</span>$ <span class="va">because</span> <span class="va">it</span> <span class="va">conflates</span> <span class="va">signal</span> <span class="va">variance</span> <span class="va">with</span> <span class="va">estimation</span> <span class="va">noise</span>.</span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-229"><a href="#cb8-229" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">tip</span>}</span>
+<span id="cb8-230"><a href="#cb8-230" aria-hidden="true" tabindex="-1"></a>### <span class="va">Bias</span> <span class="va">correction</span> <span class="va">in</span> <span class="va">empirical</span> <span class="va">Bayes</span></span>
+<span id="cb8-231"><a href="#cb8-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-232"><a href="#cb8-232" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">formula</span> $<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">sigma</span><span class="op">^</span><span class="fl">2</span> <span class="op">=</span> <span class="op">\</span><span class="va">overline</span>{(<span class="va">y_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">bar</span>{<span class="va">y</span>})<span class="op">^</span><span class="fl">2</span>} <span class="op">-</span> <span class="op">\</span><span class="va">overline</span>{<span class="va">s_i</span><span class="op">^</span><span class="fl">2</span>}$ <span class="va">is</span> <span class="va">the</span> <span class="va">standard</span> <span class="va">bias</span><span class="op">-</span><span class="va">corrected</span> <span class="va">variance</span> <span class="va">estimator</span> <span class="va">in</span> <span class="va">the</span> <span class="va">empirical</span> <span class="va">Bayes</span> <span class="va">literature</span>. <span class="va">It</span> <span class="va">exploits</span> <span class="va">the</span> <span class="va">decomposition</span> $<span class="op">\</span><span class="va">text</span>{<span class="va">Var</span>}(<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span>) <span class="op">=</span> <span class="op">\</span><span class="va">text</span>{<span class="va">Var</span>}(<span class="op">\</span><span class="va">theta_i</span>) <span class="op">+</span> <span class="va">E</span>[<span class="va">s_i</span><span class="op">^</span><span class="fl">2</span>]$<span class="op">,</span> <span class="va">solving</span> <span class="kw">for</span> <span class="va">the</span> <span class="va">prior</span> <span class="va">variance</span> <span class="va">on</span> <span class="va">the</span> <span class="va">left</span>. <span class="va">Note</span><span class="op">,</span> <span class="va">however</span><span class="op">,</span> <span class="va">that</span> `<span class="va">get_moments</span>.<span class="va">m</span>` <span class="va">is</span> <span class="op">**</span><span class="va">not</span> <span class="va">called</span><span class="op">**</span> <span class="va">anywhere</span> <span class="va">in</span> <span class="va">the</span> <span class="va">archive</span><span class="op">:</span> <span class="va">the</span> <span class="va">GMM</span> <span class="va">optimizer</span><span class="op">'</span><span class="va">s</span> <span class="va">starting</span> <span class="va">values</span> <span class="va">are</span> <span class="va">hardcoded</span> <span class="va">directly</span> <span class="va">in</span> `<span class="va">estimate_lsqnonlin</span>.<span class="va">m</span>` (<span class="va">lines</span> <span class="fl">65</span> <span class="va">and</span> <span class="fl">67</span><span class="op">;</span> <span class="va">or</span> <span class="va">drawn</span> <span class="va">randomly</span> <span class="va">at</span> <span class="va">line</span> <span class="fl">75</span>). `<span class="va">get_moments</span>.<span class="va">m</span>` <span class="va">is</span> <span class="va">shipped</span> <span class="va">as</span> <span class="va">a</span> <span class="va">standalone</span> <span class="va">illustration</span> <span class="va">of</span> <span class="va">the</span> <span class="va">bias</span> <span class="va">correction</span><span class="op">,</span> <span class="va">not</span> <span class="va">as</span> <span class="va">a</span> <span class="va">live</span> <span class="va">input</span> <span class="va">to</span> <span class="va">the</span> <span class="va">estimation</span>.</span>
+<span id="cb8-233"><a href="#cb8-233" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span>
+<span id="cb8-234"><a href="#cb8-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-235"><a href="#cb8-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-236"><a href="#cb8-236" aria-hidden="true" tabindex="-1"></a>## <span class="va">Appendix</span> <span class="va">Figures</span> <span class="va">F3</span><span class="op">--</span><span class="va">F4</span> {#<span class="va">sec</span><span class="op">-</span><span class="va">appendix</span><span class="op">-</span><span class="va">figures</span>}</span>
+<span id="cb8-237"><a href="#cb8-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-238"><a href="#cb8-238" aria-hidden="true" tabindex="-1"></a><span class="va">Figures</span> <span class="va">F3</span> <span class="va">and</span> <span class="va">F4</span> <span class="va">in</span> <span class="va">the</span> <span class="va">appendix</span> <span class="va">of</span> <span class="op">@</span><span class="va">KRW2024</span> <span class="va">provide</span> <span class="va">visual</span> <span class="va">motivation</span> <span class="kw">for</span> <span class="va">the</span> <span class="va">precision</span> <span class="va">dependence</span> <span class="va">model</span>. <span class="va">These</span> <span class="va">figures</span> <span class="va">are</span> <span class="va">generated</span> <span class="va">by</span> `<span class="va">dependence_diagnostics</span>.<span class="va">do</span>` (<span class="va">covered</span> <span class="va">in</span> <span class="va">Chapter</span> <span class="fl">26</span>).</span>
+<span id="cb8-239"><a href="#cb8-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-240"><a href="#cb8-240" aria-hidden="true" tabindex="-1"></a><span class="op">-</span> <span class="op">**</span><span class="va">Figure</span> <span class="va">F3a</span><span class="op">/</span><span class="va">F3b</span><span class="op">**</span> <span class="va">plots</span> <span class="va">unadjusted</span> <span class="va">racial</span> <span class="va">contact</span> <span class="va">gaps</span> ($<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span>$) <span class="va">against</span> <span class="va">their</span> <span class="va">standard</span> <span class="va">errors</span> ($<span class="va">s_i</span>$) <span class="kw">for</span> <span class="va">the</span> <span class="fl">97</span> <span class="va">firms</span>. <span class="va">If</span> <span class="va">the</span> <span class="va">standard</span> <span class="va">empirical</span> <span class="va">Bayes</span> <span class="va">assumption</span> $<span class="op">\</span><span class="va">theta_i</span> <span class="op">\</span><span class="va">perp</span> <span class="va">s_i</span>$ <span class="va">held</span><span class="op">,</span> <span class="va">these</span> <span class="va">scatterplots</span> <span class="va">would</span> <span class="va">show</span> <span class="va">no</span> <span class="va">systematic</span> <span class="va">relationship</span> <span class="va">between</span> <span class="va">the</span> <span class="va">estimates</span> <span class="va">and</span> <span class="va">their</span> <span class="va">precision</span>. <span class="va">A</span> <span class="va">visible</span> <span class="va">trend</span> <span class="va">indicates</span> <span class="va">precision</span> <span class="va">dependence</span>.</span>
+<span id="cb8-241"><a href="#cb8-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-242"><a href="#cb8-242" aria-hidden="true" tabindex="-1"></a><span class="op">-</span> <span class="op">**</span><span class="va">Figure</span> <span class="va">F4a</span><span class="op">/</span><span class="va">F4b</span><span class="op">**</span> <span class="va">presents</span> <span class="va">the</span> <span class="va">same</span> <span class="va">diagnostic</span> <span class="kw">for</span> <span class="va">gender</span>. <span class="va">The</span> <span class="va">pattern</span> (<span class="va">or</span> <span class="va">lack</span> <span class="va">thereof</span>) <span class="va">determines</span> <span class="va">whether</span> $<span class="op">\</span><span class="va">beta</span>$ <span class="va">differs</span> <span class="va">meaningfully</span> <span class="va">from</span> <span class="va">zero</span> <span class="va">in</span> <span class="va">the</span> <span class="va">gender</span> <span class="va">specification</span>.</span>
+<span id="cb8-243"><a href="#cb8-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-244"><a href="#cb8-244" aria-hidden="true" tabindex="-1"></a><span class="va">These</span> <span class="va">diagnostics</span> <span class="va">are</span> <span class="va">complementary</span> <span class="va">to</span> <span class="va">the</span> <span class="va">formal</span> <span class="va">GMM</span> <span class="va">estimation</span><span class="op">:</span> <span class="va">the</span> <span class="va">figures</span> <span class="va">provide</span> <span class="va">visual</span> <span class="va">evidence</span> <span class="va">of</span> <span class="va">the</span> <span class="va">problem</span><span class="op">,</span> <span class="kw">while</span> <span class="va">the</span> <span class="va">GMM</span> <span class="va">procedure</span> <span class="va">provides</span> <span class="va">the</span> <span class="va">parametric</span> <span class="va">correction</span>.</span>
+<span id="cb8-245"><a href="#cb8-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-246"><a href="#cb8-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-247"><a href="#cb8-247" aria-hidden="true" tabindex="-1"></a>## <span class="va">Summary</span> {#<span class="va">sec</span><span class="op">-</span><span class="va">precision</span><span class="op">-</span><span class="va">dependence</span><span class="op">-</span><span class="va">summary</span>}</span>
+<span id="cb8-248"><a href="#cb8-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-249"><a href="#cb8-249" aria-hidden="true" tabindex="-1"></a><span class="va">This</span> <span class="va">chapter</span> <span class="va">documented</span> <span class="va">the</span> <span class="va">precision</span> <span class="va">dependence</span> <span class="va">model</span><span class="op">,</span> <span class="va">a</span> <span class="va">critical</span> <span class="va">methodological</span> <span class="va">innovation</span> <span class="va">in</span> <span class="va">the</span> <span class="op">@</span><span class="va">KRW2024</span> <span class="va">discrimination</span> <span class="va">report</span> <span class="va">card</span> <span class="va">framework</span>. <span class="va">The</span> <span class="va">key</span> <span class="va">ideas</span> <span class="va">are</span><span class="op">:</span></span>
+<span id="cb8-250"><a href="#cb8-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-251"><a href="#cb8-251" aria-hidden="true" tabindex="-1"></a><span class="fl">1</span>. <span class="op">**</span><span class="va">The</span> <span class="va">problem</span><span class="op">.**</span> <span class="va">Firms</span> <span class="va">with</span> <span class="va">more</span> <span class="va">job</span> <span class="va">postings</span> <span class="va">generate</span> <span class="va">more</span> <span class="va">precise</span> <span class="va">estimates</span> (<span class="va">smaller</span> $<span class="va">s_i</span>$). <span class="va">If</span> <span class="va">these</span> <span class="va">firms</span> <span class="va">also</span> <span class="va">differ</span> <span class="va">systematically</span> <span class="va">in</span> <span class="va">their</span> <span class="va">discrimination</span> <span class="va">levels</span><span class="op">,</span> <span class="va">the</span> <span class="va">standard</span> <span class="va">EB</span> <span class="va">assumption</span> $<span class="op">\</span><span class="va">theta_i</span> <span class="op">\</span><span class="va">perp</span> <span class="va">s_i</span>$ <span class="va">fails</span><span class="op">,</span> <span class="va">and</span> <span class="va">naive</span> <span class="va">shrinkage</span> <span class="va">will</span> <span class="va">be</span> <span class="va">biased</span>.</span>
+<span id="cb8-252"><a href="#cb8-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-253"><a href="#cb8-253" aria-hidden="true" tabindex="-1"></a><span class="fl">2</span>. <span class="op">**</span><span class="va">The</span> <span class="va">solution</span><span class="op">.**</span> <span class="va">The</span> <span class="va">model</span> $<span class="op">\</span><span class="va">theta_i</span> <span class="op">=</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span> <span class="op">\</span><span class="va">cdot</span> <span class="va">v_i</span>$ <span class="va">captures</span> <span class="va">precision</span> <span class="va">dependence</span> <span class="va">through</span> <span class="va">the</span> <span class="va">power</span><span class="op">-</span><span class="va">law</span> <span class="va">parameter</span> $<span class="op">\</span><span class="va">beta</span>$. <span class="va">Dividing</span> <span class="va">out</span> $<span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$ <span class="va">produces</span> <span class="va">residuals</span> $<span class="va">v_i</span>$ <span class="va">that</span> <span class="va">are</span> <span class="va">conditionally</span> <span class="va">independent</span> <span class="va">of</span> $<span class="va">s_i</span>$.</span>
+<span id="cb8-254"><a href="#cb8-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-255"><a href="#cb8-255" aria-hidden="true" tabindex="-1"></a><span class="fl">3</span>. <span class="op">**</span><span class="va">Estimation</span><span class="op">.**</span> <span class="va">The</span> <span class="va">parameter</span> $<span class="op">\</span><span class="va">beta</span>$<span class="op">,</span> <span class="va">together</span> <span class="va">with</span> <span class="va">the</span> <span class="va">mean</span> $<span class="op">\</span><span class="va">mu_v</span>$ <span class="va">and</span> <span class="va">within</span><span class="op">-</span><span class="va">industry</span> <span class="va">standard</span> <span class="va">deviation</span> $<span class="op">\</span><span class="va">sigma_</span><span class="op">\</span><span class="va">xi</span>$<span class="op">,</span> <span class="va">is</span> <span class="va">estimated</span> <span class="va">by</span> <span class="va">GMM</span> <span class="va">using</span> <span class="va">four</span> <span class="va">moment</span> <span class="va">conditions</span> (<span class="va">six</span> <span class="va">with</span> <span class="va">industry</span> <span class="va">effects</span>). <span class="va">These</span> <span class="va">conditions</span> <span class="va">require</span> <span class="va">the</span> <span class="va">studentized</span> <span class="va">residuals</span> $<span class="va">T_i</span>$ <span class="va">to</span> <span class="va">have</span> <span class="va">mean</span> <span class="va">zero</span> <span class="va">and</span> <span class="va">unit</span> <span class="va">variance</span><span class="op">,</span> <span class="va">with</span> <span class="va">no</span> <span class="va">residual</span> <span class="va">dependence</span> <span class="va">on</span> $<span class="va">s_i</span>$.</span>
+<span id="cb8-256"><a href="#cb8-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-257"><a href="#cb8-257" aria-hidden="true" tabindex="-1"></a><span class="fl">4</span>. <span class="op">**</span><span class="va">Race</span> <span class="va">vs</span>. <span class="va">gender</span> <span class="va">asymmetry</span><span class="op">.**</span> <span class="va">The</span> <span class="va">race</span> <span class="va">model</span> <span class="va">uses</span> <span class="va">a</span> <span class="va">multiplicative</span> <span class="va">form</span> ($<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">=</span> <span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span> <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$<span class="op">,</span> $<span class="op">\</span><span class="va">mu</span> <span class="op">&gt;</span> <span class="fl">0</span>$) <span class="kw">while</span> <span class="va">the</span> <span class="va">gender</span> <span class="va">model</span> <span class="va">uses</span> <span class="va">an</span> <span class="va">additive</span> <span class="va">form</span> ($<span class="op">\</span><span class="va">hat</span> <span class="va">v_i</span> <span class="op">=</span> (<span class="op">\</span><span class="va">hat</span><span class="op">\</span><span class="va">theta_i</span> <span class="op">-</span> <span class="op">\</span><span class="va">mu</span>) <span class="op">/</span> <span class="va">s_i</span><span class="op">^\</span><span class="va">beta</span>$<span class="op">,</span> $<span class="op">\</span><span class="va">mu</span>$ <span class="va">centered</span> <span class="va">at</span> <span class="va">zero</span>). <span class="va">This</span> <span class="va">difference</span> <span class="va">propagates</span> <span class="va">through</span> <span class="va">the</span> <span class="va">moment</span> <span class="va">conditions</span> <span class="va">and</span> <span class="va">the</span> <span class="va">variance</span> <span class="va">formulas</span>.</span>
+<span id="cb8-258"><a href="#cb8-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-259"><a href="#cb8-259" aria-hidden="true" tabindex="-1"></a><span class="fl">5</span>. <span class="op">**</span><span class="va">Downstream</span> <span class="va">role</span><span class="op">.**</span> <span class="va">The</span> <span class="va">precision</span> <span class="va">dependence</span> <span class="va">parameters</span> <span class="va">feed</span> <span class="va">into</span> <span class="va">the</span> <span class="va">deconvolution</span> <span class="va">procedure</span> <span class="va">in</span> <span class="va">Chapter</span> <span class="fl">17</span><span class="op">,</span> <span class="va">where</span> <span class="va">the</span> <span class="va">mixing</span> <span class="va">distribution</span> $<span class="va">G_v</span>$ <span class="va">of</span> <span class="va">the</span> <span class="va">residuals</span> <span class="op">---</span> <span class="va">not</span> <span class="va">the</span> <span class="va">raw</span> $<span class="op">\</span><span class="va">theta_i</span>$ <span class="op">---</span> <span class="va">is</span> <span class="va">estimated</span> <span class="va">via</span> <span class="va">log</span><span class="op">-</span><span class="va">spline</span> <span class="va">density</span> <span class="va">estimation</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

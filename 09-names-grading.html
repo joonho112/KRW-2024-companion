@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10&nbsp; Grading Names – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-names-analysis.html" rel="next">
+<link href="./08-names-deconvolution.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part3-names.html">Ranking Names</a></li><li class="breadcrumb-item"><a href="./09-names-grading.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-names-grading" id="toc-sec-names-grading" class="nav-link active" data-scroll-target="#sec-names-grading"><span class="header-section-number">10.1</span> Overview</a></li>
+  <li><a href="#sec-posterior-computation" id="toc-sec-posterior-computation" class="nav-link" data-scroll-target="#sec-posterior-computation"><span class="header-section-number">10.2</span> Posterior Computation (Lines 38–42)</a></li>
+  <li><a href="#sec-pairwise-matrix" id="toc-sec-pairwise-matrix" class="nav-link" data-scroll-target="#sec-pairwise-matrix"><span class="header-section-number">10.3</span> Pairwise Probability Matrix (Lines 44–48)</a></li>
+  <li><a href="#sec-grade-assignment" id="toc-sec-grade-assignment" class="nav-link" data-scroll-target="#sec-grade-assignment"><span class="header-section-number">10.4</span> Grade Assignment (Lines 50–75)</a>
+  <ul class="collapse">
+  <li><a href="#sec-stuck-solutions" id="toc-sec-stuck-solutions" class="nav-link" data-scroll-target="#sec-stuck-solutions"><span class="header-section-number">10.4.1</span> Helping stuck solutions (Lines 61–64)</a></li>
+  <li><a href="#sec-benchmarks" id="toc-sec-benchmarks" class="nav-link" data-scroll-target="#sec-benchmarks"><span class="header-section-number">10.4.2</span> Additional ranking benchmarks (Lines 66–75)</a></li>
+  </ul></li>
+  <li><a href="#sec-figure2a" id="toc-sec-figure2a" class="nav-link" data-scroll-target="#sec-figure2a"><span class="header-section-number">10.5</span> Figure 2a — Posterior Probability Heatmap</a></li>
+  <li><a href="#sec-figure2b" id="toc-sec-figure2b" class="nav-link" data-scroll-target="#sec-figure2b"><span class="header-section-number">10.6</span> Figure 2b — Discordance Rate vs <span class="math inline">\(\lambda\)</span></a></li>
+  <li><a href="#sec-figure2c" id="toc-sec-figure2c" class="nav-link" data-scroll-target="#sec-figure2c"><span class="header-section-number">10.7</span> Figure 2c — Information-Reliability Frontier</a></li>
+  <li><a href="#sec-figure3" id="toc-sec-figure3" class="nav-link" data-scroll-target="#sec-figure3"><span class="header-section-number">10.8</span> Figure 3 — Posterior Means and Grade Assignments</a></li>
+  <li><a href="#sec-demographics" id="toc-sec-demographics" class="nav-link" data-scroll-target="#sec-demographics"><span class="header-section-number">10.9</span> Grades and Demographics</a></li>
+  <li><a href="#sec-names-grading-summary" id="toc-sec-names-grading-summary" class="nav-link" data-scroll-target="#sec-names-grading-summary"><span class="header-section-number">10.10</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part3-names.html">Ranking Names</a></li><li class="breadcrumb-item"><a href="./09-names-grading.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-names-grading" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="sec-names-grading"><span class="header-section-number">10.1</span> Overview</h2>
+<p>This chapter documents the grading portion of the names pipeline: posterior computation, pairwise probability matrix construction, grade optimization, and the generation of Figures 2–3 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>. Where Chapter 8 estimated the prior distribution <span class="math inline">\(\hat{g}(\theta)\)</span>, this chapter uses that prior to compute posterior means, build the pairwise comparison matrix <span class="math inline">\(\Pi\)</span>, and solve the integer linear program (ILP) that assigns optimal grades to names.</p>
+<div id="tbl-names-grading-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-names-grading-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.1: Script metadata for the grading portion of <code>results_names.py</code>
+</figcaption>
+<div aria-describedby="tbl-names-grading-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script</td>
+<td><code>code/results_names.py</code> (lines 38–198)</td>
+</tr>
+<tr class="even">
+<td>Inputs</td>
+<td>Prior density from Chapter 8; <code>data/theta_names_estimates.csv</code></td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td><code>dump/ranking_names.csv</code>, Figures 2a, 2b, 2c, 3</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 4.2 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code> — figures and ranking CSV are pre-cached; the companion displays them from the saved outputs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-posterior-computation" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="sec-posterior-computation"><span class="header-section-number">10.2</span> Posterior Computation (Lines 38–42)</h2>
+<p>After estimating the prior in Chapter 8, the next step is Bayesian updating: combining each name’s noisy estimate <span class="math inline">\(\hat{\theta}_i\)</span> with the prior <span class="math inline">\(\hat{g}\)</span> to produce posterior means and credible intervals.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>G.compute_posteriors(alpha<span class="op">=</span><span class="fl">.05</span>, g_theta<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> G.posterior_df</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>posts[<span class="st">'obs_idx'</span>] <span class="op">=</span> posts.index <span class="op">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>compute_posteriors</code> method performs three operations for each of the 76 names:</p>
+<ol type="1">
+<li><p><strong>Posterior density.</strong> For name <span class="math inline">\(i\)</span>, the posterior density over the true parameter <span class="math inline">\(\theta_i\)</span> is proportional to the product of the likelihood and the prior: <span class="math display">\[
+g(\theta_i \mid \hat{\theta}_i) \propto \phi\!\left(\frac{\hat{\theta}_i - \theta_i}{s_i}\right) \cdot \hat{g}(\theta_i)
+\]</span> This is evaluated on the 5,000-point support grid from Chapter 8.</p></li>
+<li><p><strong>Posterior mean.</strong> The posterior mean <span class="math inline">\(E[\theta_i \mid \hat{\theta}_i]\)</span> is a shrinkage estimate—names with extreme estimates are pulled toward the center of <span class="math inline">\(\hat{g}\)</span>, and names with large standard errors are shrunk more aggressively.</p></li>
+<li><p><strong>Credible intervals.</strong> Setting <code>alpha=0.05</code> produces 95% credible intervals by finding the 2.5th and 97.5th percentiles of the posterior distribution. On the probability scale, these are obtained by applying the inverse transform <span class="math inline">\(\sin^2(\cdot)\)</span> to the interval endpoints.</p></li>
+</ol>
+<p>The argument <code>g_theta=None</code> tells the method to use the prior estimated in the previous step (stored internally in the <code>G</code> object). The resulting DataFrame <code>posts</code> contains one row per name with the posterior mean, credible interval bounds, and the original estimate. The <code>obs_idx</code> column adds a 1-based index for downstream plotting.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Shrinkage on the arcsine scale
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>All posterior computation occurs on the variance-stabilized (arcsine square root) scale, where the normal likelihood approximation is most accurate. The <code>inv_transform</code> function <span class="math inline">\(\sin^2(\cdot)\)</span> converts posterior quantities back to the probability scale for interpretation. This back-transformation is nonlinear, so posterior means on the probability scale differ slightly from <span class="math inline">\(\sin^2\)</span> of the posterior mean on the arcsine scale. The <code>drrank</code> package handles this correctly by integrating <span class="math inline">\(\sin^2(\theta) \cdot g(\theta \mid \hat{\theta})\)</span> over the posterior.</p>
+</div>
+</div>
+</section>
+<section id="sec-pairwise-matrix" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="sec-pairwise-matrix"><span class="header-section-number">10.3</span> Pairwise Probability Matrix (Lines 44–48)</h2>
+<p>The pairwise probability matrix <span class="math inline">\(\Pi\)</span> is the foundation of the grading procedure. Each entry <span class="math inline">\(\pi_{ij}\)</span> gives the posterior probability that name <span class="math inline">\(i\)</span> has a higher true contact rate than name <span class="math inline">\(j\)</span>:</p>
+<p><span class="math display">\[
+\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})
+\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pis <span class="op">=</span> G.compute_pis(g_theta<span class="op">=</span><span class="va">None</span>, ncores<span class="op">=-</span><span class="dv">1</span>, power<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pis.T[np.triu_indices(pis.shape[<span class="dv">0</span>], <span class="dv">1</span>)] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> pis[np.triu_indices(pis.shape[<span class="dv">0</span>], <span class="dv">1</span>)]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(pis, <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>compute_pis</code> method computes all <span class="math inline">\(76 \times 76 = 5{,}776\)</span> pairwise probabilities (the full <span class="math inline">\(F \times F\)</span> matrix; an early-return shortcut in the source is gated by a <code>0 == 1</code> condition and never executes). Three arguments control the computation:</p>
+<ul>
+<li><strong><code>g_theta=None</code></strong>: uses the internally stored prior, as above.</li>
+<li><strong><code>ncores=-1</code></strong>: parallelizes across all available CPU cores for speed. The computation involves numerical integration for each pair, so parallelization matters even at <span class="math inline">\(n = 76\)</span>.</li>
+<li><strong><code>power=0</code></strong>: the <strong>binary (indicator) ordering probability</strong>, <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>. This is the baseline used for the names application. Setting <code>power=1</code> instead returns an <em>absolute-gap–weighted</em> expectation, <span class="math inline">\(E[(\theta_i - \theta_j)_+ \mid \text{data}]\)</span>, and <code>power=2</code> returns a <em>square-weighted</em> version, <span class="math inline">\(E[(\theta_i - \theta_j)_+^2 \mid \text{data}]\)</span>. The square-weighted variant is explored in Chapter 25.</li>
+</ul>
+<p>After <code>compute_pis</code> returns the full matrix, the two lines following it in <code>results_names.py</code> post-process <span class="math inline">\(\Pi\)</span> to enforce two structural constraints:</p>
+<ol type="1">
+<li><strong>Antisymmetry</strong>: the upper triangle is overwritten with <span class="math inline">\(1 - \pi_{ij}\)</span> taken from the lower triangle, ensuring <span class="math inline">\(\pi_{ij} + \pi_{ji} = 1\)</span> exactly (eliminating any residual numerical asymmetry from the parallel integration).</li>
+<li><strong>Self-comparison</strong>: the diagonal is set to 0.5, reflecting that a name is equally likely to rank above or below itself.</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The <span class="math inline">\(\Pi\)</span> matrix encodes all ranking uncertainty
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The matrix <span class="math inline">\(\Pi\)</span> fully summarizes what the data say about the relative ordering of names. A value <span class="math inline">\(\pi_{ij}\)</span> near 1 means the data strongly support name <span class="math inline">\(i\)</span> having a higher contact rate than name <span class="math inline">\(j\)</span>. A value near 0.5 means the two names are statistically indistinguishable. The entire grading procedure downstream—the ILP, the discordance rate, the Pareto frontier—operates solely through <span class="math inline">\(\Pi\)</span>. No other features of the posterior distributions are used.</p>
+</div>
+</div>
+</section>
+<section id="sec-grade-assignment" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="sec-grade-assignment"><span class="header-section-number">10.4</span> Grade Assignment (Lines 50–75)</h2>
+<p>The grade assignment step solves the central optimization problem of the report card methodology. For each value of the tuning parameter <span class="math inline">\(\lambda\)</span>, the ILP minimizes the Bayes-risk objective introduced in Chapter 3 (see <a href="03-loss-risk.html#eq-bayes-risk" class="quarto-xref">Equation&nbsp;<span>4.9</span></a>):</p>
+<p><span class="math display">\[
+R(d; \lambda) \;=\; (1 - \lambda)\,\text{DR}(d) \;-\; \lambda\,\bar{\tau}(d),
+\]</span></p>
+<p>where <span class="math inline">\(\text{DR}(d)\)</span> is the expected discordance rate of the grade assignment <span class="math inline">\(d\)</span> and <span class="math inline">\(\bar{\tau}(d)\)</span> is its expected Kendall-<span class="math inline">\(\tau\)</span> concordance with the (unknown) true ranking. Higher <span class="math inline">\(\lambda\)</span> shifts the objective away from reliability and toward informativeness. In the archive implementation, this objective is assembled inside <code>fit()</code> (<code>drrank.py</code>, lines 112–119) by calling two helpers from <code>drrank_loss.py</code>: <code>dp(i_j, Pij, Dij)</code> computes the discordance-rate contribution of each candidate grade configuration, and <code>tau(i_j, Pij, Dij)</code> computes the concordance contribution. The optimizer then minimizes <code>(1-lamb)*dp(...) - lamb*tau(...)</code> over feasible grade vectors, which is exactly the Bayes-risk decomposition above.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>orig_ranking <span class="op">=</span> fit_multiple(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    pis,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(np.arange(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.01</span>)) <span class="op">+</span> [<span class="dv">1</span>],</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    ncores<span class="op">=-</span><span class="dv">1</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>fit_multiple</code> function solves the ILP for 101 values of <span class="math inline">\(\lambda\)</span>: 0.00, 0.01, 0.02, …, 0.99, 1.00. For each <span class="math inline">\(\lambda\)</span>, it calls <code>fit()</code> and merges the resulting per-<span class="math inline">\(\lambda\)</span> grade column into a single wide DataFrame keyed by <code>obs_idx</code>; see <code>drrank.py:268-288</code> for the actual implementation. The returned DataFrame contains <strong>only</strong> these grade columns (one per <span class="math inline">\(\lambda\)</span>, plus the row identifier), not the loss components or any per-<span class="math inline">\(\lambda\)</span> diagnostic. Setting <code>ncores=-1</code> parallelizes the per-<span class="math inline">\(\lambda\)</span> solves across CPU cores.</p>
+<section id="sec-stuck-solutions" class="level3" data-number="10.4.1">
+<h3 data-number="10.4.1" class="anchored" data-anchor-id="sec-stuck-solutions"><span class="header-section-number">10.4.1</span> Helping stuck solutions (Lines 61–64)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tmp <span class="op">=</span> fit(pis, lamb<span class="op">=</span><span class="fl">.3099</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ranking[<span class="st">'grades_lamb0.31'</span>] <span class="op">=</span> tmp[<span class="st">'grades_lamb0.3099'</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The ILP solver occasionally gets stuck at suboptimal configurations for certain round <span class="math inline">\(\lambda\)</span> values. This block re-solves at <span class="math inline">\(\lambda = 0.3099\)</span> and <span class="math inline">\(\lambda = 0.2299\)</span>—slightly perturbed from 0.31 and 0.23—and overwrites the corresponding columns in the results. The perturbation nudges the optimizer past the problematic configuration without changing the solution meaningfully, since the loss surface is nearly flat in these regions.</p>
+</section>
+<section id="sec-benchmarks" class="level3" data-number="10.4.2">
+<h3 data-number="10.4.2" class="anchored" data-anchor-id="sec-benchmarks"><span class="header-section-number">10.4.2</span> Additional ranking benchmarks (Lines 66–75)</h3>
+<p>The script also computes several comparison benchmarks stored alongside the grade assignments:</p>
+<ul>
+<li><strong><span class="math inline">\(\hat{\theta}\)</span> ranks</strong>: ranks based on the raw (unshrunk) estimates.</li>
+<li><strong>Posterior mean ranks</strong>: ranks based on the posterior means.</li>
+<li><strong>Deciles and quartiles</strong>: coarsened versions of the posterior mean ranks.</li>
+<li><strong>Linear shrinkage ranks</strong>: ranks from the James-Stein-style linear shrinkage estimator.</li>
+</ul>
+<p>These benchmarks serve as comparison points on the information-reliability frontier (Figure 2c), demonstrating that the optimized grades dominate naive ranking alternatives.</p>
+</section>
+</section>
+<section id="sec-figure2a" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="sec-figure2a"><span class="header-section-number">10.5</span> Figure 2a — Posterior Probability Heatmap</h2>
+<div id="fig-figure2a" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-figure2a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/figure2a.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-figure2a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.1: Heatmap of the <span class="math inline">\(76 \times 76\)</span> pairwise probability matrix <span class="math inline">\(\Pi\)</span>, with names sorted by their grade assignments. The block-diagonal structure reveals groups of names that are statistically indistinguishable from each other (<span class="math inline">\(\pi_{ij} \approx 0.5\)</span>, displayed as intermediate shading) while being clearly separable from names in other groups (<span class="math inline">\(\pi_{ij}\)</span> near 0 or 1, displayed as dark or light shading).
+</figcaption>
+</figure>
+</div>
+<p>The heatmap in <a href="#fig-figure2a" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> is the visual representation of the <span class="math inline">\(\Pi\)</span> matrix after sorting names by their assigned grades. Several features are notable:</p>
+<ul>
+<li><strong>Block structure</strong>: names within the same grade form blocks along the diagonal where <span class="math inline">\(\pi_{ij} \approx 0.5\)</span>. This is exactly the expected pattern—names assigned the same grade are those the data cannot reliably distinguish.</li>
+<li><strong>Off-diagonal contrast</strong>: entries far from the diagonal approach 0 or 1, indicating high confidence in the relative ordering of names in different grades.</li>
+<li><strong>Grade boundaries</strong>: the sharp transitions between blocks correspond to the grade boundaries identified by the ILP.</li>
+</ul>
+</section>
+<section id="sec-figure2b" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="sec-figure2b"><span class="header-section-number">10.6</span> Figure 2b — Discordance Rate vs <span class="math inline">\(\lambda\)</span></h2>
+<div id="fig-figure2b" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-figure2b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/figure2b.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-figure2b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.2: The discordance rate (DR) as a function of the tuning parameter <span class="math inline">\(\lambda\)</span>. Each point is labeled with the number of distinct grades at that <span class="math inline">\(\lambda\)</span> value. At <span class="math inline">\(\lambda = 0.25\)</span> (the baseline), only 2 grades are assigned and the DR is very low. As <span class="math inline">\(\lambda\)</span> increases, the optimizer creates more grades to avoid the tie penalty, but the DR rises because finer distinctions introduce more ranking errors.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-figure2b" class="quarto-xref">Figure&nbsp;<span>10.2</span></a> traces the discordance rate across the full range of <span class="math inline">\(\lambda\)</span> values. The x-axis runs from 0 to 1, and the y-axis shows the DR. Numeric annotations indicate how many distinct grades the optimizer assigns at each <span class="math inline">\(\lambda\)</span>.</p>
+<p>The key insight is the trade-off between informativeness and reliability. Because <span class="math inline">\(R(d;\lambda) = (1-\lambda)\,\text{DR}(d) - \lambda\,\bar{\tau}(d)\)</span>, raising <span class="math inline">\(\lambda\)</span> makes the tie penalty bite harder relative to the discordance penalty, so the optimizer splits names into <strong>more</strong> distinct grades as <span class="math inline">\(\lambda\)</span> grows:</p>
+<ul>
+<li><strong><span class="math inline">\(\lambda = 0\)</span></strong> (left): all 76 names collapse into a single grade (1 grade), DR <span class="math inline">\(= 0\)</span>, but no information is conveyed.</li>
+<li><strong><span class="math inline">\(\lambda = 0.25\)</span></strong> (baseline): 2 grades, very low DR. This is the operating point chosen by <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>.</li>
+<li><strong><span class="math inline">\(\lambda = 0.5\)</span></strong>: 4 grades — the objective now values concordance enough to create finer distinctions.</li>
+<li><strong><span class="math inline">\(\lambda = 1\)</span></strong> (right): 76 grades — a full strict ranking with maximum DR. The ranking is maximally informative but unreliable.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why <span class="math inline">\(\lambda = 0.25\)</span>?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The baseline value <span class="math inline">\(\lambda = 0.25\)</span> is not arbitrary. It corresponds to the break-even point where the cost of a tie equals the cost of a discordant pair when both errors are equally likely. At this value, the names application yields exactly 2 grades — a natural partition that, as discussed in <a href="#sec-demographics" class="quarto-xref"><span>Section 10.9</span></a>, is strongly (though not perfectly) aligned with the racial structure of the experiment.</p>
+</div>
+</div>
+</section>
+<section id="sec-figure2c" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="sec-figure2c"><span class="header-section-number">10.7</span> Figure 2c — Information-Reliability Frontier</h2>
+<div id="fig-figure2c" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-figure2c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/figure2c.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-figure2c-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.3: The information-reliability (Pareto) frontier. The x-axis is <span class="math inline">\(1 - \text{DR}\)</span> (reliability) and the y-axis is <span class="math inline">\(\bar{\tau}\)</span> (mean Kendall rank correlation, measuring informativeness). As <span class="math inline">\(\lambda\)</span> varies, the optimal grades trace out the frontier. Comparison benchmarks—raw <span class="math inline">\(\hat{\theta}\)</span> ranks, posterior mean ranks, deciles, quartiles, and linear shrinkage ranks—are plotted as individual points. The red circle marks the baseline <span class="math inline">\(\lambda = 0.25\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-figure2c" class="quarto-xref">Figure&nbsp;<span>10.3</span></a> is the central methodological figure for the names application. It plots the information-reliability (Pareto) frontier of optimal grade assignments, with reliability (<span class="math inline">\(1 - \text{DR}\)</span>) on the x-axis and informativeness (<span class="math inline">\(\bar{\tau}\)</span>, the mean Kendall rank correlation between grades and the posterior Condorcet ranking) on the y-axis.</p>
+<p>The frontier reveals several important findings:</p>
+<ol type="1">
+<li><strong>Optimal grades dominate naive methods.</strong> Every point on the frontier lies above or to the right of the comparison benchmarks, confirming that the ILP-based grades achieve a better trade-off than ad hoc alternatives.</li>
+<li><strong>The posterior mean rank is not on the frontier.</strong> Simply ranking by posterior means is suboptimal—it achieves high informativeness but at the cost of unnecessary discordance.</li>
+<li><strong>Deciles and quartiles are interior.</strong> These common reporting conventions are strictly dominated by the optimal grades at the same level of informativeness.</li>
+<li><strong>The <span class="math inline">\(\lambda = 0.25\)</span> solution is highly reliable.</strong> At the baseline operating point (red circle), reliability is very high while still providing meaningful discrimination between names.</li>
+</ol>
+</section>
+<section id="sec-figure3" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="sec-figure3"><span class="header-section-number">10.8</span> Figure 3 — Posterior Means and Grade Assignments</h2>
+<div id="fig-figure3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-figure3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/figure3.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-figure3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.4: Posterior means and 95% credible intervals for all 76 names, sorted by Condorcet rank. The y-axis lists first names; the x-axis shows the posterior mean callback probability on the probability scale. Error bars show 95% credible intervals. Plotting symbols denote the grade assignment at <span class="math inline">\(\lambda = 0.25\)</span>, which splits the names into a larger high-contact Grade 1 (mostly White) and a smaller low-contact Grade 2 (mostly Black), with some crossover between the two (see <a href="#tbl-grades-race" class="quarto-xref">Table&nbsp;<span>10.2</span></a>).
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-figure3" class="quarto-xref">Figure&nbsp;<span>10.4</span></a>, generated by the <code>fig_ranks()</code> function, provides the most direct visualization of the grading result. Each name appears as a point estimate with a 95% credible interval, and the plotting symbol indicates the assigned grade at <span class="math inline">\(\lambda = 0.25\)</span>.</p>
+<p>The figure reveals:</p>
+<ul>
+<li><strong>Two-cluster structure with crossover.</strong> The 2-grade partition at <span class="math inline">\(\lambda = 0.25\)</span> splits the names into a larger high-contact group (Grade 1, 53 names) and a smaller low-contact group (Grade 2, 23 names). The two groups are strongly but not perfectly correlated with race: Grade 1 contains 18 Black names and Grade 2 contains 3 White names, so there is a region near the decision boundary where posterior contact rates overlap (see <a href="#tbl-grades-race" class="quarto-xref">Table&nbsp;<span>10.2</span></a> in <a href="#sec-demographics" class="quarto-xref"><span>Section 10.9</span></a> for the exact cross-tab).</li>
+<li><strong>Within-grade overlap.</strong> Names within each grade have substantially overlapping credible intervals, confirming that finer distinctions within a grade would be unreliable.</li>
+<li><strong>Credible interval widths.</strong> The intervals vary across names, reflecting differences in sample sizes (number of job applications sent with each name). Names used in more applications have tighter intervals.</li>
+</ul>
+</section>
+<section id="sec-demographics" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="sec-demographics"><span class="header-section-number">10.9</span> Grades and Demographics</h2>
+<p>Section 4.2–4.3 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> connects the statistical grade assignments to the demographic characteristics of the names. The results are striking without being absolute.</p>
+<p>At <span class="math inline">\(\lambda = 0.25\)</span>, the optimizer assigns 2 grades. Grade 1 collects the names with the <strong>higher</strong> posterior contact rates (recall from the archive code in <code>drrank.py</code> that ranks are assigned with <code>ascending=False</code>, so Grade 1 is the top group; see the full discussion in <a href="04-optimization-social-choice.html#sec-notation-vs-csv" class="quarto-xref"><span>Section 5.2.5</span></a>, Chapter 4), and Grade 2 collects the names with lower posterior contact rates. Cross-tabulating the grade assignment in <code>dump/ranking_names.csv</code> against the White/Black labels in <code>data/theta_names_estimates.csv</code> gives the following breakdown:</p>
+<div id="tbl-grades-race" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-grades-race-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.2: Grades at <span class="math inline">\(\lambda = 0.25\)</span> cross-tabulated with name race. The “<span class="math inline">\(p\)</span> (probability)” column is computed from the <code>pmean_trans</code> column of <code>dump/ranking_names.csv</code> (despite the misleading name, this column is on the probability scale: it stores <span class="math inline">\(\sin^2(\theta_i)\)</span> where <span class="math inline">\(\theta_i\)</span> is the latent variance-stabilized parameter), and the “<span class="math inline">\(\theta\)</span> (arcsine)” column is from the <code>pmean</code> column (which is on the arcsine scale, with values clustered around <span class="math inline">\(\sin^{-1}(\sqrt{0.25}) \approx 0.52\)</span>). Both are deconvolution-based posterior means produced by <code>results_names.py</code> and are <strong>not</strong> the raw <code>p</code> / <code>vst</code> columns of <code>data/theta_names_estimates.csv</code>. The empirical Bayes shrinkage pulls all noisy raw estimates toward the prior, so the two posterior means are close in absolute level on either scale; the meaningful separation lives in the <strong>ordering</strong>, not in the magnitude. Grade 1 contains the majority of the White names but also 18 Black names; Grade 2 is predominantly Black but includes 3 White names.
+</figcaption>
+<div aria-describedby="tbl-grades-race-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 34%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Grade</th>
+<th style="text-align: right;"># names</th>
+<th style="text-align: right;">White</th>
+<th style="text-align: right;">Black</th>
+<th style="text-align: right;">Mean posterior <span class="math inline">\(p\)</span> (probability)</th>
+<th style="text-align: right;">Mean posterior <span class="math inline">\(\theta\)</span> (arcsine)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1 (higher contact)</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">0.244</td>
+<td style="text-align: right;">0.516</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2 (lower contact)</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.231</td>
+<td style="text-align: right;">0.501</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The grade assignment is therefore <strong>strongly predictive of race but not a perfect separator</strong>. This matches the language used in <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span>, which describes the two grades as “strongly” predicting race and being “extremely correlated” with it, “with little error” — <em>not</em> as producing an exact partition. The discrimination signal in the Bertrand–Mullainathan data is large enough that a purely data-driven procedure, with no knowledge of name demographics, places most Black names in the low-contact group and most White names in the high-contact group. But at the margin there are 21 names (18 Black in Grade 1, 3 White in Grade 2) whose posterior contact rates place them in the opposite cluster from what race alone would predict.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Grades recover the racial structure, imperfectly
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The grading algorithm knows nothing about race — it operates solely on the posterior probabilities <span class="math inline">\(\pi_{ij}\)</span>. That its 2-grade partition is so closely aligned with race confirms that race is the dominant axis of variation in callback rates. But the 21 “crossover” names are a useful reminder that the procedure is ranking names by posterior mean contact rate, not classifying them by race: within each racial category there is real variation in contact rates, and the grading ILP responds to that variation rather than to the demographic labels.</p>
+</div>
+</div>
+<p>By contrast, the grade assignments show no systematic relationship with the sex of the name. Both grades contain a mix of male and female names, confirming that sex-based discrimination in callbacks is not a major factor in this dataset. Increasing <span class="math inline">\(\lambda\)</span> to produce more grades does not change this pattern: the additional grade boundaries do not align with sex categories, and the correlation between grades and sex remains negligible.</p>
+<p>These demographic results serve two purposes. First, they validate the methodology by showing it recovers a known structure. Second, they provide a template for interpreting the firm-level report cards in Parts 4–6, where the demographic composition of grade groups will be examined in the same way.</p>
+</section>
+<section id="sec-names-grading-summary" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="sec-names-grading-summary"><span class="header-section-number">10.10</span> Summary</h2>
+<p>This chapter documented the grading stage of the names pipeline, covering posterior computation through final grade assignment and visualization. Five points deserve emphasis:</p>
+<ol type="1">
+<li><p><strong>Posterior computation produces shrinkage estimates.</strong> Bayesian updating with the prior from Chapter 8 yields posterior means and 95% credible intervals for all 76 names. The shrinkage pulls noisy estimates toward the center of the prior, with the magnitude of shrinkage depending on each name’s standard error.</p></li>
+<li><p><strong>The pairwise probability matrix encodes all ranking information.</strong> The <span class="math inline">\(76 \times 76\)</span> matrix <span class="math inline">\(\Pi\)</span>, where <span class="math inline">\(\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})\)</span>, fully summarizes the data’s information about relative ordering. The block structure visible in the heatmap (<a href="#fig-figure2a" class="quarto-xref">Figure&nbsp;<span>10.1</span></a>) reveals which names can and cannot be distinguished.</p></li>
+<li><p><strong>The ILP produces optimal grades for each <span class="math inline">\(\lambda\)</span>.</strong> Solving across 101 values of <span class="math inline">\(\lambda\)</span> traces out the full trade-off between informativeness and reliability. The frontier (<a href="#fig-figure2c" class="quarto-xref">Figure&nbsp;<span>10.3</span></a>) demonstrates that optimal grades dominate naive alternatives including raw ranks, posterior mean ranks, deciles, and quartiles.</p></li>
+<li><p><strong>At <span class="math inline">\(\lambda = 0.25\)</span>, two grades suffice.</strong> The baseline operating point assigns just 2 grades to the 76 names, achieving very high reliability. The partition is strongly — but not perfectly — predictive of race (the exact cross-tabulation is <a href="#tbl-grades-race" class="quarto-xref">Table&nbsp;<span>10.2</span></a> above), matching the paper’s own description of the two grades as “extremely correlated” with race “with little error,” and confirming that racial discrimination is the dominant source of variation in callback rates.</p></li>
+<li><p><strong>The names application is a proof of concept.</strong> With a clean experimental design, known demographic structure, and a single dominant effect (race), the names application validates the methodology before it is applied to the more complex firm-level analysis in Parts 4–6. The grading machinery developed here—posterior computation, <span class="math inline">\(\Pi\)</span> matrix, ILP optimization, Pareto frontier—carries over directly to the firm application with only changes in scale.</p></li>
+</ol>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./08-names-deconvolution.html" class="pagination-link" aria-label="Prior Estimation for Names">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10-names-analysis.html" class="pagination-link" aria-label="Name Grade Analysis">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Grading Names"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-names-grading}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>This chapter documents the grading portion of the names pipeline: posterior computation, pairwise probability matrix construction, grade optimization, and the generation of Figures 2--3 of @KRW2024. Where Chapter 8 estimated the prior distribution $\hat{g}(\theta)$, this chapter uses that prior to compute posterior means, build the pairwise comparison matrix $\Pi$, and solve the integer linear program (ILP) that assigns optimal grades to names.</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> <span class="in">`code/results_names.py`</span> (lines 38--198) <span class="pp">|</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Inputs <span class="pp">|</span> Prior density from Chapter 8; <span class="in">`data/theta_names_estimates.csv`</span> <span class="pp">|</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> <span class="in">`dump/ranking_names.csv`</span>, Figures 2a, 2b, 2c, 3 <span class="pp">|</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 4.2 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> --- figures and ranking CSV are pre-cached; the companion displays them from the saved outputs <span class="pp">|</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>: Script metadata for the grading portion of <span class="in">`results_names.py`</span> {#tbl-names-grading-meta}</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## Posterior Computation (Lines 38--42) {#sec-posterior-computation}</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>After estimating the prior in Chapter 8, the next step is Bayesian updating: combining each name's noisy estimate $\hat{\theta}_i$ with the prior $\hat{g}$ to produce posterior means and credible intervals.</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>G.compute_posteriors(alpha<span class="op">=</span><span class="fl">.05</span>, g_theta<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>posts <span class="op">=</span> G.posterior_df</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>posts[<span class="st">'obs_idx'</span>] <span class="op">=</span> posts.index <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>The <span class="in">`compute_posteriors`</span> method performs three operations for each of the 76 names:</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Posterior density.** For name $i$, the posterior density over the true parameter $\theta_i$ is proportional to the product of the likelihood and the prior:</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>g(\theta_i \mid \hat{\theta}_i) \propto \phi<span class="sc">\!</span>\left(\frac{\hat{\theta}_i - \theta_i}{s_i}\right) \cdot \hat{g}(\theta_i)</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>This is evaluated on the 5,000-point support grid from Chapter 8.</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Posterior mean.** The posterior mean $E<span class="co">[</span><span class="ot">\theta_i \mid \hat{\theta}_i</span><span class="co">]</span>$ is a shrinkage estimate---names with extreme estimates are pulled toward the center of $\hat{g}$, and names with large standard errors are shrunk more aggressively.</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Credible intervals.** Setting <span class="in">`alpha=0.05`</span> produces 95% credible intervals by finding the 2.5th and 97.5th percentiles of the posterior distribution. On the probability scale, these are obtained by applying the inverse transform $\sin^2(\cdot)$ to the interval endpoints.</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>The argument <span class="in">`g_theta=None`</span> tells the method to use the prior estimated in the previous step (stored internally in the <span class="in">`G`</span> object). The resulting DataFrame <span class="in">`posts`</span> contains one row per name with the posterior mean, credible interval bounds, and the original estimate. The <span class="in">`obs_idx`</span> column adds a 1-based index for downstream plotting.</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="fu">### Shrinkage on the arcsine scale</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>All posterior computation occurs on the variance-stabilized (arcsine square root) scale, where the normal likelihood approximation is most accurate. The <span class="in">`inv_transform`</span> function $\sin^2(\cdot)$ converts posterior quantities back to the probability scale for interpretation. This back-transformation is nonlinear, so posterior means on the probability scale differ slightly from $\sin^2$ of the posterior mean on the arcsine scale. The <span class="in">`drrank`</span> package handles this correctly by integrating $\sin^2(\theta) \cdot g(\theta \mid \hat{\theta})$ over the posterior.</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pairwise Probability Matrix (Lines 44--48) {#sec-pairwise-matrix}</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>The pairwise probability matrix $\Pi$ is the foundation of the grading procedure. Each entry $\pi_{ij}$ gives the posterior probability that name $i$ has a higher true contact rate than name $j$:</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>pis <span class="op">=</span> G.compute_pis(g_theta<span class="op">=</span><span class="va">None</span>, ncores<span class="op">=-</span><span class="dv">1</span>, power<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>pis.T[np.triu_indices(pis.shape[<span class="dv">0</span>], <span class="dv">1</span>)] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> pis[np.triu_indices(pis.shape[<span class="dv">0</span>], <span class="dv">1</span>)]</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(pis, <span class="fl">0.5</span>)</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>The <span class="in">`compute_pis`</span> method computes all $76 \times 76 = 5{,}776$ pairwise probabilities (the full $F \times F$ matrix; an early-return shortcut in the source is gated by a <span class="in">`0 == 1`</span> condition and never executes). Three arguments control the computation:</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`g_theta=None`**: uses the internally stored prior, as above.</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`ncores=-1`**: parallelizes across all available CPU cores for speed. The computation involves numerical integration for each pair, so parallelization matters even at $n = 76$.</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**`power=0`**: the **binary (indicator) ordering probability**, $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$. This is the baseline used for the names application. Setting `power=1` instead returns an *absolute-gap–weighted* expectation, $E[(\theta_i - \theta_j)_+ \mid \text{data}]$, and `power=2` returns a *square-weighted* version, $E[(\theta_i - \theta_j)_+^2 \mid \text{data}]$. The square-weighted variant is explored in Chapter 25.</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>After <span class="in">`compute_pis`</span> returns the full matrix, the two lines following it in <span class="in">`results_names.py`</span> post-process $\Pi$ to enforce two structural constraints:</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Antisymmetry**: the upper triangle is overwritten with $1 - \pi_{ij}$ taken from the lower triangle, ensuring $\pi_{ij} + \pi_{ji} = 1$ exactly (eliminating any residual numerical asymmetry from the parallel integration).</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Self-comparison**: the diagonal is set to 0.5, reflecting that a name is equally likely to rank above or below itself.</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="fu">### The $\Pi$ matrix encodes all ranking uncertainty</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>The matrix $\Pi$ fully summarizes what the data say about the relative ordering of names. A value $\pi_{ij}$ near 1 means the data strongly support name $i$ having a higher contact rate than name $j$. A value near 0.5 means the two names are statistically indistinguishable. The entire grading procedure downstream---the ILP, the discordance rate, the Pareto frontier---operates solely through $\Pi$. No other features of the posterior distributions are used.</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grade Assignment (Lines 50--75) {#sec-grade-assignment}</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>The grade assignment step solves the central optimization problem of the report card methodology. For each value of the tuning parameter $\lambda$, the ILP minimizes the Bayes-risk objective introduced in Chapter 3 (see @eq-bayes-risk):</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>R(d; \lambda) \;=\; (1 - \lambda)\,\text{DR}(d) \;-\; \lambda\,\bar{\tau}(d),</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>where $\text{DR}(d)$ is the expected discordance rate of the grade assignment $d$ and $\bar{\tau}(d)$ is its expected Kendall-$\tau$ concordance with the (unknown) true ranking. Higher $\lambda$ shifts the objective away from reliability and toward informativeness. In the archive implementation, this objective is assembled inside <span class="in">`fit()`</span> (<span class="in">`drrank.py`</span>, lines 112--119) by calling two helpers from <span class="in">`drrank_loss.py`</span>: <span class="in">`dp(i_j, Pij, Dij)`</span> computes the discordance-rate contribution of each candidate grade configuration, and <span class="in">`tau(i_j, Pij, Dij)`</span> computes the concordance contribution. The optimizer then minimizes <span class="in">`(1-lamb)*dp(...) - lamb*tau(...)`</span> over feasible grade vectors, which is exactly the Bayes-risk decomposition above.</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>orig_ranking <span class="op">=</span> fit_multiple(</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>    pis,</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="bu">list</span>(np.arange(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.01</span>)) <span class="op">+</span> [<span class="dv">1</span>],</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>    ncores<span class="op">=-</span><span class="dv">1</span></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>The <span class="in">`fit_multiple`</span> function solves the ILP for 101 values of $\lambda$: 0.00, 0.01, 0.02, ..., 0.99, 1.00. For each $\lambda$, it calls <span class="in">`fit()`</span> and merges the resulting per-$\lambda$ grade column into a single wide DataFrame keyed by <span class="in">`obs_idx`</span>; see <span class="in">`drrank.py:268-288`</span> for the actual implementation. The returned DataFrame contains **only** these grade columns (one per $\lambda$, plus the row identifier), not the loss components or any per-$\lambda$ diagnostic. Setting <span class="in">`ncores=-1`</span> parallelizes the per-$\lambda$ solves across CPU cores.</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a><span class="fu">### Helping stuck solutions (Lines 61--64) {#sec-stuck-solutions}</span></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>tmp <span class="op">=</span> fit(pis, lamb<span class="op">=</span><span class="fl">.3099</span>)</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>ranking[<span class="st">'grades_lamb0.31'</span>] <span class="op">=</span> tmp[<span class="st">'grades_lamb0.3099'</span>]</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>The ILP solver occasionally gets stuck at suboptimal configurations for certain round $\lambda$ values. This block re-solves at $\lambda = 0.3099$ and $\lambda = 0.2299$---slightly perturbed from 0.31 and 0.23---and overwrites the corresponding columns in the results. The perturbation nudges the optimizer past the problematic configuration without changing the solution meaningfully, since the loss surface is nearly flat in these regions.</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a><span class="fu">### Additional ranking benchmarks (Lines 66--75) {#sec-benchmarks}</span></span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>The script also computes several comparison benchmarks stored alongside the grade assignments:</span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\hat{\theta}$ ranks**: ranks based on the raw (unshrunk) estimates.</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Posterior mean ranks**: ranks based on the posterior means.</span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Deciles and quartiles**: coarsened versions of the posterior mean ranks.</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Linear shrinkage ranks**: ranks from the James-Stein-style linear shrinkage estimator.</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>These benchmarks serve as comparison points on the information-reliability frontier (Figure 2c), demonstrating that the optimized grades dominate naive ranking alternatives.</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 2a --- Posterior Probability Heatmap {#sec-figure2a}</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="al">![Heatmap of the $76 \times 76$ pairwise probability matrix $\Pi$, with names sorted by their grade assignments. The block-diagonal structure reveals groups of names that are statistically indistinguishable from each other ($\pi_{ij} \approx 0.5$, displayed as intermediate shading) while being clearly separable from names in other groups ($\pi_{ij}$ near 0 or 1, displayed as dark or light shading).](figures/figure2a.png)</span>{#fig-figure2a}</span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>The heatmap in @fig-figure2a is the visual representation of the $\Pi$ matrix after sorting names by their assigned grades. Several features are notable:</span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Block structure**: names within the same grade form blocks along the diagonal where $\pi_{ij} \approx 0.5$. This is exactly the expected pattern---names assigned the same grade are those the data cannot reliably distinguish.</span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Off-diagonal contrast**: entries far from the diagonal approach 0 or 1, indicating high confidence in the relative ordering of names in different grades.</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Grade boundaries**: the sharp transitions between blocks correspond to the grade boundaries identified by the ILP.</span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 2b --- Discordance Rate vs $\lambda$ {#sec-figure2b}</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a><span class="al">![The discordance rate (DR) as a function of the tuning parameter $\lambda$. Each point is labeled with the number of distinct grades at that $\lambda$ value. At $\lambda = 0.25$ (the baseline), only 2 grades are assigned and the DR is very low. As $\lambda$ increases, the optimizer creates more grades to avoid the tie penalty, but the DR rises because finer distinctions introduce more ranking errors.](figures/figure2b.png)</span>{#fig-figure2b}</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>@fig-figure2b traces the discordance rate across the full range of $\lambda$ values. The x-axis runs from 0 to 1, and the y-axis shows the DR. Numeric annotations indicate how many distinct grades the optimizer assigns at each $\lambda$.</span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>The key insight is the trade-off between informativeness and reliability. Because $R(d;\lambda) = (1-\lambda)\,\text{DR}(d) - \lambda\,\bar{\tau}(d)$, raising $\lambda$ makes the tie penalty bite harder relative to the discordance penalty, so the optimizer splits names into **more** distinct grades as $\lambda$ grows:</span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\lambda = 0$** (left): all 76 names collapse into a single grade (1 grade), DR $= 0$, but no information is conveyed.</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\lambda = 0.25$** (baseline): 2 grades, very low DR. This is the operating point chosen by @KRW2024.</span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\lambda = 0.5$**: 4 grades — the objective now values concordance enough to create finer distinctions.</span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$\lambda = 1$** (right): 76 grades — a full strict ranking with maximum DR. The ranking is maximally informative but unreliable.</span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a><span class="fu">### Why $\lambda = 0.25$?</span></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>The baseline value $\lambda = 0.25$ is not arbitrary. It corresponds to the break-even point where the cost of a tie equals the cost of a discordant pair when both errors are equally likely. At this value, the names application yields exactly 2 grades — a natural partition that, as discussed in @sec-demographics, is strongly (though not perfectly) aligned with the racial structure of the experiment.</span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 2c --- Information-Reliability Frontier {#sec-figure2c}</span></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a><span class="al">![The information-reliability (Pareto) frontier. The x-axis is $1 - \text{DR}$ (reliability) and the y-axis is $\bar{\tau}$ (mean Kendall rank correlation, measuring informativeness). As $\lambda$ varies, the optimal grades trace out the frontier. Comparison benchmarks---raw $\hat{\theta}$ ranks, posterior mean ranks, deciles, quartiles, and linear shrinkage ranks---are plotted as individual points. The red circle marks the baseline $\lambda = 0.25$.](figures/figure2c.png)</span>{#fig-figure2c}</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>@fig-figure2c is the central methodological figure for the names application. It plots the information-reliability (Pareto) frontier of optimal grade assignments, with reliability ($1 - \text{DR}$) on the x-axis and informativeness ($\bar{\tau}$, the mean Kendall rank correlation between grades and the posterior Condorcet ranking) on the y-axis.</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>The frontier reveals several important findings:</span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Optimal grades dominate naive methods.** Every point on the frontier lies above or to the right of the comparison benchmarks, confirming that the ILP-based grades achieve a better trade-off than ad hoc alternatives.</span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The posterior mean rank is not on the frontier.** Simply ranking by posterior means is suboptimal---it achieves high informativeness but at the cost of unnecessary discordance.</span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Deciles and quartiles are interior.** These common reporting conventions are strictly dominated by the optimal grades at the same level of informativeness.</span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**The $\lambda = 0.25$ solution is highly reliable.** At the baseline operating point (red circle), reliability is very high while still providing meaningful discrimination between names.</span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a><span class="fu">## Figure 3 --- Posterior Means and Grade Assignments {#sec-figure3}</span></span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a><span class="al">![Posterior means and 95% credible intervals for all 76 names, sorted by Condorcet rank. The y-axis lists first names; the x-axis shows the posterior mean callback probability on the probability scale. Error bars show 95% credible intervals. Plotting symbols denote the grade assignment at $\lambda = 0.25$, which splits the names into a larger high-contact Grade 1 (mostly White) and a smaller low-contact Grade 2 (mostly Black), with some crossover between the two (see @tbl-grades-race).](figures/figure3.png)</span>{#fig-figure3}</span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a>@fig-figure3, generated by the <span class="in">`fig_ranks()`</span> function, provides the most direct visualization of the grading result. Each name appears as a point estimate with a 95% credible interval, and the plotting symbol indicates the assigned grade at $\lambda = 0.25$.</span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a>The figure reveals:</span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Two-cluster structure with crossover.** The 2-grade partition at $\lambda = 0.25$ splits the names into a larger high-contact group (Grade 1, 53 names) and a smaller low-contact group (Grade 2, 23 names). The two groups are strongly but not perfectly correlated with race: Grade 1 contains 18 Black names and Grade 2 contains 3 White names, so there is a region near the decision boundary where posterior contact rates overlap (see @tbl-grades-race in @sec-demographics for the exact cross-tab).</span>
+<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Within-grade overlap.** Names within each grade have substantially overlapping credible intervals, confirming that finer distinctions within a grade would be unreliable.</span>
+<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Credible interval widths.** The intervals vary across names, reflecting differences in sample sizes (number of job applications sent with each name). Names used in more applications have tighter intervals.</span>
+<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grades and Demographics {#sec-demographics}</span></span>
+<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a>Section 4.2--4.3 of @KRW2024 connects the statistical grade assignments to the demographic characteristics of the names. The results are striking without being absolute.</span>
+<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a>At $\lambda = 0.25$, the optimizer assigns 2 grades. Grade 1 collects the names with the **higher** posterior contact rates (recall from the archive code in <span class="in">`drrank.py`</span> that ranks are assigned with <span class="in">`ascending=False`</span>, so Grade 1 is the top group; see the full discussion in @sec-notation-vs-csv, Chapter 4), and Grade 2 collects the names with lower posterior contact rates. Cross-tabulating the grade assignment in <span class="in">`dump/ranking_names.csv`</span> against the White/Black labels in <span class="in">`data/theta_names_estimates.csv`</span> gives the following breakdown:</span>
+<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Grade <span class="pp">|</span> # names <span class="pp">|</span> White <span class="pp">|</span> Black <span class="pp">|</span> Mean posterior $p$ (probability) <span class="pp">|</span> Mean posterior $\theta$ (arcsine) <span class="pp">|</span></span>
+<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a><span class="pp">|------:|--------:|------:|------:|---------------------------------:|----------------------------------:|</span></span>
+<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 (higher contact) <span class="pp">|</span> 53 <span class="pp">|</span> 35 <span class="pp">|</span> 18 <span class="pp">|</span> 0.244 <span class="pp">|</span> 0.516 <span class="pp">|</span></span>
+<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 (lower contact)  <span class="pp">|</span> 23 <span class="pp">|</span>  3 <span class="pp">|</span> 20 <span class="pp">|</span> 0.231 <span class="pp">|</span> 0.501 <span class="pp">|</span></span>
+<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a>: Grades at $\lambda = 0.25$ cross-tabulated with name race. The "$p$ (probability)" column is computed from the <span class="in">`pmean_trans`</span> column of <span class="in">`dump/ranking_names.csv`</span> (despite the misleading name, this column is on the probability scale: it stores $\sin^2(\theta_i)$ where $\theta_i$ is the latent variance-stabilized parameter), and the "$\theta$ (arcsine)" column is from the <span class="in">`pmean`</span> column (which is on the arcsine scale, with values clustered around $\sin^{-1}(\sqrt{0.25}) \approx 0.52$). Both are deconvolution-based posterior means produced by <span class="in">`results_names.py`</span> and are **not** the raw `p` / `vst` columns of `data/theta_names_estimates.csv`. The empirical Bayes shrinkage pulls all noisy raw estimates toward the prior, so the two posterior means are close in absolute level on either scale; the meaningful separation lives in the **ordering**, not in the magnitude. Grade 1 contains the majority of the White names but also 18 Black names; Grade 2 is predominantly Black but includes 3 White names. {#tbl-grades-race}</span>
+<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a>The grade assignment is therefore **strongly predictive of race but not a perfect separator**. This matches the language used in @KRW2024, which describes the two grades as "strongly" predicting race and being "extremely correlated" with it, "with little error" — *not* as producing an exact partition. The discrimination signal in the Bertrand–Mullainathan data is large enough that a purely data-driven procedure, with no knowledge of name demographics, places most Black names in the low-contact group and most White names in the high-contact group. But at the margin there are 21 names (18 Black in Grade 1, 3 White in Grade 2) whose posterior contact rates place them in the opposite cluster from what race alone would predict.</span>
+<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a><span class="fu">### Grades recover the racial structure, imperfectly</span></span>
+<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a>The grading algorithm knows nothing about race — it operates solely on the posterior probabilities $\pi_{ij}$. That its 2-grade partition is so closely aligned with race confirms that race is the dominant axis of variation in callback rates. But the 21 "crossover" names are a useful reminder that the procedure is ranking names by posterior mean contact rate, not classifying them by race: within each racial category there is real variation in contact rates, and the grading ILP responds to that variation rather than to the demographic labels.</span>
+<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-199"><a href="#cb5-199" aria-hidden="true" tabindex="-1"></a>By contrast, the grade assignments show no systematic relationship with the sex of the name. Both grades contain a mix of male and female names, confirming that sex-based discrimination in callbacks is not a major factor in this dataset. Increasing $\lambda$ to produce more grades does not change this pattern: the additional grade boundaries do not align with sex categories, and the correlation between grades and sex remains negligible.</span>
+<span id="cb5-200"><a href="#cb5-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-201"><a href="#cb5-201" aria-hidden="true" tabindex="-1"></a>These demographic results serve two purposes. First, they validate the methodology by showing it recovers a known structure. Second, they provide a template for interpreting the firm-level report cards in Parts 4--6, where the demographic composition of grade groups will be examined in the same way.</span>
+<span id="cb5-202"><a href="#cb5-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-203"><a href="#cb5-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-204"><a href="#cb5-204" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-names-grading-summary}</span></span>
+<span id="cb5-205"><a href="#cb5-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-206"><a href="#cb5-206" aria-hidden="true" tabindex="-1"></a>This chapter documented the grading stage of the names pipeline, covering posterior computation through final grade assignment and visualization. Five points deserve emphasis:</span>
+<span id="cb5-207"><a href="#cb5-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-208"><a href="#cb5-208" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Posterior computation produces shrinkage estimates.** Bayesian updating with the prior from Chapter 8 yields posterior means and 95% credible intervals for all 76 names. The shrinkage pulls noisy estimates toward the center of the prior, with the magnitude of shrinkage depending on each name's standard error.</span>
+<span id="cb5-209"><a href="#cb5-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-210"><a href="#cb5-210" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**The pairwise probability matrix encodes all ranking information.** The $76 \times 76$ matrix $\Pi$, where $\pi_{ij} = \Pr(\theta_i &gt; \theta_j \mid \text{data})$, fully summarizes the data's information about relative ordering. The block structure visible in the heatmap (@fig-figure2a) reveals which names can and cannot be distinguished.</span>
+<span id="cb5-211"><a href="#cb5-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-212"><a href="#cb5-212" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**The ILP produces optimal grades for each $\lambda$.** Solving across 101 values of $\lambda$ traces out the full trade-off between informativeness and reliability. The frontier (@fig-figure2c) demonstrates that optimal grades dominate naive alternatives including raw ranks, posterior mean ranks, deciles, and quartiles.</span>
+<span id="cb5-213"><a href="#cb5-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-214"><a href="#cb5-214" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**At $\lambda = 0.25$, two grades suffice.** The baseline operating point assigns just 2 grades to the 76 names, achieving very high reliability. The partition is strongly --- but not perfectly --- predictive of race (the exact cross-tabulation is @tbl-grades-race above), matching the paper's own description of the two grades as "extremely correlated" with race "with little error," and confirming that racial discrimination is the dominant source of variation in callback rates.</span>
+<span id="cb5-215"><a href="#cb5-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-216"><a href="#cb5-216" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**The names application is a proof of concept.** With a clean experimental design, known demographic structure, and a single dominant effect (race), the names application validates the methodology before it is applied to the more complex firm-level analysis in Parts 4--6. The grading machinery developed here---posterior computation, $\Pi$ matrix, ILP optimization, Pareto frontier---carries over directly to the firm application with only changes in scale.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

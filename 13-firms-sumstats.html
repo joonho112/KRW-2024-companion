@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; Summary Statistics – A Code-Level Companion to Kline, Rose &amp; Walters (2024)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./14-precision-dependence.html" rel="next">
+<link href="./12-firms-data.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./13-firms-sumstats.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">A Code-Level Companion to Kline, Rose &amp; Walters (2024)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part1-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction and Overview</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Replication Package Overview</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-paper-summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Paper Summary: The Experiment</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part2-decision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Decision Problem</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-loss-risk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Loss Functions, Risk, and the Tuning Parameter</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-optimization-social-choice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Optimization, Transitivity, and Social Choice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-drrank-package.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">DRrank: Core Concepts and Archive-Specific Differences</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part3-names.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Names</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-names-end-to-end.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Names: End-to-End Walkthrough</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-names-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Names Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-names-deconvolution.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Prior Estimation for Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-names-grading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Grading Names</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-names-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Name Grade Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-names-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Names Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part4-firmdata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ranking Firms: Data and Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-firms-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-firms-sumstats.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-precision-dependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-infrastructure-reference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Infrastructure Reference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part5-deconv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deconvolution and Prior Estimation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16-deconv-theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Log-Spline Deconvolution Theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17-deconv-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Deconvolution: Baseline Model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18-deconv-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Deconvolution: Industry Effects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19-posteriors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Posterior Computation and P Matrices</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20-npmle-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">NPMLE Validation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part6-reportcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Report Cards</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21-grade-optimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Grade Optimization Algorithm</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22-frontier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Information-Reliability Frontier</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23-report-cards-baseline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Baseline Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./24-report-cards-industry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Industry Effects Report Cards</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./25-square-weighted.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Square-Weighted Loss Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./26-diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Diagnostics and All Grades</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./27-firms-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Firms Module Verification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part7-mc-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monte Carlo and Conclusion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./28-mc-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Monte Carlo Simulation Design</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./29-mc-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Monte Carlo Results</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./30-drrank-api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">DRrank API Reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./31-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary and Lessons Learned</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./parts/part8-appendices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-machine-checked-facts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix A — Machine-checked Facts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-discrepancy-register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix B — Discrepancy Register</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-firms-sumstats-overview" id="toc-sec-firms-sumstats-overview" class="nav-link active" data-scroll-target="#sec-firms-sumstats-overview"><span class="header-section-number">14.1</span> Overview</a></li>
+  <li><a href="#sec-sumstats-walkthrough" id="toc-sec-sumstats-walkthrough" class="nav-link" data-scroll-target="#sec-sumstats-walkthrough"><span class="header-section-number">14.2</span> Code Walkthrough — <code>sumstats.do</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-block1-table2" id="toc-sec-block1-table2" class="nav-link" data-scroll-target="#sec-block1-table2"><span class="header-section-number">14.2.1</span> Block 1 (Lines 1–63): Table 2 — Full-Sample Summary Statistics</a></li>
+  <li><a href="#sec-block2-tablef3" id="toc-sec-block2-tablef3" class="nav-link" data-scroll-target="#sec-block2-tablef3"><span class="header-section-number">14.2.2</span> Block 2 (Lines 65–146): Table F3 — Industry Summary Statistics</a></li>
+  </ul></li>
+  <li><a href="#sec-table2-output" id="toc-sec-table2-output" class="nav-link" data-scroll-target="#sec-table2-output"><span class="header-section-number">14.3</span> Executed Output — Table 2</a></li>
+  <li><a href="#sec-tablef3-output" id="toc-sec-tablef3-output" class="nav-link" data-scroll-target="#sec-tablef3-output"><span class="header-section-number">14.4</span> Executed Output — Table F3</a></li>
+  <li><a href="#sec-sumstats-verification" id="toc-sec-sumstats-verification" class="nav-link" data-scroll-target="#sec-sumstats-verification"><span class="header-section-number">14.5</span> Verification</a></li>
+  <li><a href="#sec-sumstats-summary" id="toc-sec-sumstats-summary" class="nav-link" data-scroll-target="#sec-sumstats-summary"><span class="header-section-number">14.6</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./parts/part4-firmdata.html">Ranking Firms: Data and Estimation</a></li><li class="breadcrumb-item"><a href="./13-firms-sumstats.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Summary Statistics</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-firms-sumstats-overview" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-firms-sumstats-overview"><span class="header-section-number">14.1</span> Overview</h2>
+<p>This chapter documents <code>sumstats.do</code>, the Stata script that aggregates the firm-level discrimination estimates from Chapter 12 into publication-ready summary statistics. The script produces two tables: Table 2, which summarizes the full sample of 97 firms for both the race and gender analyses, and Table F3, which breaks down the race analysis by industry.</p>
+<div id="tbl-firms-sumstats-meta" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-firms-sumstats-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.1: Script metadata for <code>sumstats.do</code>
+</figcaption>
+<div aria-describedby="tbl-firms-sumstats-meta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script</td>
+<td><code>code/sumstats.do</code> (~148 lines, Stata)</td>
+</tr>
+<tr class="even">
+<td>Inputs</td>
+<td><code>data/theta_estimates_race.csv</code>, <code>data/theta_estimates_gender.csv</code>, <code>dump/formatted_sic_names.csv</code></td>
+</tr>
+<tr class="odd">
+<td>Outputs</td>
+<td><code>tables/table2.csv</code> (Table 2), <code>tables/tableF3.csv</code> (Table F3)</td>
+</tr>
+<tr class="even">
+<td>Paper section</td>
+<td>Section 5.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Execution status</td>
+<td><code>generated-from-precomputed</code> — Stata outputs are pre-cached; the companion displays the saved CSV files</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Table 2 provides aggregate contact rates and discrimination measures for both race and gender. Table F3 disaggregates the race analysis across the 19 industry groups defined by the updated SIC codes from Chapter 12.</p>
+</section>
+<section id="sec-sumstats-walkthrough" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-sumstats-walkthrough"><span class="header-section-number">14.2</span> Code Walkthrough — <code>sumstats.do</code></h2>
+<p>This section annotates the script at the block level. Line numbers refer to the version in <code>code/sumstats.do</code>.</p>
+<section id="sec-block1-table2" class="level3" data-number="14.2.1">
+<h3 data-number="14.2.1" class="anchored" data-anchor-id="sec-block1-table2"><span class="header-section-number">14.2.1</span> Block 1 (Lines 1–63): Table 2 — Full-Sample Summary Statistics</h3>
+<p>After standard Stata housekeeping (clearing the workspace and suppressing interactive output), the script initializes a <span class="math inline">\(2 \times 13\)</span> matrix and loops over the two analysis groups, <code>"race"</code> and <code>"gender"</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">local</span> <span class="fu">r</span> = 1</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> sumstats = <span class="fu">J</span>(2,13,.)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> grp <span class="kw">in</span> <span class="st">"race"</span> <span class="st">"gender"</span> {</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">insheet</span> <span class="kw">using</span> <span class="kw">data</span>/theta_estimates_<span class="ot">`grp'</span>.csv, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">foreach</span> <span class="kw">var</span> <span class="kw">of</span> <span class="kw">varlist</span> pw pb dif log_dif {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">gen</span> <span class="ot">`var'</span>_se2 = <span class="ot">`var'</span>_se^2</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For each group, the script reads the corresponding firm-level estimates file (produced by <code>generate_estimates.do</code> in Chapter 12) and squares each standard error to create variance variables. The squared SEs are needed for the aggregate SE computation described below.</p>
+<p>The script then fills in the 13 columns of the matrix for each row (race in row 1, gender in row 2). The quantities computed are:</p>
+<ol type="1">
+<li><strong>Number of distinct firms</strong> (column 1): obtained via <code>distinct firm_id</code>.</li>
+<li><strong>Mean White/Male contact rate</strong> <code>pw</code> (column 2) and its SE (column 3).</li>
+<li><strong>Mean Black/Female contact rate</strong> <code>pb</code> (column 4) and its SE (column 5).</li>
+<li><strong>Mean simple difference</strong> <code>dif</code> (column 6) and its SE (column 7).</li>
+<li><strong>Mean log difference</strong> <code>log_dif</code> (column 8) and its SE (column 9).</li>
+<li><strong>Average individual SE</strong> of the log difference (column 10): the simple average of each firm’s delta-method SE.</li>
+<li><strong>Total applications</strong> (column 11) and <strong>total jobs</strong> (column 12).</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>SE of the mean vs.&nbsp;average SE
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The SE computation for columns 3, 5, 7, and 9 uses <code>sqrt(sum(SE^2) / N^2)</code> — this is the standard error of the <em>mean</em> across firms, not the average of individual SEs. Under the assumption that firm-level estimation errors are independent, the variance of the sample mean is <span class="math inline">\(\text{Var}(\bar{\theta}) = \sum_i \text{SE}_i^2 / N^2\)</span>, and the SE of the mean is the square root of this quantity. This accounts for the precision of the aggregate contact rate across firms, and it produces a much smaller number than the average individual SE in column 10.</p>
+<p>For example, in the race analysis the SE of the mean log difference is approximately 0.013, while the average individual SE is approximately 0.104. The former measures how precisely we know the <em>average</em> discrimination level; the latter measures how precisely we know any <em>individual</em> firm’s discrimination level.</p>
+</div>
+</div>
+<p>After the loop completes, the matrix is converted to a Stata dataset, columns are renamed to meaningful variable names (<code>nfirm</code>, <code>pw</code>, <code>pw_se</code>, <code>pb</code>, <code>pb_se</code>, <code>dif</code>, <code>dif_se</code>, <code>log_dif</code>, <code>log_dif_se</code>, <code>avg_log_dif_se</code>, <code>njobs</code>, <code>napps</code>), and the result is written to <code>tables/table2.csv</code>.</p>
+</section>
+<section id="sec-block2-tablef3" class="level3" data-number="14.2.2">
+<h3 data-number="14.2.2" class="anchored" data-anchor-id="sec-block2-tablef3"><span class="header-section-number">14.2.2</span> Block 2 (Lines 65–146): Table F3 — Industry Summary Statistics</h3>
+<p>The second block computes the same summary statistics broken down by industry, using the race estimates only. The structure is analogous to Block 1 but with an additional loop over industry groups.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span> sumstats = <span class="fu">J</span>(100,13,.)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">insheet</span> <span class="kw">using</span> <span class="kw">data</span>/theta_estimates_race.csv, <span class="kw">comma</span> <span class="kw">clear</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="kw">var</span> <span class="kw">of</span> <span class="kw">varlist</span> pw pb dif log_dif {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">gen</span> <span class="ot">`var'</span>_se2 = <span class="ot">`var'</span>_se^2</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script first computes the overall race statistics (replicating the race row from Table 2) and stores them in the first row of a <span class="math inline">\(100 \times 13\)</span> matrix — sized generously to accommodate any number of industry groups.</p>
+<p>It then iterates over the unique values of <code>sic_combined</code> (the updated SIC industry codes from the crosswalk described in Chapter 12):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">levelsof</span> sic_combined, <span class="kw">local</span>(sics)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> sic <span class="kw">of</span> <span class="kw">local</span> sics {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> ++ <span class="fu">r</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    distinct firm_id <span class="kw">if</span> sic_combined == <span class="ot">`sic'</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,1] = <span class="fu">r</span>(ndistinct)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    * [compute pw, pb, dif, log_dif <span class="kw">means</span> and SEs, totals]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">matrix</span> sumstats[<span class="ot">`r'</span>,13] = <span class="ot">`sic'</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Within each industry group, the same quantities are computed: firm count, mean contact rates and their SEs, mean differences, total applications, and total jobs. Column 13 stores the numeric SIC code for later merging.</p>
+<p>After the loop, the script reshapes the matrix, drops unused rows, and retains <code>nfirm</code>, <code>njobs</code>, <code>napps</code>, and <code>sic_combined</code>. It then merges with <code>dump/formatted_sic_names.csv</code> for human-readable industry names:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">insheet</span> <span class="kw">using</span> dump/formatted_sic_names.csv, <span class="kw">comma</span> <span class="kw">clear</span> names</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">merge</span> 1:1 sic_combined <span class="kw">using</span> <span class="ot">`sic_sums'</span>, nogen <span class="kw">keep</span>(3)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">outsheet</span> <span class="kw">using</span> tables/tableF3.csv, <span class="kw">comma</span> <span class="kw">replace</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>keep(3)</code> restriction ensures that only industries present in both the name file and the firm data appear in the output. The resulting <code>tables/tableF3.csv</code> contains 19 rows, one per industry group.</p>
+</section>
+</section>
+<section id="sec-table2-output" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-table2-output"><span class="header-section-number">14.3</span> Executed Output — Table 2</h2>
+<p>The pre-computed Table 2 summarizes the full sample of 97 firms across both the race and gender analyses.</p>
+<div class="cell">
+<div id="tbl-table2" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-table2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.2: Table 2 — Firm sample summary statistics (pre-computed from <code>tables/table2.csv</code>)
+</figcaption>
+<div aria-describedby="tbl-table2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">Firms</th>
+<th style="text-align: right;">Maj. rate</th>
+<th style="text-align: right;">(SE)</th>
+<th style="text-align: right;">Min. rate</th>
+<th style="text-align: right;">(SE)</th>
+<th style="text-align: right;">Diff.</th>
+<th style="text-align: right;">(SE)</th>
+<th style="text-align: right;">Log diff.</th>
+<th style="text-align: right;">(SE)</th>
+<th style="text-align: right;">Avg. indiv. SE</th>
+<th style="text-align: right;">Applications</th>
+<th style="text-align: right;">Jobs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Race (White vs.&nbsp;Black)</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">0.2560</td>
+<td style="text-align: right;">0.0035</td>
+<td style="text-align: right;">0.2357</td>
+<td style="text-align: right;">0.0034</td>
+<td style="text-align: right;">0.0204</td>
+<td style="text-align: right;">0.0020</td>
+<td style="text-align: right;">0.0955</td>
+<td style="text-align: right;">0.0128</td>
+<td style="text-align: right;">0.1035</td>
+<td style="text-align: right;">10,453</td>
+<td style="text-align: right;">78,910</td>
+</tr>
+<tr class="even">
+<td>Gender (Male vs.&nbsp;Female)</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">0.2443</td>
+<td style="text-align: right;">0.0037</td>
+<td style="text-align: right;">0.2475</td>
+<td style="text-align: right;">0.0037</td>
+<td style="text-align: right;">-0.0032</td>
+<td style="text-align: right;">0.0032</td>
+<td style="text-align: right;">-0.0060</td>
+<td style="text-align: right;">0.0202</td>
+<td style="text-align: right;">0.1696</td>
+<td style="text-align: right;">10,453</td>
+<td style="text-align: right;">78,910</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The underlying data for Table 2 are displayed below in browsable form.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["nfirm"],"name":[1],"type":["int"],"align":["right"]},{"label":["pw"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["pw_se"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["pb"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["pb_se"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["dif"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["dif_se"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["log_dif"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["log_dif_se"],"name":[9],"type":["dbl"],"align":["right"]},{"label":["avg_log_dif_se"],"name":[10],"type":["dbl"],"align":["right"]},{"label":["njobs"],"name":[11],"type":["int"],"align":["right"]},{"label":["napps"],"name":[12],"type":["int"],"align":["right"]},{"label":["sumstats13"],"name":[13],"type":["lgl"],"align":["right"]}],"data":[{"1":"97","2":"0.2560309","3":"0.0035306","4":"0.2356776","5":"0.0034213","6":"0.0203532","7":"0.0019689","8":"0.0954932","9":"0.0127607","10":"0.1035062","11":"78910","12":"10453","13":"NA"},{"1":"97","2":"0.2442981","3":"0.0036882","4":"0.2475097","5":"0.0037124","6":"-0.0032116","7":"0.0032328","8":"-0.0059789","9":"0.0202007","10":"0.1696082","11":"78910","12":"10453","13":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Key observations from Table 2:</p>
+<ul>
+<li><p><strong>Race analysis.</strong> The 97 firms exhibit a mean White contact rate of 0.256 and a mean Black contact rate of 0.236, yielding a mean simple difference of approximately 0.020 and a mean log difference of 0.095. The SE of the mean log difference (0.013) is small enough that the average racial gap is statistically distinguishable from zero.</p></li>
+<li><p><strong>Gender analysis.</strong> The same 97 firms show a mean Male contact rate of 0.244 and a mean Female contact rate of 0.248, with a mean log difference of –0.006. The SE of the mean log difference (0.020) is larger than the point estimate, indicating that the average gender gap is statistically indistinguishable from zero.</p></li>
+<li><p><strong>Scale.</strong> The 97-firm estimation sample covers <strong>78,910</strong> applications sent to <strong>10,453</strong> distinct jobs. (The full experimental dataset in <code>data/data.dta</code> has 83,643 applications across 108 firms and 11,114 jobs; the 11 firms with callback rates below 3% or fewer than 40 sampled jobs are excluded from estimation, removing 4,733 applications.)</p></li>
+<li><p><strong>Individual precision.</strong> The average individual SE for the log difference is 0.104 (race) and 0.170 (gender), far larger than the respective mean log differences. Individual firm estimates are noisy even though the aggregate is precisely estimated — motivating the deconvolution in Part 5.</p></li>
+</ul>
+</section>
+<section id="sec-tablef3-output" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-tablef3-output"><span class="header-section-number">14.4</span> Executed Output — Table F3</h2>
+<p>Table F3 disaggregates the race analysis across 19 industry groups defined by the updated SIC codes.</p>
+<div class="cell">
+<div id="tbl-tableF3" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tableF3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;14.3: Table F3 — Industry summary statistics (pre-computed from <code>tables/tableF3.csv</code>)
+</figcaption>
+<div aria-describedby="tbl-tableF3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">SIC</th>
+<th>Industry</th>
+<th style="text-align: right;">Firms</th>
+<th style="text-align: right;">Applications</th>
+<th style="text-align: right;">Jobs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">20</td>
+<td>Food products</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3,333</td>
+<td style="text-align: right;">470</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">24</td>
+<td>Manufacturing</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2,931</td>
+<td style="text-align: right;">382</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">42</td>
+<td>Freight / transport</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3,300</td>
+<td style="text-align: right;">458</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">48</td>
+<td>Communications</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2,855</td>
+<td style="text-align: right;">407</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">49</td>
+<td>Electric / gas</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,419</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td>Wholesale trade</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6,186</td>
+<td style="text-align: right;">817</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">52</td>
+<td>Building materials</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,755</td>
+<td style="text-align: right;">377</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">53</td>
+<td>General merchandise</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">10,231</td>
+<td style="text-align: right;">1,355</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">54</td>
+<td>Food stores</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,316</td>
+<td style="text-align: right;">305</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">55</td>
+<td>Auto dealers / services / parts</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7,857</td>
+<td style="text-align: right;">1,016</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">56</td>
+<td>Apparel stores</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4,303</td>
+<td style="text-align: right;">550</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">57</td>
+<td>Home furnishing stores</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,708</td>
+<td style="text-align: right;">351</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">58</td>
+<td>Eating / drinking</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">500</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">59</td>
+<td>Other retail</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5,482</td>
+<td style="text-align: right;">715</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61</td>
+<td>Banks / securities</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4,280</td>
+<td style="text-align: right;">575</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">65</td>
+<td>Accommodation / real estate</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3,024</td>
+<td style="text-align: right;">397</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">72</td>
+<td>Personal / business services</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4,177</td>
+<td style="text-align: right;">550</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">75</td>
+<td>Repair services</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2,551</td>
+<td style="text-align: right;">340</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">80</td>
+<td>Health and engineering services</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4,202</td>
+<td style="text-align: right;">568</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"></td>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>97</strong></td>
+<td style="text-align: right;"><strong>78,910</strong></td>
+<td style="text-align: right;"><strong>10,453</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The underlying data for Table F3 are displayed below in browsable form, including industry names and firm counts for each SIC group.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["sic_combined"],"name":[1],"type":["int"],"align":["right"]},{"label":["sic_name"],"name":[2],"type":["chr"],"align":["left"]},{"label":["nfirm"],"name":[3],"type":["int"],"align":["right"]},{"label":["napps"],"name":[4],"type":["int"],"align":["right"]},{"label":["njobs"],"name":[5],"type":["int"],"align":["right"]}],"data":[{"1":"20","2":"Food products","3":"5","4":"3333","5":"470"},{"1":"24","2":"Manufacturing","3":"4","4":"2931","5":"382"},{"1":"42","2":"Freight / transport","3":"4","4":"3300","5":"458"},{"1":"48","2":"Communications","3":"4","4":"2855","5":"407"},{"1":"49","2":"Electric / gas","3":"3","4":"2419","5":"320"},{"1":"50","2":"Wholesale trade","3":"8","4":"6186","5":"817"},{"1":"52","2":"Building materials","3":"3","4":"2755","5":"377"},{"1":"53","2":"General merchandise","3":"12","4":"10231","5":"1355"},{"1":"54","2":"Food stores","3":"3","4":"2316","5":"305"},{"1":"55","2":"Auto dealers / services / parts","3":"9","4":"7857","5":"1016"},{"1":"56","2":"Apparel stores","3":"5","4":"4303","5":"550"},{"1":"57","2":"Home furnishing stores","3":"3","4":"2708","5":"351"},{"1":"58","2":"Eating / drinking","3":"4","4":"4000","5":"500"},{"1":"59","2":"Other retail","3":"6","4":"5482","5":"715"},{"1":"61","2":"Banks / securities","3":"6","4":"4280","5":"575"},{"1":"65","2":"Accommodation / real estate","3":"4","4":"3024","5":"397"},{"1":"72","2":"Personal / business services","3":"5","4":"4177","5":"550"},{"1":"75","2":"Repair services","3":"3","4":"2551","5":"340"},{"1":"80","2":"Health and engineering services","3":"6","4":"4202","5":"568"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>The 19 industry groups vary considerably in size. General merchandise (SIC 53) leads with 12 firms, followed by auto dealers/services (SIC 55) with 9 and wholesale trade (SIC 50) with 8. Several industries contribute only 3 firms each. This variation matters for the industry effects deconvolution model (Chapter 18), where industries with more firms provide stronger identification of the industry component.</p>
+</section>
+<section id="sec-sumstats-verification" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="sec-sumstats-verification"><span class="header-section-number">14.5</span> Verification</h2>
+<p>The pre-computed Table 2 values can be compared against the published paper.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Verification against published Table 2 (Section 5.1):</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Check                                 Computed  Published    Match</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>-------------------------------------------------------------------</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Number of firms (race)                 97.0000     97.000       OK
+Number of firms (gender)               97.0000     97.000       OK
+Mean White contact rate                 0.2560      0.256       OK
+Mean Black contact rate                 0.2357      0.236       OK
+Mean log diff (race)                    0.0955      0.096       OK
+Mean log diff (gender)                 -0.0060     -0.006       OK</code></pre>
+</div>
+</div>
+<p>All values match the published Table 2 in Section 5.1 of <span class="citation" data-cites="KRW2024">Kline et al. (<a href="references.html#ref-KRW2024" role="doc-biblioref">2024</a>)</span> to at least three significant figures. Minor differences in the last decimal place reflect rounding in the published text versus full-precision values in the CSV.</p>
+<p>Two additional consistency checks:</p>
+<ol type="1">
+<li><p><strong>Firm count consistency.</strong> Both the race and gender rows report 97 firms, matching the output of <code>generate_estimates.do</code> (Chapter 12). This is expected because the same sample filters are applied to both analyses.</p></li>
+<li><p><strong>Industry decomposition.</strong> The 19 industry groups in Table F3 account for all 97 firms (the sum of <code>nfirm</code> across industries equals 97), confirming that every firm is assigned to exactly one industry.</p></li>
+</ol>
+</section>
+<section id="sec-sumstats-summary" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="sec-sumstats-summary"><span class="header-section-number">14.6</span> Summary</h2>
+<p>This chapter documented <code>sumstats.do</code>, a short script that distills the firm-level estimates from Chapter 12 into two summary tables. Three findings from these tables set the stage for the remainder of the firm-level analysis:</p>
+<ol type="1">
+<li><p><strong>A modest but statistically significant racial contact gap.</strong> The average log contact penalty of approximately 0.095 indicates that White applicants are contacted at a rate roughly 10% higher than Black applicants on a log scale. The SE of the mean (0.013) confirms this aggregate gap is precisely estimated.</p></li>
+<li><p><strong>A negligible average gender gap.</strong> The mean log difference of –0.006 with an SE of 0.020 shows no systematic directional bias by gender across the 97 firms on average. This does not rule out firm-level heterogeneity, which the deconvolution model will investigate.</p></li>
+<li><p><strong>Substantial industry variation in sample composition.</strong> Table F3 reveals that the 97 firms span 19 industries with firm counts ranging from 3 to 12, setting up the industry effects analysis in Chapter 18.</p></li>
+</ol>
+<p>The summary statistics confirm that the data are ready for the deconvolution analysis in Part 5. The next chapter (<a href="14-precision-dependence.html#sec-precision-dependence" class="quarto-xref"><span>Section 15.1</span></a>) examines an important methodological concern — whether the estimated discrimination levels are correlated with the precision of their estimates — before proceeding to the deconvolution itself.</p>
+
+
+<!-- -->
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-KRW2024" class="csl-entry" role="listitem">
+Kline, Patrick, Evan K. Rose, and Christopher R. Walters. 2024. <span>“A Discrimination Report Card.”</span> <em>American Economic Review</em> 114 (8): 2472–525. <a href="https://doi.org/10.1257/aer.20230700">https://doi.org/10.1257/aer.20230700</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./12-firms-data.html" class="pagination-link" aria-label="Firm-Level Data Preparation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Firm-Level Data Preparation</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./14-precision-dependence.html" class="pagination-link" aria-label="Precision Dependence Model">
+        <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Precision Dependence Model</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Summary Statistics"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Overview {#sec-firms-sumstats-overview}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>This chapter documents <span class="in">`sumstats.do`</span>, the Stata script that aggregates the firm-level discrimination estimates from Chapter 12 into publication-ready summary statistics. The script produces two tables: Table 2, which summarizes the full sample of 97 firms for both the race and gender analyses, and Table F3, which breaks down the race analysis by industry.</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Item <span class="pp">|</span> Detail <span class="pp">|</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|--------|</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script <span class="pp">|</span> <span class="in">`code/sumstats.do`</span> (~148 lines, Stata) <span class="pp">|</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Inputs <span class="pp">|</span> <span class="in">`data/theta_estimates_race.csv`</span>, <span class="in">`data/theta_estimates_gender.csv`</span>, <span class="in">`dump/formatted_sic_names.csv`</span> <span class="pp">|</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Outputs <span class="pp">|</span> <span class="in">`tables/table2.csv`</span> (Table 2), <span class="in">`tables/tableF3.csv`</span> (Table F3) <span class="pp">|</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Paper section <span class="pp">|</span> Section 5.1 of @KRW2024 <span class="pp">|</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Execution status <span class="pp">|</span> <span class="in">`generated-from-precomputed`</span> --- Stata outputs are pre-cached; the companion displays the saved CSV files <span class="pp">|</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>: Script metadata for <span class="in">`sumstats.do`</span> {#tbl-firms-sumstats-meta}</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>Table 2 provides aggregate contact rates and discrimination measures for both race and gender. Table F3 disaggregates the race analysis across the 19 industry groups defined by the updated SIC codes from Chapter 12.</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Code Walkthrough --- `sumstats.do` {#sec-sumstats-walkthrough}</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>This section annotates the script at the block level. Line numbers refer to the version in <span class="in">`code/sumstats.do`</span>.</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="fu">### Block 1 (Lines 1--63): Table 2 --- Full-Sample Summary Statistics {#sec-block1-table2}</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>After standard Stata housekeeping (clearing the workspace and suppressing interactive output), the script initializes a $2 \times 13$ matrix and loops over the two analysis groups, <span class="in">`"race"`</span> and <span class="in">`"gender"`</span>:</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="in">local r = 1</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a><span class="in">matrix sumstats = J(2,13,.)</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="in">foreach grp in "race" "gender" {</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="in">    insheet using data/theta_estimates_`grp'.csv, comma clear</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="in">    foreach var of varlist pw pb dif log_dif {</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="in">        gen `var'_se2 = `var'_se^2</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a><span class="in">    }</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>For each group, the script reads the corresponding firm-level estimates file (produced by <span class="in">`generate_estimates.do`</span> in Chapter 12) and squares each standard error to create variance variables. The squared SEs are needed for the aggregate SE computation described below.</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>The script then fills in the 13 columns of the matrix for each row (race in row 1, gender in row 2). The quantities computed are:</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Number of distinct firms** (column 1): obtained via <span class="in">`distinct firm_id`</span>.</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Mean White/Male contact rate** <span class="in">`pw`</span> (column 2) and its SE (column 3).</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Mean Black/Female contact rate** <span class="in">`pb`</span> (column 4) and its SE (column 5).</span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Mean simple difference** <span class="in">`dif`</span> (column 6) and its SE (column 7).</span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Mean log difference** <span class="in">`log_dif`</span> (column 8) and its SE (column 9).</span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Average individual SE** of the log difference (column 10): the simple average of each firm's delta-method SE.</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**Total applications** (column 11) and **total jobs** (column 12).</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a><span class="fu">### SE of the mean vs. average SE</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>The SE computation for columns 3, 5, 7, and 9 uses <span class="in">`sqrt(sum(SE^2) / N^2)`</span> --- this is the standard error of the *mean* across firms, not the average of individual SEs. Under the assumption that firm-level estimation errors are independent, the variance of the sample mean is $\text{Var}(\bar{\theta}) = \sum_i \text{SE}_i^2 / N^2$, and the SE of the mean is the square root of this quantity. This accounts for the precision of the aggregate contact rate across firms, and it produces a much smaller number than the average individual SE in column 10.</span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>For example, in the race analysis the SE of the mean log difference is approximately 0.013, while the average individual SE is approximately 0.104. The former measures how precisely we know the *average* discrimination level; the latter measures how precisely we know any *individual* firm's discrimination level.</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>After the loop completes, the matrix is converted to a Stata dataset, columns are renamed to meaningful variable names (<span class="in">`nfirm`</span>, <span class="in">`pw`</span>, <span class="in">`pw_se`</span>, <span class="in">`pb`</span>, <span class="in">`pb_se`</span>, <span class="in">`dif`</span>, <span class="in">`dif_se`</span>, <span class="in">`log_dif`</span>, <span class="in">`log_dif_se`</span>, <span class="in">`avg_log_dif_se`</span>, <span class="in">`njobs`</span>, <span class="in">`napps`</span>), and the result is written to <span class="in">`tables/table2.csv`</span>.</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### Block 2 (Lines 65--146): Table F3 --- Industry Summary Statistics {#sec-block2-tablef3}</span></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>The second block computes the same summary statistics broken down by industry, using the race estimates only. The structure is analogous to Block 1 but with an additional loop over industry groups.</span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a><span class="in">matrix sumstats = J(100,13,.)</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a><span class="in">insheet using data/theta_estimates_race.csv, comma clear</span></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a><span class="in">foreach var of varlist pw pb dif log_dif {</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="in">    gen `var'_se2 = `var'_se^2</span></span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>The script first computes the overall race statistics (replicating the race row from Table 2) and stores them in the first row of a $100 \times 13$ matrix --- sized generously to accommodate any number of industry groups.</span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>It then iterates over the unique values of <span class="in">`sic_combined`</span> (the updated SIC industry codes from the crosswalk described in Chapter 12):</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a><span class="in">levelsof sic_combined, local(sics)</span></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a><span class="in">foreach sic of local sics {</span></span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a><span class="in">    local ++ r</span></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a><span class="in">    distinct firm_id if sic_combined == `sic'</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix sumstats[`r',1] = r(ndistinct)</span></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a><span class="in">    * [compute pw, pb, dif, log_dif means and SEs, totals]</span></span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a><span class="in">    matrix sumstats[`r',13] = `sic'</span></span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>Within each industry group, the same quantities are computed: firm count, mean contact rates and their SEs, mean differences, total applications, and total jobs. Column 13 stores the numeric SIC code for later merging.</span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>After the loop, the script reshapes the matrix, drops unused rows, and retains <span class="in">`nfirm`</span>, <span class="in">`njobs`</span>, <span class="in">`napps`</span>, and <span class="in">`sic_combined`</span>. It then merges with <span class="in">`dump/formatted_sic_names.csv`</span> for human-readable industry names:</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a><span class="in">```stata</span></span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a><span class="in">insheet using dump/formatted_sic_names.csv, comma clear names</span></span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a><span class="in">merge 1:1 sic_combined using `sic_sums', nogen keep(3)</span></span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a><span class="in">outsheet using tables/tableF3.csv, comma replace</span></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>The <span class="in">`keep(3)`</span> restriction ensures that only industries present in both the name file and the firm data appear in the output. The resulting <span class="in">`tables/tableF3.csv`</span> contains 19 rows, one per industry group.</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a><span class="fu">## Executed Output --- Table 2 {#sec-table2-output}</span></span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a>The pre-computed Table 2 summarizes the full sample of 97 firms across both the race and gender analyses.</span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-table2</span></span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Table 2 — Firm sample summary statistics (pre-computed from `tables/table2.csv`)"</span></span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"tables/table2.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(f))</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="st">"Race (White vs. Black)"</span>, <span class="st">"Gender (Male vs. Female)"</span>]</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a>header <span class="op">=</span> <span class="st">"| | Firms | Maj. rate | (SE) | Min. rate | (SE) | Diff. | (SE) | Log diff. | (SE) | Avg. indiv. SE | Applications | Jobs |</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a>header <span class="op">+=</span> <span class="st">"|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a>body <span class="op">=</span> <span class="st">""</span></span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, row <span class="kw">in</span> <span class="bu">enumerate</span>(rows):</span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a>    vals <span class="op">=</span> [</span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a>        labels[i],</span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'nfirm'</span>])<span class="sc">:.0f}</span><span class="ss">"</span>,</span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'pw'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'pw_se'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'pb'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'pb_se'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'dif'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'dif_se'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'log_dif'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'log_dif_se'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'avg_log_dif_se'</span>])<span class="sc">:.4f}</span><span class="ss">"</span>,</span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'napps'</span>])<span class="sc">:,.0f}</span><span class="ss">"</span>,</span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">float</span>(row[<span class="st">'njobs'</span>])<span class="sc">:,.0f}</span><span class="ss">"</span>,</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>    body <span class="op">+=</span> <span class="st">"| "</span> <span class="op">+</span> <span class="st">" | "</span>.join(vals) <span class="op">+</span> <span class="st">" |</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a>Markdown(header <span class="op">+</span> body)</span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1"></a>The underlying data for Table 2 are displayed below in browsable form.</span>
+<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a>table2 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"tables/table2.csv"</span>)</span>
+<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">paged_table</span>(table2)</span>
+<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>Key observations from Table 2:</span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Race analysis.** The 97 firms exhibit a mean White contact rate of 0.256 and a mean Black contact rate of 0.236, yielding a mean simple difference of approximately 0.020 and a mean log difference of 0.095. The SE of the mean log difference (0.013) is small enough that the average racial gap is statistically distinguishable from zero.</span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Gender analysis.** The same 97 firms show a mean Male contact rate of 0.244 and a mean Female contact rate of 0.248, with a mean log difference of --0.006. The SE of the mean log difference (0.020) is larger than the point estimate, indicating that the average gender gap is statistically indistinguishable from zero.</span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Scale.** The 97-firm estimation sample covers **78,910** applications sent to **10,453** distinct jobs. (The full experimental dataset in <span class="in">`data/data.dta`</span> has 83,643 applications across 108 firms and 11,114 jobs; the 11 firms with callback rates below 3% or fewer than 40 sampled jobs are excluded from estimation, removing 4,733 applications.)</span>
+<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Individual precision.** The average individual SE for the log difference is 0.104 (race) and 0.170 (gender), far larger than the respective mean log differences. Individual firm estimates are noisy even though the aggregate is precisely estimated --- motivating the deconvolution in Part 5.</span>
+<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a><span class="fu">## Executed Output --- Table F3 {#sec-tablef3-output}</span></span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a>Table F3 disaggregates the race analysis across 19 industry groups defined by the updated SIC codes.</span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-tableF3</span></span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Table F3 — Industry summary statistics (pre-computed from `tables/tableF3.csv`)"</span></span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"tables/tableF3.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(f))</span>
+<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a>header <span class="op">=</span> <span class="st">"| SIC | Industry | Firms | Applications | Jobs |</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a>header <span class="op">+=</span> <span class="st">"|---:|---|---:|---:|---:|</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a>body <span class="op">=</span> <span class="st">""</span></span>
+<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row <span class="kw">in</span> rows:</span>
+<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a>    vals <span class="op">=</span> [</span>
+<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"sic_combined"</span>],</span>
+<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"sic_name"</span>],</span>
+<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"nfirm"</span>],</span>
+<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(row[<span class="st">'napps'</span>])<span class="sc">:,}</span><span class="ss">"</span>,</span>
+<span id="cb9-193"><a href="#cb9-193" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(row[<span class="st">'njobs'</span>])<span class="sc">:,}</span><span class="ss">"</span>,</span>
+<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a>    body <span class="op">+=</span> <span class="st">"| "</span> <span class="op">+</span> <span class="st">" | "</span>.join(vals) <span class="op">+</span> <span class="st">" |</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a><span class="co"># Totals</span></span>
+<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a>total_firms <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(row[<span class="st">"nfirm"</span>]) <span class="cf">for</span> row <span class="kw">in</span> rows)</span>
+<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a>total_apps <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(row[<span class="st">"napps"</span>]) <span class="cf">for</span> row <span class="kw">in</span> rows)</span>
+<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a>total_jobs <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">int</span>(row[<span class="st">"njobs"</span>]) <span class="cf">for</span> row <span class="kw">in</span> rows)</span>
+<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a>body <span class="op">+=</span> <span class="ss">f"| | **Total** | **</span><span class="sc">{</span>total_firms<span class="sc">}</span><span class="ss">** | **</span><span class="sc">{</span>total_apps<span class="sc">:,}</span><span class="ss">** | **</span><span class="sc">{</span>total_jobs<span class="sc">:,}</span><span class="ss">** |</span><span class="ch">\n</span><span class="ss">"</span></span>
+<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a>Markdown(header <span class="op">+</span> body)</span>
+<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-205"><a href="#cb9-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-206"><a href="#cb9-206" aria-hidden="true" tabindex="-1"></a>The underlying data for Table F3 are displayed below in browsable form, including industry names and firm counts for each SIC group.</span>
+<span id="cb9-207"><a href="#cb9-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-210"><a href="#cb9-210" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-211"><a href="#cb9-211" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-212"><a href="#cb9-212" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb9-213"><a href="#cb9-213" aria-hidden="true" tabindex="-1"></a>tableF3 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"tables/tableF3.csv"</span>)</span>
+<span id="cb9-214"><a href="#cb9-214" aria-hidden="true" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">paged_table</span>(tableF3)</span>
+<span id="cb9-215"><a href="#cb9-215" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-216"><a href="#cb9-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-217"><a href="#cb9-217" aria-hidden="true" tabindex="-1"></a>The 19 industry groups vary considerably in size. General merchandise (SIC 53) leads with 12 firms, followed by auto dealers/services (SIC 55) with 9 and wholesale trade (SIC 50) with 8. Several industries contribute only 3 firms each. This variation matters for the industry effects deconvolution model (Chapter 18), where industries with more firms provide stronger identification of the industry component.</span>
+<span id="cb9-218"><a href="#cb9-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-219"><a href="#cb9-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-220"><a href="#cb9-220" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification {#sec-sumstats-verification}</span></span>
+<span id="cb9-221"><a href="#cb9-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-222"><a href="#cb9-222" aria-hidden="true" tabindex="-1"></a>The pre-computed Table 2 values can be compared against the published paper.</span>
+<span id="cb9-223"><a href="#cb9-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-226"><a href="#cb9-226" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-227"><a href="#cb9-227" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-228"><a href="#cb9-228" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"tables/table2.csv"</span>) <span class="im">as</span> f:</span>
+<span id="cb9-229"><a href="#cb9-229" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(f))</span>
+<span id="cb9-230"><a href="#cb9-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a>race <span class="op">=</span> rows[<span class="dv">0</span>]</span>
+<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a>gender <span class="op">=</span> rows[<span class="dv">1</span>]</span>
+<span id="cb9-233"><a href="#cb9-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-234"><a href="#cb9-234" aria-hidden="true" tabindex="-1"></a>checks <span class="op">=</span> [</span>
+<span id="cb9-235"><a href="#cb9-235" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Number of firms (race)"</span>, <span class="bu">float</span>(race[<span class="st">"nfirm"</span>]), <span class="dv">97</span>),</span>
+<span id="cb9-236"><a href="#cb9-236" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Number of firms (gender)"</span>, <span class="bu">float</span>(gender[<span class="st">"nfirm"</span>]), <span class="dv">97</span>),</span>
+<span id="cb9-237"><a href="#cb9-237" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Mean White contact rate"</span>, <span class="bu">float</span>(race[<span class="st">"pw"</span>]), <span class="fl">0.256</span>),</span>
+<span id="cb9-238"><a href="#cb9-238" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Mean Black contact rate"</span>, <span class="bu">float</span>(race[<span class="st">"pb"</span>]), <span class="fl">0.236</span>),</span>
+<span id="cb9-239"><a href="#cb9-239" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Mean log diff (race)"</span>, <span class="bu">float</span>(race[<span class="st">"log_dif"</span>]), <span class="fl">0.096</span>),</span>
+<span id="cb9-240"><a href="#cb9-240" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Mean log diff (gender)"</span>, <span class="bu">float</span>(gender[<span class="st">"log_dif"</span>]), <span class="op">-</span><span class="fl">0.006</span>),</span>
+<span id="cb9-241"><a href="#cb9-241" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb9-242"><a href="#cb9-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-243"><a href="#cb9-243" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Verification against published Table 2 (Section 5.1):"</span>)</span>
+<span id="cb9-244"><a href="#cb9-244" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Check'</span><span class="sc">:&lt;35}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Computed'</span><span class="sc">:&gt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Published'</span><span class="sc">:&gt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Match'</span><span class="sc">:&gt;8}</span><span class="ss">"</span>)</span>
+<span id="cb9-245"><a href="#cb9-245" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">67</span>)</span>
+<span id="cb9-246"><a href="#cb9-246" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, computed, published <span class="kw">in</span> checks:</span>
+<span id="cb9-247"><a href="#cb9-247" aria-hidden="true" tabindex="-1"></a>    match <span class="op">=</span> <span class="st">"OK"</span> <span class="cf">if</span> <span class="bu">abs</span>(computed <span class="op">-</span> published) <span class="op">&lt;</span> <span class="fl">0.002</span> <span class="cf">else</span> <span class="st">"CHECK"</span></span>
+<span id="cb9-248"><a href="#cb9-248" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:&lt;35}</span><span class="ss"> </span><span class="sc">{</span>computed<span class="sc">:&gt;10.4f}</span><span class="ss"> </span><span class="sc">{</span>published<span class="sc">:&gt;10.3f}</span><span class="ss"> </span><span class="sc">{</span>match<span class="sc">:&gt;8}</span><span class="ss">"</span>)</span>
+<span id="cb9-249"><a href="#cb9-249" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-250"><a href="#cb9-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-251"><a href="#cb9-251" aria-hidden="true" tabindex="-1"></a>All values match the published Table 2 in Section 5.1 of @KRW2024 to at least three significant figures. Minor differences in the last decimal place reflect rounding in the published text versus full-precision values in the CSV.</span>
+<span id="cb9-252"><a href="#cb9-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-253"><a href="#cb9-253" aria-hidden="true" tabindex="-1"></a>Two additional consistency checks:</span>
+<span id="cb9-254"><a href="#cb9-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-255"><a href="#cb9-255" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Firm count consistency.** Both the race and gender rows report 97 firms, matching the output of <span class="in">`generate_estimates.do`</span> (Chapter 12). This is expected because the same sample filters are applied to both analyses.</span>
+<span id="cb9-256"><a href="#cb9-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-257"><a href="#cb9-257" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Industry decomposition.** The 19 industry groups in Table F3 account for all 97 firms (the sum of <span class="in">`nfirm`</span> across industries equals 97), confirming that every firm is assigned to exactly one industry.</span>
+<span id="cb9-258"><a href="#cb9-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-259"><a href="#cb9-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-260"><a href="#cb9-260" aria-hidden="true" tabindex="-1"></a><span class="fu">## Summary {#sec-sumstats-summary}</span></span>
+<span id="cb9-261"><a href="#cb9-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-262"><a href="#cb9-262" aria-hidden="true" tabindex="-1"></a>This chapter documented <span class="in">`sumstats.do`</span>, a short script that distills the firm-level estimates from Chapter 12 into two summary tables. Three findings from these tables set the stage for the remainder of the firm-level analysis:</span>
+<span id="cb9-263"><a href="#cb9-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-264"><a href="#cb9-264" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**A modest but statistically significant racial contact gap.** The average log contact penalty of approximately 0.095 indicates that White applicants are contacted at a rate roughly 10% higher than Black applicants on a log scale. The SE of the mean (0.013) confirms this aggregate gap is precisely estimated.</span>
+<span id="cb9-265"><a href="#cb9-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-266"><a href="#cb9-266" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**A negligible average gender gap.** The mean log difference of --0.006 with an SE of 0.020 shows no systematic directional bias by gender across the 97 firms on average. This does not rule out firm-level heterogeneity, which the deconvolution model will investigate.</span>
+<span id="cb9-267"><a href="#cb9-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-268"><a href="#cb9-268" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Substantial industry variation in sample composition.** Table F3 reveals that the 97 firms span 19 industries with firm counts ranging from 3 to 12, setting up the industry effects analysis in Chapter 18.</span>
+<span id="cb9-269"><a href="#cb9-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-270"><a href="#cb9-270" aria-hidden="true" tabindex="-1"></a>The summary statistics confirm that the data are ready for the deconvolution analysis in Part 5. The next chapter (@sec-precision-dependence) examines an important methodological concern --- whether the estimated discrimination levels are correlated with the precision of their estimates --- before proceeding to the deconvolution itself.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
