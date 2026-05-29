@@ -1,0 +1,184 @@
+---
+title: "Prior Estimation for Names"
+---
+
+## Overview {#sec-names-deconvolution}
+
+This chapter documents the deconvolution step of the names pipeline: estimating the prior distribution of true name-specific contact rates from noisy estimates. The deconvolution takes the 76 variance-stabilized estimates produced by Chapter 7 and recovers the mixing distribution $G$ that generated them. This distribution is the foundation for all subsequent posterior shrinkage and grading.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/results_names.py` (lines 14--35) |
+| Also calls | `code/npmle_names.R` (NPMLE validation) |
+| Input | `data/theta_names_estimates.csv` (76 rows) |
+| Outputs | `dump/names_decon.csv` (prior density), `dump/npmle_info_names.csv`, Figure 1 |
+| Paper section | Section 4.1 of @KRW2024 |
+| Execution status | `generated-from-precomputed` --- the deconvolution outputs are pre-cached; the companion reproduces downstream results from the saved CSV files |
+
+: Script metadata for the deconvolution portion of `results_names.py` {#tbl-names-decon-meta}
+
+
+## Theoretical Context --- Deconvolution {#sec-deconv-theory}
+
+The deconvolution problem is central to the empirical Bayes framework. A detailed theoretical treatment appears in Chapter 16; here we provide a brief recap oriented toward the names application.
+
+Each of the 76 names has a true (latent) contact rate on the transformed scale, $\theta_i$. What we observe is:
+
+$$
+\hat{\theta}_i = \theta_i + \varepsilon_i, \qquad \varepsilon_i \sim N(0, s_i^2)
+$$ {#eq-convolution}
+
+where $s_i$ is the known standard error from the delta-method calculation in Chapter 7. The true values $\theta_i$ are themselves draws from an unknown mixing distribution $G$:
+
+$$
+\theta_i \sim G
+$$
+
+The marginal density of the observed $\hat{\theta}_i$ is therefore a convolution:
+
+$$
+f(\hat{\theta}) = \int \phi\!\left(\frac{\hat{\theta} - \theta}{s}\right) \frac{1}{s}\, dG(\theta)
+$$
+
+where $\phi$ is the standard normal density. The goal of deconvolution is to estimate $G$ from the observed pairs $(\hat{\theta}_i, s_i)$.
+
+The method used here is **log-spline deconvolution** following @Efron2016. The density $g(\theta)$ of the mixing distribution is modeled as an exponential family:
+
+$$
+g(\theta; \alpha) = \exp\!\left(\sum_{k=1}^{K} \alpha_k B_k(\theta) - A(\alpha)\right)
+$$
+
+where $B_k(\theta)$ are natural spline basis functions and $A(\alpha)$ is the normalizing constant. The spline coefficients $\alpha$ are estimated by penalized maximum likelihood, with the penalty encouraging smoothness of $g$.
+
+::: {.callout-important}
+### Why deconvolution matters for names
+The prior $G$ captures the population distribution of name-specific contact rates. For the names experiment, it should---and does---reveal a **bimodal structure**: two clusters of contact rates corresponding to distinctively Black and distinctively White names. This bimodality is the statistical signature of racial discrimination in callbacks. Without deconvolution, we could only see the noisy individual estimates; the prior reveals the underlying population pattern that drives the report card.
+:::
+
+
+## Code Walkthrough --- `results_names.py` (Deconvolution) {#sec-code-walkthrough}
+
+This section annotates lines 14--35 of `results_names.py`, which perform the deconvolution and export results for downstream use.
+
+### Lines 14--15: Load data {#sec-load-data}
+
+```python
+data = pd.read_csv('data/theta_names_estimates.csv')
+```
+
+This reads the 76-row CSV produced by the Stata script in Chapter 7. Each row contains the variance-stabilized estimate `vst` ($= \sin^{-1}(\sqrt{\hat{p}})$) and its delta-method standard error `vst_se`, along with name metadata (race, gender, first name string).
+
+### Lines 18--22: Initialize prior estimator {#sec-init-prior}
+
+```python
+thetas = data.vst.values       # arcsine-sqrt transformed estimates
+s = data.vst_se.values         # transformed standard errors
+G = ddist.prior_estimate(
+    thetas, s,
+    transform=lambda x: np.power(np.sin(x), 2)
+)
+```
+
+The `prior_estimate` constructor from the `drrank` package takes three arguments:
+
+1. **`thetas`**: the vector of 76 transformed estimates $\hat{\theta}_i$.
+2. **`s`**: the vector of 76 standard errors $s_i$.
+3. **`transform`**: a function that maps from the transformed scale back to the probability scale.
+
+A naming subtlety deserves emphasis. The argument is called `transform`, but it is the *inverse* transform: $\sin^2(\theta) = p$. Internally, `prior_estimate` stores this as `inv_transform` and applies it when converting posterior means from the arcsine scale back to contact probabilities. The forward transform (arcsine square root) was already applied in the Stata step.
+
+### Line 25: Estimate prior {#sec-estimate-prior}
+
+```python
+G.estimate_prior(supp_points=5000, spline_order=5, seed=123)
+```
+
+This single call performs the full log-spline deconvolution. The three arguments control the estimation:
+
+- **`supp_points=5000`**: the support of the prior is discretized onto a grid of 5,000 equally spaced points spanning $[\min(\hat{\theta}), \max(\hat{\theta})]$. The density $g$ is evaluated at each grid point.
+- **`spline_order=5`**: the `spline_order` argument sets the number of **degrees of freedom** of the natural-spline basis used to parameterize $\log g(\theta)$ to 5 (not the polynomial order of the piece segments). Internally this maps to `patsy.ns(..., df=5)`, which gives a natural cubic spline with 5 basis columns after accounting for boundary conditions. Larger values permit more flexible density shapes at the cost of additional roughness penalization.
+- **`seed=123`**: the random seed for initializing the spline coefficients before optimization.
+
+Internally, `estimate_prior` performs several substeps:
+
+1. **Construct the convolution matrix $P$**: each entry $P_{ij} = \phi((\hat{\theta}_i - \theta_j) / s_i) / s_i$ gives the likelihood of observing $\hat{\theta}_i$ if the true value were the $j$th support point $\theta_j$.
+2. **Select the penalty parameter $c$**: the `minimgap()` routine chooses $c$ to balance fit and smoothness.
+3. **Maximize penalized likelihood**: the objective $\sum_i \log f(\hat{\theta}_i; \alpha) - c \cdot \text{penalty}(\alpha)$ is maximized over the spline coefficients $\alpha$.
+
+The result is a smooth density $\hat{g}(\theta)$ evaluated on the 5,000-point grid.
+
+### Lines 28--30: Save deconvolution output {#sec-save-decon}
+
+```python
+support = G.supp_theta
+dens = G.prior_g['g_theta']
+pd.DataFrame({'x': support, 'y': dens}).to_csv(
+    'dump/names_decon.csv', index=False
+)
+```
+
+The estimated prior density is exported as a two-column CSV: `x` contains the 5,000 support points on the arcsine scale, and `y` contains the corresponding density values $\hat{g}(\theta)$. This file is used by downstream plotting scripts and by the posterior computation in Chapter 9.
+
+### Lines 33--35: NPMLE validation {#sec-npmle-call}
+
+```python
+data[['vst', 'vst_se', 'njobs']].to_csv(
+    'dump/npmle_info_names.csv', index=False
+)
+ans = subprocess.call(
+    'R CMD BATCH --no-save code/npmle_names.R logs/npmle_names.Rout',
+    shell=True
+)
+```
+
+This block performs two operations. First, it exports the three columns needed by the R validation script: the transformed estimates, their standard errors, and the number of jobs per name. Second, it invokes `npmle_names.R` as a subprocess. The R script computes an independent nonparametric maximum likelihood estimate (NPMLE) of $G$ using the `REBayes` package. The subprocess writes its output to `logs/npmle_names.Rout` for inspection.
+
+
+## Figure 1 --- Deconvolution Results {#sec-figure1}
+
+Figure 1 of @KRW2024 visualizes the deconvolution output. The figure is generated by the Stata plotting script `plot_densities_names.do`, not by `results_names.py` itself. We display the pre-computed panels below.
+
+![Histogram of variance-stabilized contact rate estimates with log-spline deconvolution density overlay. The smooth curve is the estimated prior $\hat{g}(\theta)$. The bimodal shape---with modes near the Black-name and White-name average contact rates---is clearly visible.](figures/figure1a.png){#fig-figure1a}
+
+![NPMLE comparison. The vertical bars show the discrete mass points of the Kiefer-Wolfowitz NPMLE estimate. Their locations and heights align closely with the log-spline density, validating the deconvolution.](figures/figure1b.png){#fig-figure1b}
+
+::: {.callout-important}
+### The bimodal prior
+The most striking feature of @fig-figure1a is the bimodal density. The two modes correspond to the two clusters of names: distinctively Black names (lower contact rates) and distinctively White names (higher contact rates). This is the statistical manifestation of the racial callback gap documented in Table 1 (@tbl-table1). The deconvolution separates signal from noise, revealing that the population distribution of true contact rates has two distinct peaks rather than a single spread-out distribution.
+:::
+
+
+## NPMLE Comparison {#sec-npmle}
+
+The NPMLE provides an independent, fully nonparametric estimate of the mixing distribution $G$. Unlike the log-spline approach, which parameterizes $g$ as a smooth exponential family, the NPMLE places no smoothness constraints on $G$. It instead solves for a discrete distribution---a finite set of mass points and weights---that maximizes the marginal likelihood:
+
+$$
+\hat{G}_{\text{NPMLE}} = \arg\max_{G} \sum_{i=1}^{n} \log \int \phi\!\left(\frac{\hat{\theta}_i - \theta}{s_i}\right) \frac{1}{s_i}\, dG(\theta)
+$$
+
+The optimization is convex and solved via the Kiefer-Wolfowitz approach implemented in R's `REBayes` package [@KoenkerMizera2014], which relies on the Mosek convex optimization solver.
+
+::: {.callout-note}
+### NPMLE implementation details
+The R script `npmle_names.R` calls `REBayes::GLmix()` to compute the NPMLE. The output consists of two files:
+
+- `dump/npmle_names.csv`: the density evaluated on a grid (for plotting).
+- `dump/npmle_supp_names.csv`: the discrete support points and weights of the NPMLE solution.
+
+The NPMLE typically places mass on a small number of atoms (often 2--5 for this dataset), reflecting the discrete clustering of name contact rates. The locations of these atoms and the smooth log-spline modes should---and do---align closely, as visible in @fig-figure1b.
+:::
+
+The agreement between the two methods is a valuable robustness check. The log-spline estimate is smooth by construction, which aids in posterior computation (Chapter 9) because it provides a continuous density for Bayesian updating. The NPMLE, being fully nonparametric, confirms that the smoothness assumption of the log-spline model does not distort the shape of $G$ in any meaningful way. Both methods identify the same bimodal structure and place the modes at nearly the same locations.
+
+
+## Summary {#sec-names-deconvolution-summary}
+
+This chapter documented the deconvolution step that estimates the prior distribution of true name-specific contact rates. Four points deserve emphasis:
+
+1. **Log-spline deconvolution recovers the mixing distribution.** Starting from 76 noisy estimates, the method recovers a smooth density $\hat{g}(\theta)$ on the arcsine scale. The 5,000-point discretization and 5-degrees-of-freedom natural spline basis provide sufficient flexibility to capture the shape of the prior.
+
+2. **The prior is bimodal.** The two modes correspond to distinctively Black and distinctively White names, reflecting the racial callback gap. This bimodal structure is the central empirical finding visualized in Figure 1 of @KRW2024.
+
+3. **NPMLE validation confirms the result.** An independent, fully nonparametric estimate of $G$ computed via R's `REBayes` package agrees closely with the log-spline density, confirming that the smoothness assumption does not distort the estimated prior.
+
+4. **The estimated prior feeds into posterior computation.** The density stored in `dump/names_decon.csv` is the key input to Chapter 9, where Bayesian updating produces posterior means and the report card grades are assigned. The quality of the prior directly determines the quality of the shrinkage estimates.

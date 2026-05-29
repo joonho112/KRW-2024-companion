@@ -1,0 +1,216 @@
+---
+title: "Grading Names"
+---
+
+## Overview {#sec-names-grading}
+
+This chapter documents the grading portion of the names pipeline: posterior computation, pairwise probability matrix construction, grade optimization, and the generation of Figures 2--3 of @KRW2024. Where Chapter 8 estimated the prior distribution $\hat{g}(\theta)$, this chapter uses that prior to compute posterior means, build the pairwise comparison matrix $\Pi$, and solve the integer linear program (ILP) that assigns optimal grades to names.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/results_names.py` (lines 38--198) |
+| Inputs | Prior density from Chapter 8; `data/theta_names_estimates.csv` |
+| Outputs | `dump/ranking_names.csv`, Figures 2a, 2b, 2c, 3 |
+| Paper section | Section 4.2 of @KRW2024 |
+| Execution status | `generated-from-precomputed` --- figures and ranking CSV are pre-cached; the companion displays them from the saved outputs |
+
+: Script metadata for the grading portion of `results_names.py` {#tbl-names-grading-meta}
+
+
+## Posterior Computation (Lines 38--42) {#sec-posterior-computation}
+
+After estimating the prior in Chapter 8, the next step is Bayesian updating: combining each name's noisy estimate $\hat{\theta}_i$ with the prior $\hat{g}$ to produce posterior means and credible intervals.
+
+```python
+G.compute_posteriors(alpha=.05, g_theta=None)
+posts = G.posterior_df
+posts['obs_idx'] = posts.index + 1
+```
+
+The `compute_posteriors` method performs three operations for each of the 76 names:
+
+1. **Posterior density.** For name $i$, the posterior density over the true parameter $\theta_i$ is proportional to the product of the likelihood and the prior:
+$$
+g(\theta_i \mid \hat{\theta}_i) \propto \phi\!\left(\frac{\hat{\theta}_i - \theta_i}{s_i}\right) \cdot \hat{g}(\theta_i)
+$$
+This is evaluated on the 5,000-point support grid from Chapter 8.
+
+2. **Posterior mean.** The posterior mean $E[\theta_i \mid \hat{\theta}_i]$ is a shrinkage estimate---names with extreme estimates are pulled toward the center of $\hat{g}$, and names with large standard errors are shrunk more aggressively.
+
+3. **Credible intervals.** Setting `alpha=0.05` produces 95% credible intervals by finding the 2.5th and 97.5th percentiles of the posterior distribution. On the probability scale, these are obtained by applying the inverse transform $\sin^2(\cdot)$ to the interval endpoints.
+
+The argument `g_theta=None` tells the method to use the prior estimated in the previous step (stored internally in the `G` object). The resulting DataFrame `posts` contains one row per name with the posterior mean, credible interval bounds, and the original estimate. The `obs_idx` column adds a 1-based index for downstream plotting.
+
+::: {.callout-note}
+### Shrinkage on the arcsine scale
+All posterior computation occurs on the variance-stabilized (arcsine square root) scale, where the normal likelihood approximation is most accurate. The `inv_transform` function $\sin^2(\cdot)$ converts posterior quantities back to the probability scale for interpretation. This back-transformation is nonlinear, so posterior means on the probability scale differ slightly from $\sin^2$ of the posterior mean on the arcsine scale. The `drrank` package handles this correctly by integrating $\sin^2(\theta) \cdot g(\theta \mid \hat{\theta})$ over the posterior.
+:::
+
+
+## Pairwise Probability Matrix (Lines 44--48) {#sec-pairwise-matrix}
+
+The pairwise probability matrix $\Pi$ is the foundation of the grading procedure. Each entry $\pi_{ij}$ gives the posterior probability that name $i$ has a higher true contact rate than name $j$:
+
+$$
+\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})
+$$
+
+```python
+pis = G.compute_pis(g_theta=None, ncores=-1, power=0)
+pis.T[np.triu_indices(pis.shape[0], 1)] = 1 - pis[np.triu_indices(pis.shape[0], 1)]
+np.fill_diagonal(pis, 0.5)
+```
+
+The `compute_pis` method computes all $76 \times 76 = 5{,}776$ pairwise probabilities (the full $F \times F$ matrix; an early-return shortcut in the source is gated by a `0 == 1` condition and never executes). Three arguments control the computation:
+
+- **`g_theta=None`**: uses the internally stored prior, as above.
+- **`ncores=-1`**: parallelizes across all available CPU cores for speed. The computation involves numerical integration for each pair, so parallelization matters even at $n = 76$.
+- **`power=0`**: the **binary (indicator) ordering probability**, $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$. This is the baseline used for the names application. Setting `power=1` instead returns an *absolute-gap–weighted* expectation, $E[(\theta_i - \theta_j)_+ \mid \text{data}]$, and `power=2` returns a *square-weighted* version, $E[(\theta_i - \theta_j)_+^2 \mid \text{data}]$. The square-weighted variant is explored in Chapter 25.
+
+After `compute_pis` returns the full matrix, the two lines following it in `results_names.py` post-process $\Pi$ to enforce two structural constraints:
+
+1. **Antisymmetry**: the upper triangle is overwritten with $1 - \pi_{ij}$ taken from the lower triangle, ensuring $\pi_{ij} + \pi_{ji} = 1$ exactly (eliminating any residual numerical asymmetry from the parallel integration).
+2. **Self-comparison**: the diagonal is set to 0.5, reflecting that a name is equally likely to rank above or below itself.
+
+::: {.callout-important}
+### The $\Pi$ matrix encodes all ranking uncertainty
+The matrix $\Pi$ fully summarizes what the data say about the relative ordering of names. A value $\pi_{ij}$ near 1 means the data strongly support name $i$ having a higher contact rate than name $j$. A value near 0.5 means the two names are statistically indistinguishable. The entire grading procedure downstream---the ILP, the discordance rate, the Pareto frontier---operates solely through $\Pi$. No other features of the posterior distributions are used.
+:::
+
+
+## Grade Assignment (Lines 50--75) {#sec-grade-assignment}
+
+The grade assignment step solves the central optimization problem of the report card methodology. For each value of the tuning parameter $\lambda$, the ILP minimizes the Bayes-risk objective introduced in Chapter 3 (see @eq-bayes-risk):
+
+$$
+R(d; \lambda) \;=\; (1 - \lambda)\,\text{DR}(d) \;-\; \lambda\,\bar{\tau}(d),
+$$
+
+where $\text{DR}(d)$ is the expected discordance rate of the grade assignment $d$ and $\bar{\tau}(d)$ is its expected Kendall-$\tau$ concordance with the (unknown) true ranking. Higher $\lambda$ shifts the objective away from reliability and toward informativeness. In the archive implementation, this objective is assembled inside `fit()` (`drrank.py`, lines 112--119) by calling two helpers from `drrank_loss.py`: `dp(i_j, Pij, Dij)` computes the discordance-rate contribution of each candidate grade configuration, and `tau(i_j, Pij, Dij)` computes the concordance contribution. The optimizer then minimizes `(1-lamb)*dp(...) - lamb*tau(...)` over feasible grade vectors, which is exactly the Bayes-risk decomposition above.
+
+```python
+orig_ranking = fit_multiple(
+    pis,
+    list(np.arange(0, 1, 0.01)) + [1],
+    ncores=-1
+)
+```
+
+The `fit_multiple` function solves the ILP for 101 values of $\lambda$: 0.00, 0.01, 0.02, ..., 0.99, 1.00. For each $\lambda$, it calls `fit()` and merges the resulting per-$\lambda$ grade column into a single wide DataFrame keyed by `obs_idx`; see `drrank.py:268-288` for the actual implementation. The returned DataFrame contains **only** these grade columns (one per $\lambda$, plus the row identifier), not the loss components or any per-$\lambda$ diagnostic. Setting `ncores=-1` parallelizes the per-$\lambda$ solves across CPU cores.
+
+### Helping stuck solutions (Lines 61--64) {#sec-stuck-solutions}
+
+```python
+tmp = fit(pis, lamb=.3099)
+ranking['grades_lamb0.31'] = tmp['grades_lamb0.3099']
+```
+
+The ILP solver occasionally gets stuck at suboptimal configurations for certain round $\lambda$ values. This block re-solves at $\lambda = 0.3099$ and $\lambda = 0.2299$---slightly perturbed from 0.31 and 0.23---and overwrites the corresponding columns in the results. The perturbation nudges the optimizer past the problematic configuration without changing the solution meaningfully, since the loss surface is nearly flat in these regions.
+
+### Additional ranking benchmarks (Lines 66--75) {#sec-benchmarks}
+
+The script also computes several comparison benchmarks stored alongside the grade assignments:
+
+- **$\hat{\theta}$ ranks**: ranks based on the raw (unshrunk) estimates.
+- **Posterior mean ranks**: ranks based on the posterior means.
+- **Deciles and quartiles**: coarsened versions of the posterior mean ranks.
+- **Linear shrinkage ranks**: ranks from the James-Stein-style linear shrinkage estimator.
+
+These benchmarks serve as comparison points on the information-reliability frontier (Figure 2c), demonstrating that the optimized grades dominate naive ranking alternatives.
+
+
+## Figure 2a --- Posterior Probability Heatmap {#sec-figure2a}
+
+![Heatmap of the $76 \times 76$ pairwise probability matrix $\Pi$, with names sorted by their grade assignments. The block-diagonal structure reveals groups of names that are statistically indistinguishable from each other ($\pi_{ij} \approx 0.5$, displayed as intermediate shading) while being clearly separable from names in other groups ($\pi_{ij}$ near 0 or 1, displayed as dark or light shading).](figures/figure2a.png){#fig-figure2a}
+
+The heatmap in @fig-figure2a is the visual representation of the $\Pi$ matrix after sorting names by their assigned grades. Several features are notable:
+
+- **Block structure**: names within the same grade form blocks along the diagonal where $\pi_{ij} \approx 0.5$. This is exactly the expected pattern---names assigned the same grade are those the data cannot reliably distinguish.
+- **Off-diagonal contrast**: entries far from the diagonal approach 0 or 1, indicating high confidence in the relative ordering of names in different grades.
+- **Grade boundaries**: the sharp transitions between blocks correspond to the grade boundaries identified by the ILP.
+
+
+## Figure 2b --- Discordance Rate vs $\lambda$ {#sec-figure2b}
+
+![The discordance rate (DR) as a function of the tuning parameter $\lambda$. Each point is labeled with the number of distinct grades at that $\lambda$ value. At $\lambda = 0.25$ (the baseline), only 2 grades are assigned and the DR is very low. As $\lambda$ increases, the optimizer creates more grades to avoid the tie penalty, but the DR rises because finer distinctions introduce more ranking errors.](figures/figure2b.png){#fig-figure2b}
+
+@fig-figure2b traces the discordance rate across the full range of $\lambda$ values. The x-axis runs from 0 to 1, and the y-axis shows the DR. Numeric annotations indicate how many distinct grades the optimizer assigns at each $\lambda$.
+
+The key insight is the trade-off between informativeness and reliability. Because $R(d;\lambda) = (1-\lambda)\,\text{DR}(d) - \lambda\,\bar{\tau}(d)$, raising $\lambda$ makes the tie penalty bite harder relative to the discordance penalty, so the optimizer splits names into **more** distinct grades as $\lambda$ grows:
+
+- **$\lambda = 0$** (left): all 76 names collapse into a single grade (1 grade), DR $= 0$, but no information is conveyed.
+- **$\lambda = 0.25$** (baseline): 2 grades, very low DR. This is the operating point chosen by @KRW2024.
+- **$\lambda = 0.5$**: 4 grades — the objective now values concordance enough to create finer distinctions.
+- **$\lambda = 1$** (right): 76 grades — a full strict ranking with maximum DR. The ranking is maximally informative but unreliable.
+
+::: {.callout-note}
+### Why $\lambda = 0.25$?
+The baseline value $\lambda = 0.25$ is not arbitrary. It corresponds to the break-even point where the cost of a tie equals the cost of a discordant pair when both errors are equally likely. At this value, the names application yields exactly 2 grades — a natural partition that, as discussed in @sec-demographics, is strongly (though not perfectly) aligned with the racial structure of the experiment.
+:::
+
+
+## Figure 2c --- Information-Reliability Frontier {#sec-figure2c}
+
+![The information-reliability (Pareto) frontier. The x-axis is $1 - \text{DR}$ (reliability) and the y-axis is $\bar{\tau}$ (mean Kendall rank correlation, measuring informativeness). As $\lambda$ varies, the optimal grades trace out the frontier. Comparison benchmarks---raw $\hat{\theta}$ ranks, posterior mean ranks, deciles, quartiles, and linear shrinkage ranks---are plotted as individual points. The red circle marks the baseline $\lambda = 0.25$.](figures/figure2c.png){#fig-figure2c}
+
+@fig-figure2c is the central methodological figure for the names application. It plots the information-reliability (Pareto) frontier of optimal grade assignments, with reliability ($1 - \text{DR}$) on the x-axis and informativeness ($\bar{\tau}$, the mean Kendall rank correlation between grades and the posterior Condorcet ranking) on the y-axis.
+
+The frontier reveals several important findings:
+
+1. **Optimal grades dominate naive methods.** Every point on the frontier lies above or to the right of the comparison benchmarks, confirming that the ILP-based grades achieve a better trade-off than ad hoc alternatives.
+2. **The posterior mean rank is not on the frontier.** Simply ranking by posterior means is suboptimal---it achieves high informativeness but at the cost of unnecessary discordance.
+3. **Deciles and quartiles are interior.** These common reporting conventions are strictly dominated by the optimal grades at the same level of informativeness.
+4. **The $\lambda = 0.25$ solution is highly reliable.** At the baseline operating point (red circle), reliability is very high while still providing meaningful discrimination between names.
+
+
+## Figure 3 --- Posterior Means and Grade Assignments {#sec-figure3}
+
+![Posterior means and 95% credible intervals for all 76 names, sorted by Condorcet rank. The y-axis lists first names; the x-axis shows the posterior mean callback probability on the probability scale. Error bars show 95% credible intervals. Plotting symbols denote the grade assignment at $\lambda = 0.25$, which splits the names into a larger high-contact Grade 1 (mostly White) and a smaller low-contact Grade 2 (mostly Black), with some crossover between the two (see @tbl-grades-race).](figures/figure3.png){#fig-figure3}
+
+@fig-figure3, generated by the `fig_ranks()` function, provides the most direct visualization of the grading result. Each name appears as a point estimate with a 95% credible interval, and the plotting symbol indicates the assigned grade at $\lambda = 0.25$.
+
+The figure reveals:
+
+- **Two-cluster structure with crossover.** The 2-grade partition at $\lambda = 0.25$ splits the names into a larger high-contact group (Grade 1, 53 names) and a smaller low-contact group (Grade 2, 23 names). The two groups are strongly but not perfectly correlated with race: Grade 1 contains 18 Black names and Grade 2 contains 3 White names, so there is a region near the decision boundary where posterior contact rates overlap (see @tbl-grades-race in @sec-demographics for the exact cross-tab).
+- **Within-grade overlap.** Names within each grade have substantially overlapping credible intervals, confirming that finer distinctions within a grade would be unreliable.
+- **Credible interval widths.** The intervals vary across names, reflecting differences in sample sizes (number of job applications sent with each name). Names used in more applications have tighter intervals.
+
+
+## Grades and Demographics {#sec-demographics}
+
+Section 4.2--4.3 of @KRW2024 connects the statistical grade assignments to the demographic characteristics of the names. The results are striking without being absolute.
+
+At $\lambda = 0.25$, the optimizer assigns 2 grades. Grade 1 collects the names with the **higher** posterior contact rates (recall from the archive code in `drrank.py` that ranks are assigned with `ascending=False`, so Grade 1 is the top group; see the full discussion in @sec-notation-vs-csv, Chapter 4), and Grade 2 collects the names with lower posterior contact rates. Cross-tabulating the grade assignment in `dump/ranking_names.csv` against the White/Black labels in `data/theta_names_estimates.csv` gives the following breakdown:
+
+| Grade | # names | White | Black | Mean posterior $p$ (probability) | Mean posterior $\theta$ (arcsine) |
+|------:|--------:|------:|------:|---------------------------------:|----------------------------------:|
+| 1 (higher contact) | 53 | 35 | 18 | 0.244 | 0.516 |
+| 2 (lower contact)  | 23 |  3 | 20 | 0.231 | 0.501 |
+
+: Grades at $\lambda = 0.25$ cross-tabulated with name race. The "$p$ (probability)" column is computed from the `pmean_trans` column of `dump/ranking_names.csv` (despite the misleading name, this column is on the probability scale: it stores $\sin^2(\theta_i)$ where $\theta_i$ is the latent variance-stabilized parameter), and the "$\theta$ (arcsine)" column is from the `pmean` column (which is on the arcsine scale, with values clustered around $\sin^{-1}(\sqrt{0.25}) \approx 0.52$). Both are deconvolution-based posterior means produced by `results_names.py` and are **not** the raw `p` / `vst` columns of `data/theta_names_estimates.csv`. The empirical Bayes shrinkage pulls all noisy raw estimates toward the prior, so the two posterior means are close in absolute level on either scale; the meaningful separation lives in the **ordering**, not in the magnitude. Grade 1 contains the majority of the White names but also 18 Black names; Grade 2 is predominantly Black but includes 3 White names. {#tbl-grades-race}
+
+The grade assignment is therefore **strongly predictive of race but not a perfect separator**. This matches the language used in @KRW2024, which describes the two grades as "strongly" predicting race and being "extremely correlated" with it, "with little error" — *not* as producing an exact partition. The discrimination signal in the Bertrand–Mullainathan data is large enough that a purely data-driven procedure, with no knowledge of name demographics, places most Black names in the low-contact group and most White names in the high-contact group. But at the margin there are 21 names (18 Black in Grade 1, 3 White in Grade 2) whose posterior contact rates place them in the opposite cluster from what race alone would predict.
+
+::: {.callout-important}
+### Grades recover the racial structure, imperfectly
+The grading algorithm knows nothing about race — it operates solely on the posterior probabilities $\pi_{ij}$. That its 2-grade partition is so closely aligned with race confirms that race is the dominant axis of variation in callback rates. But the 21 "crossover" names are a useful reminder that the procedure is ranking names by posterior mean contact rate, not classifying them by race: within each racial category there is real variation in contact rates, and the grading ILP responds to that variation rather than to the demographic labels.
+:::
+
+By contrast, the grade assignments show no systematic relationship with the sex of the name. Both grades contain a mix of male and female names, confirming that sex-based discrimination in callbacks is not a major factor in this dataset. Increasing $\lambda$ to produce more grades does not change this pattern: the additional grade boundaries do not align with sex categories, and the correlation between grades and sex remains negligible.
+
+These demographic results serve two purposes. First, they validate the methodology by showing it recovers a known structure. Second, they provide a template for interpreting the firm-level report cards in Parts 4--6, where the demographic composition of grade groups will be examined in the same way.
+
+
+## Summary {#sec-names-grading-summary}
+
+This chapter documented the grading stage of the names pipeline, covering posterior computation through final grade assignment and visualization. Five points deserve emphasis:
+
+1. **Posterior computation produces shrinkage estimates.** Bayesian updating with the prior from Chapter 8 yields posterior means and 95% credible intervals for all 76 names. The shrinkage pulls noisy estimates toward the center of the prior, with the magnitude of shrinkage depending on each name's standard error.
+
+2. **The pairwise probability matrix encodes all ranking information.** The $76 \times 76$ matrix $\Pi$, where $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$, fully summarizes the data's information about relative ordering. The block structure visible in the heatmap (@fig-figure2a) reveals which names can and cannot be distinguished.
+
+3. **The ILP produces optimal grades for each $\lambda$.** Solving across 101 values of $\lambda$ traces out the full trade-off between informativeness and reliability. The frontier (@fig-figure2c) demonstrates that optimal grades dominate naive alternatives including raw ranks, posterior mean ranks, deciles, and quartiles.
+
+4. **At $\lambda = 0.25$, two grades suffice.** The baseline operating point assigns just 2 grades to the 76 names, achieving very high reliability. The partition is strongly --- but not perfectly --- predictive of race (the exact cross-tabulation is @tbl-grades-race above), matching the paper's own description of the two grades as "extremely correlated" with race "with little error," and confirming that racial discrimination is the dominant source of variation in callback rates.
+
+5. **The names application is a proof of concept.** With a clean experimental design, known demographic structure, and a single dominant effect (race), the names application validates the methodology before it is applied to the more complex firm-level analysis in Parts 4--6. The grading machinery developed here---posterior computation, $\Pi$ matrix, ILP optimization, Pareto frontier---carries over directly to the firm application with only changes in scale.

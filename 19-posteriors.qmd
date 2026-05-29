@@ -1,0 +1,477 @@
+---
+title: "Posterior Computation and P Matrices"
+---
+
+## Overview {#sec-posteriors-overview}
+
+This chapter documents the posterior computation stage of the discrimination report card pipeline. After the deconvolution of Chapters 17--18 recovers the prior distribution of latent discrimination parameters, the next step is to compute firm-level posterior distributions and the pairwise probability matrices that feed into the grade optimization of Chapter 21. The posteriors apply Bayes' rule to combine each firm's noisy estimate with the estimated prior, yielding shrunken point estimates and uncertainty intervals. The pairwise probability (Pi) matrices encode the posterior probability that one firm discriminates more than another --- the fundamental input to the loss function that determines optimal letter grades.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/matlab_support/get_posteriors.m` (~206 lines) |
+| Python conceptual analogue (one-level only) | `drrank_distribution.py`: `compute_posteriors()`, `compute_pis()` --- implements the same closed-form one-level posterior on a discrete support grid, but does **not** provide an implemented analogue of the two-level simulation path (see @sec-python-comparison below) |
+| Paper section | Online Appendix C of @KRW2024 |
+| Outputs | `dump/Pi_*.csv` (pairwise probability matrices), `dump/posteriors_*.csv` (posterior means, credible intervals) |
+| Execution status | `documented-not-rerun` --- Matlab, cluster computation |
+
+: Chapter metadata {#tbl-posteriors-meta}
+
+
+## Posterior Distribution (Online Appendix C) {#sec-posterior-distribution}
+
+The posterior distribution of firm $i$'s latent discrimination parameter $\theta_i$, conditional on its estimated value $\hat{\theta}_i$, its standard error $s_i$, and the estimated prior $\hat{G}$, follows from standard Bayesian updating. The measurement equation $\hat{\theta}_i \mid \theta_i \sim N(\theta_i, s_i^2)$ combined with the nonparametric prior $\theta_i \sim \hat{G}$ gives the posterior density:
+
+$$
+f(\theta_i \mid \hat{\theta}_i, s_i; \hat{G}) = \frac{\frac{1}{s_i}\phi\!\left(\frac{\hat{\theta}_i - \theta_i}{s_i}\right) \hat{g}(\theta_i)}{\int \frac{1}{s_i}\phi\!\left(\frac{\hat{\theta}_i - x}{s_i}\right) \hat{g}(x)\, dx}
+$$ {#eq-posterior}
+
+The numerator is the product of the normal likelihood and the prior density $\hat{g}$, and the denominator is the marginal likelihood that normalizes the posterior to integrate to one. Because the prior $\hat{G}$ is estimated on a discrete support grid (from the log-spline deconvolution), the integral in the denominator reduces to a finite sum, making @eq-posterior analytically tractable without simulation.
+
+The posterior mean provides the Bayes-optimal point estimate under squared-error loss:
+
+$$
+E[\theta_i \mid \hat{\theta}_i, s_i; \hat{G}] = \int \theta \cdot f(\theta \mid \hat{\theta}_i, s_i; \hat{G})\, d\theta = \sum_m \theta_m \cdot f_{\text{post}}(\theta_m)
+$$ {#eq-posterior-mean}
+
+where the sum is over the support points $\theta_m$ of the discretized prior. The posterior mean shrinks noisy estimates toward the prior mean, with the degree of shrinkage increasing for firms with larger standard errors (less precise estimates). This is the empirical Bayes analogue of the James--Stein shrinkage estimator, generalized to a nonparametric prior.
+
+
+## Pairwise Probability Matrix (Online Appendix C) {#sec-pairwise-probability}
+
+The grading problem requires comparing firms to one another. The pairwise posterior probability that firm $i$ discriminates more than firm $j$ is:
+
+$$
+\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data}; \hat{G}) = \int\!\!\int \mathbf{1}(\theta_i > \theta_j)\, f(\theta_i \mid \hat{\theta}_i)\, f(\theta_j \mid \hat{\theta}_j)\, d\theta_i\, d\theta_j
+$$ {#eq-pairwise-posterior}
+
+The independence assumption in @eq-pairwise-posterior --- that the posteriors of firms $i$ and $j$ are conditionally independent given the prior --- holds in the one-level model because the prior $\hat{G}$ is treated as known (estimated in the first stage). In the two-level model with shared industry effects, this independence breaks down for same-industry pairs, requiring special handling (see @sec-two-level-posteriors below).
+
+For the family of gap-weighted loss functions, the relevant quantity is the posterior expected pairwise gap raised to a power $p$:
+
+$$
+\mu^p_{ij} = E\!\left[\max(\theta_i - \theta_j, 0)^p \mid Y, \hat{G}\right] = \int\!\!\int \max(\theta_i - \theta_j, 0)^p\, f(\theta_i \mid \hat{\theta}_i)\, f(\theta_j \mid \hat{\theta}_j)\, d\theta_i\, d\theta_j
+$$ {#eq-weighted-loss-pi}
+
+The power $p$ indexes three distinct cases:
+
+- **$p \to 0$ (binary indicator loss).** In the limiting case $p \to 0$, $\max(\theta_i - \theta_j, 0)^p$ collapses to the indicator $\mathbf{1}(\theta_i > \theta_j)$, so $\mu^0_{ij} = \pi_{ij}$. This is the **baseline** loss used throughout Chapters 20--24: pairs are counted as misranked or not, with no weighting by the size of the gap.
+- **$p = 1$ (absolute-gap weighted loss).** Here $\mu^1_{ij} = E[\max(\theta_i - \theta_j, 0) \mid Y, \hat{G}]$ is the posterior expected positive gap, so misrankings are weighted by their magnitude.
+- **$p = 2$ (square-weighted loss).** Here $\mu^2_{ij} = E[\max(\theta_i - \theta_j, 0)^2 \mid Y, \hat{G}]$ penalizes large gaps quadratically; this is the square-weighted variant analyzed in Chapter 25.
+
+The $N \times N$ matrix $\Pi$ (with element $\pi_{ij}$ or $\mu^p_{ij}$) is the central input to the linear programming formulation in Chapter 21.
+
+
+## Code Walkthrough --- One-Level Model {#sec-one-level-posteriors}
+
+The one-level posterior computation occupies lines 22--67 of `get_posteriors.m` and handles the baseline case (`group_fx=0`, `simulate=0`). The computation is entirely analytical, exploiting the discrete support of the estimated prior.
+
+### Posterior via Bayes' rule on the discrete grid
+
+The code evaluates the posterior for each firm $i$ across all support points of $\hat{G}_\theta$:
+
+```matlab
+%Posterior for each firm;
+for i=1:N;
+    lik(i,:) = (1./s(i)).*normpdf((v_hat(i)-supp_v)./s(i));
+    f_post(i,:) = lik(i,:).*g_v';
+    f_post(i,:) = f_post(i,:)./sum(f_post(i,:));
+end;
+```
+
+For firm $i$, `lik(i,:)` is the vector of normal likelihoods evaluated at each support point, and `g_v` is the estimated prior density (a probability vector on the support grid). Their element-wise product gives the unnormalized posterior, which is then divided by its sum to produce a proper probability distribution. The result `f_post` is an $N \times M$ matrix, where row $i$ is firm $i$'s posterior distribution over the $M$ support points.
+
+### Back-transformation and posterior mean
+
+Because the deconvolution operates on the precision-adjusted $v$ scale (where $v_i = \theta_i / s_i^\beta$), the posterior mean of $\theta_i$ requires a back-transformation:
+
+```matlab
+%Posterior mean of theta;
+E_v = f_post * supp_v';
+E_theta = (s.^beta) .* E_v;
+```
+
+The posterior mean of $v$ is computed as the inner product of the posterior weights with the support grid. Then $E[\theta_i] = s_i^\beta \cdot E[v_i]$ applies the inverse of the precision-adjustment transformation. When $\beta > 0$, this means that firms with larger standard errors receive larger back-transformations, partially counteracting the shrinkage.
+
+### Credible intervals
+
+In the one-level Matlab path, the code constructs **90% equal-tailed credible intervals** by locating the 5th and 95th percentiles of the cumulative posterior. Note that the interval level differs across code paths in the archive --- see @sec-credible-interval-levels below for a side-by-side summary.
+
+```matlab
+%Credible intervals;
+f_post_cs = cumsum(f_post, 2);
+for i=1:N;
+    [~, lci_idx] = max(f_post_cs(i,:) > 0.05);
+    [~, uci_idx] = max(f_post_cs(i,:) > 0.95);
+    lci(i,1) = (s(i)^beta) * supp_v(lci_idx);
+    uci(i,1) = (s(i)^beta) * supp_v(uci_idx);
+end;
+```
+
+The cumulative sum of the posterior is computed across the support dimension. For each firm, the code finds the first support point where the cumulative probability exceeds 0.05 (lower bound) and 0.95 (upper bound), then back-transforms both endpoints to the $\theta$ scale. The `max` function with a logical argument returns the index of the first `true` value, which corresponds to the desired percentile.
+
+### Credible Interval Levels: Archive Behavior {#sec-credible-interval-levels}
+
+The three code paths in the replication archive do **not** use the same credible interval level. Readers comparing saved posterior summaries across specifications should check which branch produced them.
+
+| Code path | File + lines | Percentiles | Interval level |
+|-----------|--------------|-------------|----------------|
+| One-level Matlab | `get_posteriors.m:42-47` | 5% and 95% | **90%** |
+| Two-level simulated Matlab | `get_posteriors.m:158-167` | 2.5% and 97.5% | **95%** |
+| Python (`compute_posteriors`) | `drrank_distribution.py:257-286` | `alpha/2` and `1-alpha/2` with default `alpha=0.05` | **95%** |
+
+: Credible interval levels across archive code paths {#tbl-ci-levels}
+
+::: {.callout-warning}
+### The archive is not internally consistent on this point
+The one-level Matlab branch produces 90% intervals (5th/95th), while the two-level simulated branch and the Python implementation both produce 95% intervals (2.5th/97.5th). This is a genuine inconsistency in the replication archive, not a documentation artifact. Any cross-specification comparison of credible interval widths --- for example, baseline versus industry-effects posteriors --- must account for the different nominal levels. The downstream grading pipeline in Chapter 21 does not depend on credible interval endpoints, so this inconsistency affects firm-level summary tables rather than the grade optimization itself.
+:::
+
+### Pi matrix construction
+
+The pairwise probability matrix is computed via an outer product of posterior distributions:
+
+```matlab
+%Pi matrix;
+Pi = zeros(N, N);
+Pi_sq = zeros(N, N);
+for i=1:N;
+    for j=1:N;
+        % Outer product of posteriors
+        joint = f_post(i,:)' * f_post(j,:);
+        % Probability that theta_i > theta_j
+        for m1=1:M;
+            for m2=1:M;
+                if supp_theta(m1) > supp_theta(m2);
+                    Pi(i,j) = Pi(i,j) + joint(m1,m2);
+                    Pi_sq(i,j) = Pi_sq(i,j) + joint(m1,m2) * ...
+                        (supp_theta(m1) - supp_theta(m2))^2;
+                end;
+            end;
+        end;
+    end;
+end;
+```
+
+For each pair $(i,j)$, the outer product `f_post(i,:)' * f_post(j,:)` forms the $M \times M$ joint posterior (under the independence assumption). The code then sums the probability mass over all cells where $\theta_i > \theta_j$ to obtain $\pi_{ij}$. For the squared-weighted loss, it accumulates the squared gap $(\theta_i - \theta_j)^2$ weighted by the joint posterior. This double loop over all $N \times N$ pairs and $M \times M$ support points is the most computationally intensive step in the baseline pipeline.
+
+::: {.callout-note}
+### `Pi_bar`: between-industry ordering matrix for $s_{\text{bar}} \cdot \psi$
+Despite its name, `Pi_bar` is **not** a prior-based benchmark. It is the Matlab variable `Pi_sbar_psi` renamed on return from `get_posteriors.m`: entry $(i,j)$ is the posterior probability that firm $i$'s between-industry component $s_{\text{bar},i} \cdot \psi_i$ exceeds firm $j$'s, computed with the same posterior simulation weights $L_{ij}$ as the other `Pi_*` matrices (`get_posteriors.m:156,174,199`). It is produced **only on the two-level branch** (`group_fx==1`), alongside `Pi_psi` and `Pi_xi`. Chapter 21's grading pipeline loads `Pi_bar_{race,gender}.csv` as the `p_ij` input for the `btwn` (between-industry) model under binary loss (`generate_grades.py:36-37`). The filename `Pi_bar` is a historical misnomer kept for backward compatibility with the archive's output naming; readers should mentally substitute `Pi_sbar_psi` whenever they see `Pi_bar`.
+:::
+
+
+## Code Walkthrough --- Two-Level Model {#sec-two-level-posteriors}
+
+The two-level posterior computation (lines 71--203 of `get_posteriors.m`) handles the industry-effects model (`group_fx=1`). Unlike the baseline, this case requires **simulation-based integration** because the posterior involves two layers of random effects that cannot be marginalized analytically.
+
+### Simulation-based posterior computation
+
+The archive uses $R = \texttt{sims\_post} = 10{,}000{,}000$ simulation draws (set in `decons.m:13` and `monte_carlos.m:57`). For each draw $r$, the code samples from the estimated component distributions:
+
+```matlab
+%Simulation-based posteriors;
+R = sims_post;  % sims_post = 10000000 in decons.m:13 and monte_carlos.m:57
+for r=1:R;
+    % Draw xi_i from g_xi (within-industry effect)
+    xi_draw = randsample(supp_xi, N, true, g_xi);
+
+    % Draw eta_k from g_eta (between-industry effect) for each industry
+    for k=1:J;
+        eta_draw(k) = randsample(supp_psi, 1, true, g_psi);
+    end;
+
+    % Compute v = eta * xi (race) or eta + xi (gender)
+    if isequal(characteristic,'race')==1;
+        v_draw = eta_draw(d) .* xi_draw;
+    else;
+        v_draw = eta_draw(d) + xi_draw;
+    end;
+```
+
+Each simulation draw produces a candidate vector of latent parameters for all firms. The `randsample` function draws from the discrete support using the estimated densities as probability weights: $\xi_i \sim \hat{g}_\xi$ (within-industry) and $\eta_k \sim \hat{g}_\eta$ (between-industry). The combination follows the multiplicative (race) or additive (gender) structure from @eq-hierarchical in Chapter 18.
+
+### Importance-weighted posterior means
+
+After drawing the latent parameters, the code evaluates the likelihood of each draw conditional on the observed data:
+
+```matlab
+    % Likelihood of draw r for each firm
+    theta_draw = (s.^beta) .* v_draw;
+    L_r = (1./s) .* normpdf((theta_hat - theta_draw) ./ s);
+
+    % Accumulate importance-weighted sums
+    E_theta_num = E_theta_num + theta_draw .* L_r;
+    E_theta_den = E_theta_den + L_r;
+end;
+
+% Posterior mean = importance-weighted average
+E_theta = E_theta_num ./ E_theta_den;
+```
+
+This is an importance sampling scheme. The simulation draws from the prior, and the likelihood ratios $L_r$ serve as importance weights. The posterior mean is the ratio of the weighted sum of $\theta$ values to the sum of weights: $E[\theta_i \mid \text{data}] \approx \sum_r \theta_{i,r} L_{i,r} / \sum_r L_{i,r}$.
+
+### Pi matrix with same-industry handling
+
+The Pi matrix computation in the two-level model requires special attention for pairs of firms in the same industry. The matrix is built **after** the simulation loop has produced the per-sim draws `theta`, `xi`, `psi` and the per-sim likelihoods `L` (each an $N \times R$ array); the $(i,j)$ entry is then a weighted average over the $R$ sims. The following is the verbatim archive code (`get_posteriors.m:175--202`):
+
+```matlab
+% get_posteriors.m lines 175-202 (two-level Pi matrix), verbatim
+for i=1:N;
+    for j=1:N;
+
+        %Extract random fx for these units;
+        theta_i=theta(i,:)';
+        theta_j=theta(j,:)';
+        xi_i=xi(i,:)';
+        xi_j=xi(j,:)';
+        psi_i=psi(i,:)';
+        psi_j=psi(j,:)';
+        s_bar_i=s_bar(i,:)';
+        s_bar_j=s_bar(j,:)';
+
+        %Compute likelihood for each sim for this pair;
+        L_ij=(L(i,:).*L(j,:))';
+        if (d(i)==d(j)) && (group_fx==1);
+            L_ij=L(i,:)';
+        end;
+
+        %Compute posterior probabilities of random effect orderings;
+        Pi_theta(i,j)=sum((theta_i>theta_j).*L_ij)/sum(L_ij);
+        Pi_sq_theta(i,j)=sum(((max(theta_i-theta_j,0)).^2).*L_ij)/sum(L_ij);
+        Pi_xi(i,j)=sum((xi_i>xi_j).*L_ij)/sum(L_ij);
+        Pi_psi(i,j)=sum((psi_i>psi_j).*L_ij)/sum(L_ij);
+        Pi_sbar_psi(i,j)=sum(((s_bar_i.*psi_i)>(s_bar_j.*psi_j)).*L_ij)/sum(L_ij);
+
+    end;
+end;
+```
+
+Here `L_ij` is the length-$R$ vector of per-simulation likelihood weights for the pair. In the two-level branch, the simulation loop first computes an industry-block likelihood and copies that same value to every firm in the industry. Thus, for same-industry pairs, `L(i,:)` and `L(j,:)` are identical copies of the same industry-level likelihood. The load-bearing line is the conditional override `if (d(i)==d(j)) && (group_fx==1); L_ij=L(i,:)'; end;`: it uses that shared likelihood once, while `L(i,:).*L(j,:)` would square the same industry-level evidence. (The `&& (group_fx==1)` guard matters --- the override applies only on the two-level branch.)
+
+The critical distinction is in the importance weight:
+
+- **Different-industry pairs.** Firms $i$ and $j$ belong to different industries, so their industry effects $\eta_{k(i)}$ and $\eta_{k(j)}$ are independent draws. The rows `L(i,:)` and `L(j,:)` refer to two independent industry-block likelihood contributions, and the joint importance weight is their product.
+
+- **Same-industry pairs.** Firms $i$ and $j$ share the same industry effect $\eta_k$. In each simulation draw, they receive the *same* $\eta$ value, and their rows of `L` contain the same copied industry likelihood. The joint weight is that shared likelihood once, not the product of the two copied rows. This ensures that the posterior comparison reflects uncertainty about the within-industry effects $\xi_i$ and $\xi_j$ while conditioning on a common industry environment.
+
+::: {.callout-important}
+### Why same-industry pairs need special likelihood handling
+The conditional independence assumption that underlies @eq-pairwise-posterior breaks down within industries. Two firms in the same industry share $\eta_k$, so their posteriors are *not* independent --- learning about one firm's $\theta_i$ provides information about $\eta_k$ and hence about other firms in the same industry. The simulation-based approach handles this naturally by drawing a single $\eta_k$ per industry per simulation, but the importance weights must reflect the shared structure. Using `L(i,:).*L(j,:)` for same-industry pairs would multiply the same copied industry likelihood by itself, leading to biased Pi estimates.
+:::
+
+
+## Python Comparison --- `drrank_distribution.py` {#sec-python-comparison}
+
+The Python package `drrank` implements posterior computation in `drrank_distribution.py`, but its scope is **strictly limited to the one-level analytical posterior**. Specifically:
+
+- `drrank_prior.py` contains no group/industry handling at all --- there is no $\eta$ component, no `d` industry vector, and no hierarchical prior structure.
+- `drrank_distribution.py` (lines 241--340) implements only the **single-level analytical posterior**: a discrete support grid, an outer product of the normal likelihood and the estimated prior, element-wise normalization, and (for the Pi matrix) an outer product of firm-level posteriors. There is **no simulation-based code path** anywhere in the Python package.
+- The **two-level simulation-based posterior** --- with industry effects $\eta$, simulated draws of $\xi$ and $\eta$, importance weighting, same-industry handling, and `wprctile()`-based credible intervals --- exists **only** in Matlab `get_posteriors.m:71-203`. There is no Python equivalent for this path in the replication archive.
+
+What this means for validation:
+
+- Python and Matlab can be compared **only** on the one-level baseline path (`group_fx=0`). On that path, both implementations evaluate the same closed-form Bayes update on the discrete support grid, so the "independent implementation" claim applies --- but only in that narrow sense.
+- For the industry-effects specifications (`group_fx=1`), the Matlab simulation-based output is authoritative and has **no Python cross-check** in the archive. Any validation of the two-level Pi matrices or posterior means must be done within Matlab.
+
+### Schematic one-level posterior update
+
+The following schematic mirrors the one-level analytical posterior update via Bayes' rule on the discrete support grid. In the shipped package, this logic is split across `prior_estimate.compute_posterior_distributions(self, g_theta=None)` and `posterior_features(self, g_theta, alpha=.05)`, orchestrated by `compute_posteriors(self, alpha=.05, g_theta=None)`.
+
+```python
+def schematic_compute_posteriors(theta_hat, se, supp_theta, prior, alpha=0.05):
+    """Schematic one-level posterior update; not the archive function signature."""
+    N = len(theta_hat)
+    M = len(supp_theta)
+    post_dist = np.zeros((M, N))
+
+    for i in range(N):
+        lik = norm.pdf(theta_hat[i], loc=supp_theta, scale=se[i])
+        post = lik * prior
+        post_dist[:, i] = post / post.sum()
+
+    # Posterior means
+    E_theta = supp_theta @ post_dist
+
+    # Credible intervals
+    cdf = np.cumsum(post_dist, axis=0)
+    lci = supp_theta[np.argmin(cdf <= alpha/2, axis=0)]
+    uci = supp_theta[np.argmin(cdf <= 1 - alpha/2, axis=0)]
+
+    return E_theta, lci, uci, post_dist
+```
+
+The structure mirrors the Matlab implementation: for each firm, evaluate the normal likelihood at all support points, multiply by the prior, and normalize. The actual archive code vectorizes this update in `compute_posterior_distributions()`, stores the matrix as `self.post_dist`, and then computes posterior means and intervals in `posterior_features()`. The credible intervals use `np.argmin` on the logical condition `cdf <= alpha/2`, which returns the index of the first `False` value --- the first support point where the cumulative posterior exceeds the threshold.
+
+### `compute_pis()`
+
+The pairwise probability computation lives in `compute_pis()` (`drrank_distribution.py:288-340`). The actual function signature, default parameter, and integrand are:
+
+```python
+def compute_pis(self, g_theta=None, ncores=-1, power=0):
+    """
+    Estimate pairwise loss components. When power=0, these are
+    simply Prob(unit_i > unit_j | Y, G). When power > 0, these are
+    E[max(unit_i - unit_j, 0)^power | Y, G], enabling extensions to
+    loss functions that weight ranking loss by powers of the cardinal
+    difference between i and j.
+
+    power: cardinal weights. Set to zero (default) for pairwise
+        posterior ordering probabilities. Set to 1 for absolute error
+        weighted loss. Set to 2 for square-weighted loss.
+    """
+    if power < 0:
+        raise ValueError("Power option must be weakly positive")
+
+    if self.post_dist is None:
+        self.compute_posterior_distributions(g_theta)
+
+    # Integrand: indicator that supp_theta[i] > supp_theta[j], times the
+    # absolute gap in the inverse-transformed (probability) scale to the
+    # given power. When power=0, the second factor is 1**0 = 1, so the
+    # integrand reduces to the bare indicator.
+    gaps = (np.greater.outer(self.supp_theta, self.supp_theta)
+            * (np.subtract.outer(
+                    self.inv_transform(self.supp_theta),
+                    self.inv_transform(self.supp_theta)) ** power))
+
+    if ncores == -1:
+        ncores = multiprocessing.cpu_count()
+
+    def pair_dif(post_dist, gaps, i, j):
+        post_prod = post_dist[:, i][:, np.newaxis] * post_dist[:, j][np.newaxis, :]
+        return np.sum(gaps * post_prod) / np.sum(post_prod)
+
+    pis = np.zeros((self.F, self.F))
+    for i in range(self.F):
+        def par_wrapper(j):
+            # An optimization shortcut is gated behind `0 == 1`, so it never fires;
+            # the function always computes the full F x F matrix.
+            if power == 0 and i > j and 0 == 1:
+                return 1 - pis[j, i]
+            else:
+                return pair_dif(self.post_dist, gaps, i, j)
+        pis[i, :] = Parallel(n_jobs=ncores)(
+            delayed(par_wrapper)(j) for j in range(self.F))
+
+    self.pis = pis.copy()
+    return pis
+```
+
+Three details matter for cross-checking against the rest of the chapter:
+
+1. **Default `power = 0`**, not `power = 1`. The default produces the bare pairwise ordering probability $\pi_{ij} = \Pr(\theta_i > \theta_j \mid Y, \hat G)$, because the integrand factor $\bigl(\sin^2(\theta_i) - \sin^2(\theta_j)\bigr)^{0} = 1$ collapses, leaving the indicator $\mathbf{1}\{\theta_i > \theta_j\}$ multiplied by the joint posterior. `power = 1` is the absolute-gap variant and `power = 2` is the square-weighted variant — both rare in the firm-level pipeline.
+
+2. **`compute_pis` is a method on the `prior_estimate` class**, not a free function. It reads `self.post_dist`, `self.supp_theta`, `self.inv_transform`, and `self.F` from the instance state, so the rest of the chapter's references to "the posterior" should be understood as pulling from the same object built by `compute_posterior_distributions()`.
+
+3. **The full $F \times F$ matrix is computed**. The optimization shortcut `if power == 0 and i > j and 0 == 1` is dead code (the trailing `0 == 1` clause is always False), so symmetry is enforced downstream by `results_names.py:44-47` rather than inside `compute_pis()` itself.
+
+::: {.callout-important}
+### Scope of the Python implementation
+The Python package implements **only** the one-level analytical posterior. It does not contain any industry-effects code --- neither a hierarchical prior in `drrank_prior.py` nor a simulation-based posterior in `drrank_distribution.py`. The two-level model with shared $\eta_k$ effects, simulation draws, importance weighting, and same-industry Pi correction exists **only** in Matlab (`get_posteriors.m:71-203`).
+
+Consequently, the "independent implementation" comparison between Python and Matlab applies **only to the one-level baseline path**. On that path the two implementations evaluate the same closed-form Bayes update on the discrete grid and should agree up to floating-point precision. For the two-level (`group_fx=1`) specifications, there is no Python equivalent in the replication archive, and the Matlab simulation-based outputs are the only implementation.
+:::
+
+
+## Credible Intervals {#sec-credible-intervals}
+
+All three code paths construct equal-tailed credible intervals from the cumulative posterior, but --- as documented in @sec-credible-interval-levels and summarized in @tbl-ci-levels --- they do **not** use the same nominal level. The one-level Matlab branch produces 90% intervals (5th/95th percentiles), while the two-level simulated Matlab branch and the Python implementation both produce 95% intervals (2.5th/97.5th). This section walks through how each branch implements its interval construction.
+
+In the one-level Matlab branch, the cumulative posterior is computed row-wise on the discrete support, and the 5th and 95th percentiles define the 90% interval:
+
+```matlab
+f_post_cs = cumsum(f_post, 2);
+[~, idx_lower] = max(f_post_cs(i,:) > 0.05, [], 2);
+[~, idx_upper] = max(f_post_cs(i,:) > 0.95, [], 2);
+```
+
+In the two-level simulated Matlab branch, the code uses `wprctile()` on the importance-weighted simulation draws and pulls the 2.5th and 97.5th percentiles, producing a 95% interval (`get_posteriors.m:158-167`).
+
+In Python, the equivalent operation uses column-wise cumulation on the analytical grid (because `post_dist` is transposed relative to Matlab). The `alpha` argument defaults to `0.05`, so the interval is 95% unless the caller overrides it:
+
+```python
+cdf = np.cumsum(post_dist, axis=0)
+lci = supp_theta[np.argmin(cdf <= alpha/2, axis=0)]
+uci = supp_theta[np.argmin(cdf <= 1 - alpha/2, axis=0)]
+```
+
+The credible intervals quantify the remaining uncertainty about each firm's true discrimination parameter after incorporating the estimated prior. Firms with large standard errors $s_i$ will tend to have wider credible intervals (more posterior uncertainty), while precisely estimated firms will have narrow intervals concentrated near their posterior mean. The width of the credible interval also depends on the prior: a more concentrated prior produces narrower intervals through stronger shrinkage. When comparing interval widths across specifications, remember that a 90%-vs-95% level difference by itself widens intervals meaningfully even when the underlying posterior is unchanged.
+
+
+## Between-Grade Variance Decomposition (Online Appendix C.2) {#sec-variance-decomposition}
+
+Once firms are assigned to grades, a natural question is how much of the total between-firm variation in $\theta$ the grading system explains. Online Appendix C.2 of @KRW2024 answers this with a posterior $R^2$ measure.
+
+The total posterior variance of $\theta$ is decomposed into a between-grade component (variation in grade means) and a within-grade component (residual variation within each grade):
+
+$$
+\text{Var}(\theta) = \underbrace{E[E[\theta \mid \text{grade}]^2] - E[\theta]^2}_{\text{between-grade}} + \underbrace{E[\text{Var}(\theta \mid \text{grade})]}_{\text{within-grade}}
+$$ {#eq-variance-decomposition}
+
+The $R^2$ is the ratio of between-grade variance to total variance:
+
+$$
+R^2 = \frac{E[E[\theta \mid \text{grade}]^2] - E[\theta]^2}{\text{Var}(\theta)}
+$$ {#eq-r-squared}
+
+All expectations in @eq-variance-decomposition and @eq-r-squared are taken over the posterior distribution of $\theta$, not the sampling distribution. The between-grade component measures how well the discrete grading system approximates the continuous posterior ranking, while the within-grade component captures the information lost by collapsing continuous posteriors into a small number of categories.
+
+This decomposition is implemented in `rsquared.do` (covered in Chapter 26), which takes the posterior means and grade assignments as inputs and computes the variance components directly.
+
+::: {.callout-note}
+### Interpretation of the posterior R-squared
+A high $R^2$ means the grading system captures most of the posterior variation --- firms within the same grade have similar posterior means, and the grades effectively separate firms into distinct discrimination levels. The optimal grading algorithm of Chapter 21 implicitly maximizes a related objective (minimizing expected loss), so the $R^2$ provides a complementary summary of grading quality in variance-explained terms.
+:::
+
+
+## Output Files {#sec-output-files}
+
+The posterior computation produces several families of output files in the `dump/` directory. These files are the primary interface between the posterior stage and the downstream grading optimization.
+
+### Pi matrices
+
+The pairwise probability matrices are stored as $N \times N$ CSV files:
+
+| File | Description |
+|------|-------------|
+| `Pi_bar_race.csv`, `Pi_bar_gender.csv` | Pairwise posterior ordering matrix for the between-industry component $s_{\text{bar}} \cdot \psi$ (Matlab variable `Pi_sbar_psi`; two-level branch only); input to Chapter 21's `btwn` grading model. The `Pi_bar` filename is a historical misnomer --- not a prior-based benchmark. |
+| `Pi_groupfx0_race.csv`, `Pi_groupfx0_gender.csv` | Baseline (one-level) Pi matrices |
+| `Pi_groupfx1_race.csv`, `Pi_groupfx1_gender.csv` | Industry-effects (two-level) Pi matrices |
+| `Pi_sq_groupfx0_race.csv`, `Pi_sq_groupfx0_gender.csv` | Squared-weighted Pi matrices, baseline |
+| `Pi_sq_groupfx1_race.csv`, `Pi_sq_groupfx1_gender.csv` | Squared-weighted Pi matrices, industry effects |
+
+: Pi matrix output files {#tbl-pi-files}
+
+### Posterior statistics
+
+Firm-level posterior summaries are stored as $N \times 4$ CSV files (posterior mean, posterior second moment, lower credible interval, upper credible interval):
+
+| File | Description |
+|------|-------------|
+| `posteriors_groupfx0_race.csv` | Baseline posteriors, race |
+| `posteriors_groupfx0_gender.csv` | Baseline posteriors, gender |
+| `posteriors_groupfx1_race.csv` | Industry-effects posteriors, race |
+| `posteriors_groupfx1_gender.csv` | Industry-effects posteriors, gender |
+| `posteriors_groupfx1_race_orig_sic.csv` | Industry-effects posteriors, race (original SIC) |
+| `posteriors_groupfx1_gender_orig_sic.csv` | Industry-effects posteriors, gender (original SIC) |
+
+: Posterior statistics output files {#tbl-posteriors-files}
+
+The posterior mean columns and credible intervals populate the firm-level appendix tables (Tables F5 and F6), while the $\Pi$ matrices feed into the grade optimization of Chapter 21; the $E[\theta]$ and $\text{SD}(\theta)$ summaries in Table 3, by contrast, are not read from these posterior CSVs but are assembled earlier inside `get_moments_gmm(..., extra_moments=1)` in `estimate_lsqnonlin.m` and written out by `decons.m` (see @sec-table3-industry in Chapter 18).
+
+
+## Summary {#sec-posteriors-summary}
+
+This chapter documented the posterior computation stage --- the bridge between the deconvolution of Chapters 17--18 and the grading optimization of Chapter 21. The key elements are:
+
+1. **Posterior via Bayes' rule.** Each firm's posterior distribution combines the normal likelihood from its estimated contact penalty with the nonparametrically estimated prior. On the discrete support grid, this reduces to element-wise multiplication and normalization (@eq-posterior), yielding a proper posterior distribution without simulation.
+
+2. **One-level model: exact analytical integration.** When `group_fx=0`, all computations --- posterior means, credible intervals, and pairwise probabilities --- use closed-form summation over the support grid. The Pi matrix is constructed via outer products of firm-level posteriors, summing over all $M \times M$ joint support cells where $\theta_i > \theta_j$.
+
+3. **Two-level model: simulation-based integration.** When `group_fx=1`, the hierarchical structure with shared industry effects prevents simple analytical integration. The code uses $R = \texttt{sims\_post} = 10{,}000{,}000$ importance-sampling draws from the prior (set in `decons.m:13` and `monte_carlos.m:57`), computing posterior means and Pi entries as likelihood-weighted averages.
+
+4. **Same-industry pairs require special handling.** The most subtle aspect of the two-level computation is the treatment of firms sharing an industry. Because they share a common industry effect $\eta_k$, their posteriors are not independent. The importance weight for same-industry pairs uses $L_i$ alone rather than $L_i \times L_j$, correctly accounting for the shared latent variable.
+
+5. **The Pi matrix is the key output.** The $N \times N$ pairwise probability matrix $\Pi$ encodes the posterior ranking information in a form suitable for the linear programming formulation of Chapter 21. Both unweighted ($\pi_{ij}$) and squared-weighted ($\mu^2_{ij}$) variants are computed, supporting the different loss functions explored in Chapters 23--25.
+
+6. **Python provides an independent implementation of the one-level path only.** The `drrank` package implements the analytical one-level posterior computation (`drrank_distribution.py:241-340`), enabling validation of the baseline branch outside the Matlab pipeline. It contains no industry-effects code and no simulation-based path, so for all two-level (`group_fx=1`) specifications the Matlab outputs are the sole implementation in the archive. Readers should also note that credible interval levels are not uniform across code paths (@sec-credible-interval-levels): the one-level Matlab branch reports 90% intervals, while the two-level simulated Matlab branch and the Python implementation report 95% intervals.

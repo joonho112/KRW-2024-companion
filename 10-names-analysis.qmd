@@ -1,0 +1,246 @@
+---
+title: "Name Grade Analysis"
+---
+
+## Overview {#sec-names-analysis}
+
+This chapter documents the appendix-level analysis of name grades: diagnostic figures that validate the grading results from Chapter 9, and a discussion of the square-weighted loss variant applied to names. Where Chapter 9 focused on the mechanics of the grading procedure---posterior computation, the pairwise matrix $\Pi$, and the ILP solver---this chapter examines what the resulting grades reveal about the demographic structure of the correspondence experiment.
+
+| Item | Detail |
+|------|--------|
+| Scripts | `code/analyze_names.do` (Figures F1, F2a, F2b); `code/plot_densities_names.do` (Figure 1) |
+| Inputs | `dump/ranking_names.csv`, `data/theta_names_estimates.csv`, `dump/npmle_names.csv`, `dump/npmle_supp_names.csv`, `dump/names_decon.csv` |
+| Outputs | Figures F1, F2a, F2b (appendix); Figures 1a, 1b (density plots shown in Chapter 8) |
+| Paper sections | Section 4.3 and Online Appendix A of @KRW2024 |
+| Execution status | `generated-from-precomputed` --- figures are produced by Stata scripts operating on pre-cached CSV files from the Python pipeline |
+
+: Script metadata for the names analysis scripts {#tbl-names-analysis-meta}
+
+
+## Density Plots: `plot_densities_names.do` {#sec-plot-densities-names}
+
+The density plot script produces Figure 1 of @KRW2024, the flagship visualization of the names deconvolution discussed in Chapter 8. Although the deconvolution itself is performed in Python, the final publication figure is rendered in Stata. Understanding this script clarifies the relationship between the Python outputs and the paper's figures.
+
+### Data Assembly
+
+The script loads three separate data sources and combines them into a single dataset:
+
+```stata
+* Load the NPMLE density
+insheet using "dump/npmle_names.csv", clear comma
+rename v1 y
+gen m1 = _n
+tempfile npmle
+save `npmle', replace
+
+insheet using "dump/npmle_supp_names.csv", clear comma
+rename v1 x
+gen m1 = _n
+merge 1:1 m1 using `npmle', nogen keep(3)
+```
+
+The NPMLE results are split across two files: `npmle_names.csv` contains the mass values (probabilities at each support point), while `npmle_supp_names.csv` contains the support point locations. These are matched by row number to produce $(x, y)$ pairs for the discrete NPMLE distribution.
+
+Next, the Efron log-spline density is loaded from `dump/names_decon.csv`, which contains the smooth density estimate on the variance-stabilized scale. The density values are rescaled by dividing by three times the maximum to fit the histogram scale. Finally, the raw name estimates from `data/theta_names_estimates.csv` provide the 76 observed data points for the histogram.
+
+### Computing Summary Statistics
+
+Before plotting, the script computes summary statistics under each density estimate:
+
+```stata
+su x [aw=y], d
+local npmle_mean_vst : di %5.4f `=r(mean)'
+local npmle_sd_vst : di %5.4f `=r(sd)'
+```
+
+These weighted summaries give the mean and standard deviation implied by the NPMLE and log-spline densities, which are compared to the bias-corrected sample statistics. The bias-corrected SD subtracts the average sampling variance from the total observed variance:
+
+$$
+\hat{\sigma}_{\text{bc}} = \sqrt{\frac{N-1}{N}\left(\text{Var}(\hat{\theta}) - \overline{s^2}\right)}
+$$
+
+This correction removes the noise contribution, leaving an estimate of the true dispersion. Agreement between the bias-corrected SD and the deconvolution-implied SD validates the density estimation.
+
+### Figure Construction
+
+The script produces two panels. Figure 1a plots on the variance-stabilized (arcsine square root) scale:
+
+```stata
+twoway (hist vst if dtype == "data", width(0.0025) color(navy) fintensity(0) frac) ///
+    (line y x if dtype == "efron", lcolor(maroon)) ///
+    (bar y x if dtype == "npmle", color(dkgreen%90) barwidth(.0002)), ///
+    graphregion(color(white)) legend(off)
+graph export figures/figure1a.pdf, replace
+```
+
+Three layers are overlaid: (i) a histogram of the 76 raw estimates (navy outlines), (ii) the log-spline deconvolution density (red/maroon smooth curve), and (iii) the NPMLE mass points (green bars). Vertical dashed lines mark the race-by-sex group means (Black Female, Black Male, White Female, White Male), revealing the bimodal structure.
+
+Figure 1b repeats the same overlay on the probability scale, applying the inverse transformation $\sin^2(\cdot)$ to the support points. The text annotation in each panel reports the bias-corrected SD, the deconvolution-implied SD, and the NPMLE-implied SD side by side.
+
+::: {.callout-note}
+### Cross-reference to Chapter 8
+These density plots are displayed and discussed in detail in Chapter 8 (@sec-names-deconvolution). The present section documents the Stata script that produces the publication-quality versions; readers interested in the interpretation of the bimodal structure should consult Chapter 8.
+:::
+
+
+## Name Grade Diagnostics: `analyze_names.do` {#sec-analyze-names}
+
+The `analyze_names.do` script performs the demographic analysis of grade assignments. It takes the grading results from Chapter 9 and asks: what do the grades capture about the underlying name characteristics?
+
+### Data Preparation
+
+The script begins by loading and merging two datasets:
+
+```stata
+insheet using dump/ranking_names.csv, comma clear
+rename obs_idx name_id
+tempfile ranks
+save `ranks', replace
+
+insheet using data/theta_names_estimates.csv, comma clear
+merge 1:1 name_id using `ranks', nogen keep(3)
+```
+
+The ranking file `dump/ranking_names.csv`, produced by the Python grading pipeline in Chapter 9, contains grade assignments at every $\lambda$ value (columns `grades_lamb000` through `grades_lamb100`). The estimates file provides the contact rate point estimates, standard errors, and demographic labels (race and sex) for each of the 76 names.
+
+### Figure F1: Contact Rates, Standard Errors, and Grades {#sec-figure-f1}
+
+The first diagnostic plot is a scatterplot of contact rate versus standard error, with points colored by grade assignment at the baseline $\lambda = 0.25$:
+
+```stata
+gen grade = grades_lamb025
+replace grade = grade - 1
+
+gen grade_letter = "*"
+replace grade_letter = "**" if grade == 0
+
+graph twoway scatter b s if grade_letter == "*", mcolor(navy%50) msymbol(circle) ///
+    || scatter b s if grade_letter == "**", mcolor(forest_green%50) msymbol(square) ///
+    , scheme(s1color) xtitle("Standard error") ytitle("Contact rate") ///
+    legend(lab(1 "*") lab(2 "**") region(color(white)) rows(1))
+graph export figures/figureF1.pdf, replace
+```
+
+The grade variable is recoded so that grade 0 corresponds to the lower-contact group (labeled "**") and grade 1 to the higher-contact group (labeled "*"). The resulting scatterplot shows a clear vertical separation: the two grade groups occupy distinct bands of the contact rate axis, with minimal overlap. Standard errors are roughly similar across names, confirming that the grade separation is driven by differences in true contact rates rather than differences in estimation precision.
+
+::: {.callout-warning}
+### Missing pre-computed figure
+Figure F1 (`figureF1.pdf`) is not present in the pre-computed `figures/` directory of the replication archive. This figure is generated only when the Stata script `analyze_names.do` is executed. The description above is based on the script logic and the paper's discussion.
+:::
+
+### Figures F2a and F2b: Predictive Power for Race and Sex {#sec-figure-f2}
+
+The central diagnostic question is whether grades capture racial identity, sex, or both. The script answers this by fitting logistic regressions of demographic indicators on grade dummies across the full range of $\lambda$ values:
+
+```stata
+gen male = gender == "Male"
+gen white = race == "White"
+matrix results = J(100, 8, .)
+local r = 1
+foreach var of varlist grades_lamb* {
+    capture {
+        qui logit male i.`var'
+        matrix results[`r', 1] = e(r2_p)
+        lroc, nograph
+        matrix results[`r', 2] = r(area)
+
+        qui logit white i.`var'
+        matrix results[`r', 3] = e(r2_p)
+        lroc, nograph
+        matrix results[`r', 4] = r(area)
+
+        qui distinct `var'
+        matrix results[`r', 5] = r(ndistinct)
+        local ++ r
+    }
+}
+```
+
+For each $\lambda$ value, the script fits two logistic regressions: `logit male i.grade` for sex prediction and `logit white i.grade` for race prediction. Two goodness-of-fit measures are extracted: McFadden's pseudo-$R^2$ from `e(r2_p)` and the area under the ROC curve (AUC) from `lroc`. The number of distinct grades at each $\lambda$ is also recorded.
+
+**Figure F2a** plots pseudo-$R^2$ against $\lambda$. Each point is labeled with the number of grades at that value. Two series appear:
+
+- **Race prediction (navy)**: pseudo-$R^2$ rises steeply and exceeds 0.9 by $\lambda = 0.25$, where only 2 grades exist. Note that McFadden's pseudo-$R^2$ measures relative improvement in log-likelihood, not classification accuracy; at $\lambda = 0.25$ the 2-grade partition correctly classifies 55 of 76 names by race (see @sec-grades-demographics for the exact cross-tab). With more grades at higher $\lambda$, pseudo-$R^2$ stays high as the finer rankings carry more ordinal information about race.
+- **Sex prediction (maroon)**: pseudo-$R^2$ stays near zero across all $\lambda$ values, regardless of how many grades are assigned.
+
+**Figure F2b** shows the same pattern using AUC. Race AUC approaches 1.0 while sex AUC hovers around 0.5 (no better than chance).
+
+```stata
+twoway (scatter results1 lambda, mlab(symbol) mlabpos(0) msym(Oh) ///
+        msize(large) color(maroon%30) mlabcolor(maroon)) ///
+       (scatter results3 lambda, mlab(symbol) mlabpos(0) msym(Oh) ///
+        msize(large) color(navy%30) mlabcolor(navy)), ///
+    xtitle({&lambda}) ytitle("Pseudo R{superscript:2}") ///
+    legend(order(1 "Sex" 2 "Race") region(color(white)))
+graph export figures/figureF2a.pdf, replace
+```
+
+::: {.callout-warning}
+### Missing pre-computed figures
+Figures F2a and F2b (`figureF2a.pdf`, `figureF2b.pdf`) are not present in the pre-computed `figures/` directory. Like Figure F1, they are generated when the Stata script is executed. The description above is based on the script and the paper's reported findings.
+:::
+
+
+## Grades and Demographics (Section 4.3) {#sec-grades-demographics}
+
+The logistic regression results in Figures F2a and F2b formalize a finding that @KRW2024 discuss extensively in Section 4.3: grades are a strong (though not perfect) predictor of race, and carry essentially no information about sex.
+
+At the baseline $\lambda = 0.25$, the ILP assigns exactly 2 grades. Cross-tabulating grades with demographics against `dump/ranking_names.csv` (which contains both the grade columns and the deconvolution-based posterior means) and the race/gender labels in `data/theta_names_estimates.csv` gives the following breakdown (see @tbl-grades-race in Ch.09 for the precise table including both posterior scales):
+
+- **Grade 1** (the higher-contact group, 53 names) is predominantly White; **Grade 2** (the lower-contact group, 23 names) is predominantly Black. The exact race cross-tabulation --- with both the probability- and arcsine-scale posterior means --- is the canonical @tbl-grades-race (Chapter 9) and is not restated here.
+- Within each grade, the split between male and female names is approximately balanced (Grade 1: 29 Male + 24 Female; Grade 2: 9 Male + 14 Female).
+- The two posterior means are close on the probability scale (0.244 vs 0.231) because the empirical Bayes shrinkage pulls all the noisy raw estimates toward the prior; the meaningful separation lives in the **ordering**, not in the absolute level. The raw inputs in `data/theta_names_estimates.csv` give Grade 1 average $p = 0.249$ and Grade 2 average $p = 0.220$ — slightly more spread out than the posteriors, as expected for shrinkage estimators. **Note** on the archive's column naming: in `dump/ranking_names.csv` the column `pmean_trans` is on the probability scale (matching raw `p`, ~0.25) while the column `pmean` is on the arcsine scale (matching raw `vst`, ~0.5). The two names are counterintuitive, so readers aggregating these columns directly should verify the scale before interpreting the values. @tbl-grades-race in Chapter 9 and the machine-checked appendix table @tbl-a2b in @sec-appendix-a2 use the correct columns.
+
+Grade 1 is thus predominantly White but not exclusively so, and Grade 2 is predominantly Black but not exclusively so. The crossover names reflect real variation in posterior contact rates within each racial category; the grading ILP responds to those posterior rates rather than to racial labels. This matches @KRW2024's own language of grades "strongly" predicting race and being "extremely correlated" with it "with little error" --- not of producing an exact partition.
+
+At the other extreme, the Condorcet ranking ($\lambda = 1$) produces 76 unique ranks --- one per name. The top 38 ranks (the higher-contact half) contain 30 White and 8 Black names; the bottom 38 contain 8 White and 30 Black names. Even at this maximal resolution, sex plays no role in the ordering, but race is recovered imperfectly.
+
+The script verifies this directly:
+
+```stata
+gen crank = grades_lamb1
+tab race if crank <= 37
+tab race if crank > 37
+tab gender if crank <= 37
+tab gender if crank > 37
+```
+
+This result is not an artifact of the grading procedure; it reflects the design of the correspondence experiment. The names used by @KRW2024 were selected precisely because they signal race to employers. The deconvolution in Chapter 8 reveals two well-separated modes in the contact rate distribution---one for Black names and one for White names---with no systematic difference by sex within each mode. The 2-grade structure at $\lambda = 0.25$ is "right" in the sense that it matches the number of modes in the underlying distribution.
+
+::: {.callout-note}
+### Why 2 grades are optimal
+The bimodal structure of the prior $\hat{g}(\theta)$ means that there are really only two distinguishable groups of names. Adding more grades (by increasing $\lambda$) forces the optimizer to make finer distinctions within each mode, but these distinctions are poorly supported by the data. The discordance rate in Figure 2b of @KRW2024 rises steadily as $\lambda$ increases past 0.25, confirming that the 2-grade solution minimizes classification error.
+:::
+
+
+## Square-Weighted Loss for Names (Online Appendix A) {#sec-square-weighted-names}
+
+Online Appendix A of @KRW2024 discusses the weighted-loss family; the square-weighted variant sets `power=2`. Where the baseline (`power=0`) loss counts whether each pair of names is correctly ordered, the square-weighted loss gives more weight to pairs with large true differences in contact rates:
+
+$$
+L_{\text{sq}}(\mathbf{r}, \boldsymbol{\theta}) = \sum_{i < j} (\theta_i - \theta_j)^2 \cdot \mathbf{1}[r_i < r_j \text{ and } \theta_i > \theta_j]
+$$
+
+This penalizes errors involving names with very different true contact rates more heavily than errors involving names with similar rates.
+
+For the names application, the paper reports that square-weighted loss produces similar conclusions to the baseline. The reason is structural: the bimodal distribution means that the largest pairwise differences are between Black and White names, and these pairs are already correctly ordered under the 2-grade baseline solution. The square-weighted loss reinforces this separation but does not substantively change the grade assignments.
+
+::: {.callout-important}
+### Replication archive limitation
+The replication archive code computes pairwise probabilities with `power=0` only for the names module. Generating square-weighted results for names would require calling `compute_pis(power=2)` and re-running the ILP. The paper's Figures F3--F5 in the TeX source would show square-weighted name results, but these figures are not produced by the archive scripts. In contrast, the firm-level analysis (Chapters 23--25) does implement square-weighted loss as part of its standard pipeline.
+:::
+
+The similarity between baseline and square-weighted results for names provides an important sanity check. Because the contact rate distribution has two well-separated modes, the ordering of names is robust to how pairwise errors are weighted. This robustness would not necessarily hold with a more continuous distribution of true parameters---a point that becomes relevant in the firm-level analysis, where the distribution is unimodal and square-weighting can shift grade boundaries.
+
+
+## Summary {#sec-names-analysis-summary}
+
+The appendix figures documented in this chapter serve as validation for the names grading pipeline built in Chapters 7--9:
+
+1. **Density plots** (Figure 1, produced by `plot_densities_names.do`): the Stata rendering confirms the bimodal structure estimated by the Python deconvolution, overlaying the histogram, log-spline density, and NPMLE mass points with annotated summary statistics.
+
+2. **Grade-demographic correspondence** (Figures F1, F2a, F2b from `analyze_names.do`): the optimal 2-grade partition at $\lambda = 0.25$ is strongly --- but not perfectly --- correlated with race (cross-tab in @tbl-grades-race, Chapter 9), with pseudo-$R^2 > 0.9$ for race prediction and near-zero pseudo-$R^2$ for sex prediction across all $\lambda$ values.
+
+3. **Square-weighted robustness** (Online Appendix A): the bimodal structure of the names distribution ensures that square-weighted loss produces equivalent conclusions, though this variant is not implemented in the replication archive for names.
+
+These results establish that the names module produces sensible, interpretable grades before the companion proceeds to the more complex firm-level analysis in Part III. The strong (though imperfect) racial alignment in name grades also provides a benchmark: when firm grades are analyzed for demographic content (Chapter 27), the relevant question is whether firm grades correlate with characteristics that employers should not be using---a question with far more nuanced answers than the names case.

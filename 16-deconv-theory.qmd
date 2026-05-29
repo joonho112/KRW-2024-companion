@@ -1,0 +1,306 @@
+---
+title: "Log-Spline Deconvolution Theory"
+---
+
+## Overview {#sec-deconv-theory}
+
+This chapter develops the mathematical theory behind the prior estimation procedure used in @KRW2024. The goal is to recover the distribution of latent discrimination parameters from noisy estimates --- a classical deconvolution problem. The paper solves it using a log-spline parameterization of the prior density, penalized maximum likelihood estimation, and a moment-matching criterion for penalty selection.
+
+No code is executed here; this is a pure theory chapter. The material corresponds to Section 5.2 and Online Appendix D of the paper. The Python implementation (one-level only) lives in `drrank_prior.py` and is used by the **names** pipeline documented in Chapters 8--9. The Matlab implementation, which supports both the one-level baseline and the two-level (industry-effects) model, lives in `estimate_lsqnonlin.m` / `get_posteriors.m` and is documented in detail in Chapters 17--18.
+
+| Item | Detail |
+|------|--------|
+| Paper sections | Section 5.2, Online Appendix D of @KRW2024 |
+| Python script | `drrank_prior.py` (one-level only; used in Chapters 8--9 names pipeline) |
+| Matlab script | `estimate_lsqnonlin.m` (one-level baseline in Chapter 17; two-level in Chapter 18) |
+| Execution status | `theory-only` --- no code executed |
+
+: Chapter metadata {#tbl-deconv-theory-meta}
+
+
+## The Deconvolution Problem {#sec-deconv-problem}
+
+### Statistical setup
+
+The empirical Bayes framework rests on three assumptions (Assumptions 1--3 in Section 3 of the paper). The first is that each firm's estimated discrimination parameter is a noisy observation of its true parameter:
+
+$$
+\hat{\theta}_i \mid \theta_i, s_i \sim \mathcal{N}(\theta_i, s_i^2)
+$$ {#eq-normal-noise}
+
+where $s_i$ is the known standard error of firm $i$'s estimate. The second is that the latent parameters are drawn independently from a common prior:
+
+$$
+\theta_i \mid s_i \stackrel{\text{iid}}{\sim} G
+$$ {#eq-random-effects}
+
+The third assumption --- that $\theta_i$ and $s_i$ are independent conditional on the prior --- is relaxed by the precision dependence model of Chapter 14, which transforms the problem so that the deconvolution operates on precision-adjusted residuals $v_i$ rather than on the raw $\theta_i$ values. For notational economy, this chapter writes $\theta_i$ throughout; the reader should understand that the deconvolution target may be $v_i$ after precision adjustment.
+
+### The convolution equation
+
+Integrating @eq-normal-noise over the prior $G$ yields the marginal distribution of the observed estimates:
+
+$$
+\Pr(\hat{\theta}_i < t \mid s_i = s) = \int \Phi\left(\frac{t - x}{s}\right) dG(x) \equiv F(t \mid s)
+$$ {#eq-convolution}
+
+where $\Phi$ is the standard normal CDF. The observed distribution $F$ is a convolution of the prior $G$ with normal noise of known variance $s^2$. Different firms have different noise variances, so the data provide many different "views" of the same underlying prior, each blurred by a different amount of noise.
+
+### The estimation goal
+
+The goal of deconvolution is to recover $G$ from the observed data $\{(\hat{\theta}_i, s_i)\}_{i=1}^N$. Once $G$ is estimated, posterior distributions for each firm's $\theta_i$ follow from Bayes' theorem, and the pairwise posterior probabilities $\pi_{ij}$ needed for the grading optimization (Chapters 3--4) can be computed.
+
+The challenge is that deconvolution is an ill-posed inverse problem: many different priors $G$ can produce similar marginal distributions $F$ when convolved with sufficient noise. The log-spline parameterization and penalized likelihood described below regularize the problem to produce a well-defined estimator.
+
+
+## Log-Spline Parameterization {#sec-log-spline}
+
+### Exponential family form
+
+Rather than estimate $G$ nonparametrically over the space of all distributions, @KRW2024 parameterize the prior density as a member of an exponential family defined on a spline basis. The density takes the form:
+
+$$
+g(\theta; \alpha) = \frac{\exp(Q(\theta)'\alpha)}{\int \exp(Q(x)'\alpha) \, dx} = \exp\left(Q(\theta)'\alpha - A(\alpha)\right)
+$$ {#eq-log-spline}
+
+where:
+
+- $Q(\theta)$ is a $T$-dimensional vector of natural cubic spline basis functions evaluated at $\theta$,
+- $\alpha \in \mathbb{R}^T$ is the vector of spline coefficients to be estimated, and
+- $A(\alpha) = \log \int \exp(Q(x)'\alpha) \, dx$ is the log-normalizing constant that ensures $g$ integrates to one.
+
+This is the **log-spline density** formulation: the log of the prior density is a linear combination of spline basis functions. The exponential transformation guarantees that $g(\theta; \alpha) > 0$ for all $\theta$ and all $\alpha$, so every parameter vector produces a valid density. The normalizing constant $A(\alpha)$ is computed numerically by integrating over the support grid.
+
+::: {.callout-note}
+### Why log-spline?
+The log-spline approach originates in the density estimation literature and was adapted to the deconvolution setting by @Efron2016. Its appeal is threefold. First, the exponential family structure provides a smooth, strictly positive density for any coefficient vector $\alpha$. Second, natural cubic splines are flexible enough to capture a wide range of distributional shapes --- including skewness, multimodality, and heavy tails --- while maintaining smoothness. Third, the log-likelihood is a concave function of $\alpha$ (before adding the penalty), which facilitates optimization.
+:::
+
+### Discrete approximation
+
+In practice, the prior is evaluated on a finite grid of support points $\{\theta_1^*, \ldots, \theta_M^*\}$. The continuous density $g(\theta; \alpha)$ is approximated by the discrete probability vector:
+
+$$
+g_m(\alpha) = \frac{\exp(Q(\theta_m^*)'\alpha)}{\sum_{m'=1}^M \exp(Q(\theta_{m'}^*)'\alpha)}, \quad m = 1, \ldots, M
+$$ {#eq-discrete-prior}
+
+where $M$ is the number of support points. The Matlab baseline (one-level) deconvolution uses $M = 1000$, and the Matlab two-level model uses a coarser $M = 200$ per dimension to keep the two-dimensional joint evaluation tractable. The Python implementation uses the observed minimum and maximum of the data directly (`drrank_distribution.py:58-60`). The Matlab implementation uses a broader heuristic: it combines the empirical range with GMM-implied $\pm 5\sigma$ bounds and caps the final support at $\pm 7\sigma$ (`estimate_lsqnonlin.m:239-266`; see @sec-spline-deconvolution in Chapter 17 for the full derivation).
+
+
+## Spline Basis Construction {#sec-spline-basis}
+
+### Natural cubic splines
+
+The basis functions $Q(\theta)$ are natural cubic splines --- piecewise cubic polynomials with continuous second derivatives and the additional constraint that they are linear beyond the boundary knots. The default implementation uses R's `splines::ns()` function, called from Python via `rpy2`. When `rpy2` is unavailable, the code falls back to `patsy.dmatrix("cr(x, df=T)-1", ...)`, which provides a similar (though not identical) cubic spline basis.
+
+### Degrees of freedom
+
+The number of spline basis functions is controlled by the degrees-of-freedom parameter:
+
+- **df = 5** for the $\xi$ (firm-level) distribution in both one-level and two-level models
+- **df = 5** for the $\psi$ (industry-level) distribution in the Matlab two-level model (`T_psi_grid = 5` in the baseline code)
+
+More basis functions allow more flexible density shapes but increase the risk of overfitting. The penalty mechanism described in @sec-penalized-ml provides the counterbalancing regularization.
+
+### Standardization
+
+After computing the raw spline basis matrix, the code standardizes each column in two steps:
+
+1. **Centering and scaling**: subtract the column mean and divide by the column standard deviation.
+2. **L2 normalization**: divide each column by its Euclidean (L2) norm so that the resulting basis vectors have unit length.
+
+This standardization ensures that the penalty term (which operates on $\|\alpha\|_2$) treats all basis functions equally, regardless of their original scale. Without standardization, basis functions with larger magnitudes would be penalized more heavily, distorting the estimated density shape.
+
+
+## Penalized Maximum Likelihood {#sec-penalized-ml}
+
+### The convolution matrix
+
+The likelihood connects the observed data to the prior through the convolution matrix $\mathbf{P}$, an $N \times M$ matrix with entries:
+
+$$
+P_{im} = \frac{1}{s_i} \varphi\!\left(\frac{\hat{\theta}_i - \theta_m^*}{s_i}\right)
+$$ {#eq-convolution-matrix}
+
+where $\varphi$ is the standard normal density. Each row of $\mathbf{P}$ corresponds to an observation; each column corresponds to a support point. The entry $P_{im}$ gives the normal density of observation $i$ evaluated at support point $m$, scaled by the precision $1/s_i$. The marginal likelihood of observation $i$ under prior $g(\alpha)$ is then the inner product:
+
+$$
+f(\hat{\theta}_i \mid s_i; \alpha) = \sum_{m=1}^M P_{im} \cdot g_m(\alpha)
+$$
+
+which is the discrete analog of the convolution integral in @eq-convolution.
+
+### The penalized objective
+
+The estimator minimizes the penalized negative log-likelihood:
+
+$$
+\ell(\alpha) = -\sum_{i=1}^{N} \log\left(\sum_{m=1}^M P_{im} \cdot g_m(\alpha)\right) + c \cdot \|\alpha\|_2
+$$ {#eq-penalized-likelihood}
+
+The first term is the negative log-likelihood: it measures how well the prior $g(\alpha)$ explains the observed data after convolution with normal noise. The second term is the penalty, controlled by the scalar parameter $c \geq 0$. Larger $c$ shrinks the coefficients $\alpha$ toward zero, producing a prior closer to the uniform (maximum entropy) distribution on the support grid.
+
+::: {.callout-important}
+### Critical Detail: L2 Norm, Not L2 Squared
+The penalty is $c \cdot \|\alpha\|_2 = c \cdot \sqrt{\alpha'\alpha}$, **not** $c \cdot \|\alpha\|_2^2 = c \cdot \alpha'\alpha$. This is an unusual choice --- most regularization in statistics and machine learning uses the squared L2 norm (ridge regression) or the L1 norm (lasso). The unsquared L2 norm penalty has several distinctive properties:
+
+- It is **not differentiable at $\alpha = 0$**. The gradient of $\|\alpha\|_2$ at the origin is undefined.
+- Away from zero, the gradient is $c \cdot \alpha / \|\alpha\|_2$, which the code computes explicitly.
+- The shrinkage behavior differs from ridge regression. Ridge penalizes large coefficients quadratically, producing proportional shrinkage. The L2 norm penalty produces shrinkage that is inversely proportional to $\|\alpha\|_2$: when coefficients are already small, the penalty gradient is large relative to the coefficient magnitudes, producing aggressive shrinkage. When coefficients are large, the gradient is approximately $c \cdot \hat{\alpha}$ (a unit vector), producing constant-magnitude shrinkage.
+
+The code handles the non-differentiability pragmatically: the gradient is computed as $c \cdot \alpha / \|\alpha\|_2$ whenever $\|\alpha\|_2 > 0$, and the optimizer is initialized away from the origin.
+:::
+
+### Optimization
+
+The Python implementation minimizes $\ell(\alpha)$ using `scipy.optimize.minimize` with the conjugate gradient (CG) method. The likelihood function returns both the objective value and its analytic gradient, which CG requires. The Matlab implementation uses `fminunc` for the deconvolution step in both models, and `lsqnonlin` for the GMM estimation stage, relying on numerical gradients.
+
+
+## Penalty Calibration via `minimgap()` {#sec-minimgap}
+
+### The moment-matching criterion
+
+The penalty parameter $c$ controls the bias--variance tradeoff in the prior estimate. Too little penalty allows the prior to overfit noise in the data; too much penalty over-regularizes and forces the prior toward uniformity. @KRW2024 select $c$ by requiring that the estimated prior's moments match the bias-corrected data moments.
+
+Define the bias-corrected sample moments:
+
+- $\hat{m}_1 = N^{-1} \sum_i \hat{\theta}_i$ (sample mean of the estimates, which is unbiased for the prior mean under @eq-normal-noise and @eq-random-effects)
+- $\hat{m}_2 = \left(N^{-1} \sum_i \hat{\theta}_i^2 - N^{-1} \sum_i s_i^2\right)^{1/2}$ (bias-corrected sample standard deviation)
+
+Let $m(c) = (\text{mean}_G(c), \text{sd}_G(c))$ denote the mean and standard deviation of the estimated prior at penalty level $c$. The penalty is chosen to minimize the Wald-statistic-like gap:
+
+$$
+\text{gap}(c) = (\hat{m} - m(c))' \hat{V}^{-1} (\hat{m} - m(c))
+$$ {#eq-minimgap}
+
+where:
+
+- $\hat{m} = (\hat{m}_1, \hat{m}_2)$ is the vector of bias-corrected data moments,
+- $m(c) = (\text{mean}_G(c), \text{sd}_G(c))$ is the vector of prior moments at penalty $c$, and
+- $\hat{V}$ is the $2 \times 2$ variance-covariance matrix of $\hat{m}$.
+
+In the code, @eq-minimgap is exactly the closing lines of `minimgap()` (`drrank_prior.py:16-19`), verbatim:
+
+```python
+mean_theta = np.sum(supp_theta * g_theta) / np.sum(g_theta)
+sd_theta   = np.sqrt((np.sum((supp_theta ** 2) * g_theta) / np.sum(g_theta)) - mean_theta ** 2)
+difs = np.array([mean_theta - mean_ests, sd_ests - sd_theta])
+gap  = difs.T @ np.linalg.inv(vcv_ests) @ difs
+```
+
+`mean_theta`/`sd_theta` are the prior moments $m(c)$ formed from the fitted spline weights `g_theta`, and `mean_ests`/`sd_ests` are the data moments $\hat m$. The matrix $\hat V$ is the argument **`vcv_ests`** --- the variance-covariance of the moment vector. It is computed by the *caller* (`results_names.py` for the names application) and passed into `minimgap()`, not constructed inside it. (The sign asymmetry in `difs` --- prior-minus-data for the mean, data-minus-prior for the SD --- is immaterial inside the quadratic form.)
+
+The gap function measures the squared Mahalanobis distance between the data moments and the prior moments. When $\text{gap}(c) = 0$, the estimated prior perfectly reproduces the first two moments of the data. The optimal $c$ is the minimizer of this gap over a feasible range.
+
+### Scalar minimization
+
+The Python code uses `scipy.optimize.minimize_scalar` to minimize $\text{gap}(c)$ over the interval $c \in [0, 0.1]$. This is a one-dimensional optimization: for each candidate $c$, the full log-spline optimization is run to obtain $g(\hat{\alpha}(c))$, the prior moments $m(c)$ are computed, and the gap is evaluated. The Matlab code instead searches over a grid of penalty values.
+
+::: {.callout-note}
+### Why moment matching?
+Standard model selection criteria like AIC or BIC penalize the log-likelihood by a function of the number of parameters. These criteria are well-suited when the model is correctly specified but can perform poorly for deconvolution, where the "number of parameters" (the dimension of $\alpha$) is fixed by the spline degrees of freedom and does not capture the effective complexity introduced by the penalty. The moment-matching approach sidesteps model selection entirely: it asks only that the estimated prior be consistent with the data's first two moments, which are nonparametrically identified regardless of the prior's shape. This is a minimal consistency check rather than an optimality criterion.
+:::
+
+
+## Two-Level Model: Industry Effects {#sec-two-level}
+
+### Hierarchical structure
+
+Section 5.2 of @KRW2024 extends the baseline deconvolution to a two-level model that separates firm-level and industry-level variation. The precision-adjusted residual $v_i$ is decomposed into an industry effect $\eta_{k(i)}$ and a firm-level residual $\xi_i$:
+
+$$
+v_i = \eta_{k(i)} \cdot \xi_i \quad \text{(race)}, \qquad v_i = \eta_{k(i)} + \xi_i \quad \text{(gender)}
+$$ {#eq-hierarchical-RE}
+
+where $k(i)$ denotes the industry of firm $i$. The race specification uses a multiplicative structure, while the gender specification uses an additive structure.
+
+::: {.callout-note}
+### Notation: $\psi$ in Code vs. $\eta$ in Math
+The Matlab code uses `psi` (e.g., `c_psi`, `supp_psi`, `g_psi`) as the variable name for the between-industry component, while the mathematical notation in @KRW2024 and throughout this book uses $\eta$. These refer to the same object.
+:::
+
+::: {.callout-important}
+### Race vs. Gender: Multiplicative vs. Additive
+The choice between multiplicative and additive structures reflects the nature of the discrimination measures. For race, the outcome is a log contact rate ratio, and multiplicative industry effects preserve the log-ratio interpretation: an industry that doubles the baseline discrimination rate does so proportionally regardless of the firm's idiosyncratic component. For gender, the outcome allows for negative values in a way that makes additive decomposition more natural. This distinction affects the joint density derivation below and propagates through the entire estimation pipeline.
+:::
+
+### Joint density
+
+Under the multiplicative specification (race), the joint density of $v$ given the marginal densities $g_\xi$ and $g_\eta$ is:
+
+$$
+g_v(v) = \int g_\xi\!\left(\frac{v}{\eta}\right) \cdot g_\eta(\eta) \cdot \frac{1}{|\eta|} \, d\eta
+$$ {#eq-joint-density-race}
+
+The factor $1/|\eta|$ is the Jacobian from the change of variables $\xi = v/\eta$. Under the additive specification (gender), the joint density is the standard convolution:
+
+$$
+g_v(v) = \int g_\xi(v - \eta) \cdot g_\eta(\eta) \, d\eta
+$$ {#eq-joint-density-gender}
+
+Both $g_\xi$ and $g_\eta$ are parameterized as log-spline densities with their own coefficient vectors $\alpha_\xi$ and $\alpha_\eta$. The estimation proceeds by maximizing the joint penalized log-likelihood over both coefficient vectors simultaneously, with separate penalty parameters $c_\xi$ and $c_\psi$ selected via a two-dimensional version of the `minimgap()` criterion.
+
+### Two-level penalty selection
+
+In the two-level model, the `minimgap()` criterion operates over a grid of $(c_\xi, c_\psi)$ pairs. **This two-dimensional penalty search exists only in the Matlab implementation** (`get_posteriors.m` lines 71--203 together with `estimate_lsqnonlin.m`): Matlab searches over a pre-specified grid of penalty combinations, evaluating the gap function at each grid point and selecting the pair that minimizes it. The two-dimensional search is more computationally expensive than the one-level case, which motivates the coarser support grid ($M = 200$ per dimension instead of $M = 1000$) used by the Matlab two-level code.
+
+The Python package --- both the copy of `drrank_prior.py` in the replication archive and the pip-installable `drrank` library --- implements **one-level deconvolution only**. `drrank_prior.py` has no group or industry handling; `drrank_distribution.py` implements only the single-level analytical posterior (no simulation, no two-level joint density). Penalty selection in the Python path is a single one-dimensional `minimize_scalar` call on the scalar penalty $c$, as described in @sec-minimgap. Consequently, **the Python path does not support the industry-effects ($\eta$) decomposition at all**, and the entire two-level pipeline described in @sec-two-level is available only through Matlab.
+
+
+## Python vs. Matlab Implementation Differences {#sec-implementations}
+
+The paper's replication archive contains parallel implementations in Python and Matlab. While both implement the same statistical procedure, they differ in several consequential ways.
+
+| Aspect | Python (`drrank_prior.py`) | Matlab (`estimate_lsqnonlin.m` / `get_posteriors.m`) |
+|--------|---------------------------|--------------------------------|
+| Supported models | **One-level only** (single log-spline prior $\hat{g}_v$ over $v = \xi$; no industry effects) | **One-level and two-level** (industry effects via $v_i = \eta_{k(i)} \cdot \xi_i$ for race or $v_i = \eta_{k(i)} + \xi_i$ for gender) |
+| Optimizer | `scipy.optimize.minimize` (CG) | `fminunc` / `lsqnonlin` |
+| Penalty selection | `minimize_scalar` over scalar $c \in [0, 0.1]$ | One-level: scalar search. Two-level: grid search over $c_\xi \times c_\psi$ |
+| Spline basis | R via `rpy2`, `patsy` fallback | R via `system()` call |
+| Random starts | 1 (seeded) | 1000 (random), or 1 on SLURM |
+| Gradient | Analytic (returned by likelihood) | Not used (numerical in `lsqnonlin`) |
+| Bootstrap SE | Not implemented | 500 parametric bootstrap trials |
+| Posterior computation | Single-level analytical posterior in `drrank_distribution.py` (no simulation) | Analytical one-level posterior, plus two-level joint posterior in `get_posteriors.m` |
+
+: Implementation differences between Python and Matlab. {#tbl-implementations}
+
+The most consequential difference is the first row: the Python package (both the archive copy of `drrank_prior.py` and the pip-installable `drrank` library) has no group/industry handling at all. `drrank_prior.py` estimates a single scalar-penalty log-spline prior, and `drrank_distribution.py` implements only the one-level analytical posterior. Every result in @KRW2024 that relies on the industry-effects decomposition --- including the two-level priors and the $\pi_{ij}$ used for the firm grading optimization --- is produced by the Matlab code in `estimate_lsqnonlin.m` and `get_posteriors.m` (lines 71--203). The Python path is used in this companion only for the one-level names pipeline (Chapters 8--9).
+
+Several differences deserve elaboration.
+
+**Random starts.** The log-spline likelihood is generally well-behaved (log-concave before penalization), but the penalty term can introduce local minima. The Matlab implementation addresses this by running the optimizer from 1000 random starting points and selecting the solution with the lowest objective value. The Python implementation uses a single seeded starting point, relying on the conjugate gradient method's global convergence properties for concave objectives. When the penalty is large enough to create non-concavity, the single-start Python approach may find a different local optimum than the multi-start Matlab approach.
+
+**Gradient computation.** The Python implementation computes the analytic gradient of the penalized log-likelihood and passes it to the CG optimizer, which uses both the objective value and the gradient at each iteration. The Matlab `fminunc` function used for the deconvolution step relies on numerical gradient approximation via finite differences. Analytic gradients are faster and more accurate, but the numerical approach is simpler to implement and debug.
+
+**Bootstrap standard errors.** The Matlab implementation computes standard errors for the estimated prior via a parametric bootstrap: it simulates 500 datasets from the estimated model, re-estimates the prior on each, and reports the standard deviation of the resulting prior densities across bootstrap samples. The Python implementation does not include bootstrap standard errors. This is a feature gap rather than a design choice.
+
+
+## Connection to Alternative Approaches {#sec-alternatives}
+
+The log-spline deconvolution used by @KRW2024 is one of several approaches to estimating the mixing distribution in empirical Bayes problems. Two prominent alternatives deserve mention.
+
+**NPMLE (Kiefer--Wolfowitz).** The nonparametric maximum likelihood estimator places no structural assumptions on $G$ and instead estimates a discrete distribution with atoms at a finite set of support points. @KoenkerMizera2014 develop efficient convex optimization algorithms for the NPMLE, which is guaranteed to be a discrete distribution with at most $N$ support points (where $N$ is the sample size). The NPMLE has strong theoretical properties --- it is consistent and achieves minimax rates under certain conditions --- but the resulting discrete prior can produce discontinuous posterior estimates. Chapter 20 of this companion compares the log-spline and NPMLE approaches.
+
+**Gaussian mixtures.** A middle ground between the fully parametric (single Gaussian) and fully nonparametric (NPMLE) approaches is to model $G$ as a finite mixture of Gaussians. This produces smooth priors and is straightforward to estimate via EM. However, the number of mixture components must be chosen, and the likelihood surface can have many local optima. The log-spline approach avoids the component-selection problem by using a continuous parameterization.
+
+::: {.callout-note}
+### Further Reading
+The log-spline deconvolution approach builds on @Efron2016, who introduced log-spline priors for large-scale inference. @KoenkerMizera2014 develop the NPMLE via convex optimization. Gu and Koenker (2017) apply related methods to journal ranking. The textbook treatment in Efron (2010), *Large-Scale Inference*, provides broader context for empirical Bayes deconvolution.
+:::
+
+
+## Summary {#sec-deconv-theory-summary}
+
+This chapter laid out the mathematical theory behind the prior estimation in @KRW2024. The key elements are:
+
+1. **The deconvolution problem.** The observed estimates $\hat{\theta}_i$ are convolutions of the latent prior $G$ with normal noise of known variance $s_i^2$. Recovering $G$ from these noisy observations is an ill-posed inverse problem that requires regularization.
+
+2. **Log-spline parameterization.** The prior density is modeled as $g(\theta; \alpha) = \exp(Q(\theta)'\alpha - A(\alpha))$, where $Q(\theta)$ is a natural cubic spline basis and $A(\alpha)$ is the log-normalizing constant (@eq-log-spline). This exponential family form guarantees a strictly positive, smooth density for any coefficient vector $\alpha$.
+
+3. **Penalized maximum likelihood.** The coefficients $\alpha$ are estimated by minimizing the penalized negative log-likelihood (@eq-penalized-likelihood). The penalty $c \cdot \|\alpha\|_2$ uses the unsquared L2 norm --- an unusual choice that produces different shrinkage behavior than standard ridge regression and is not differentiable at the origin.
+
+4. **Penalty calibration.** The penalty parameter $c$ is selected by the `minimgap()` criterion (@eq-minimgap), which chooses $c$ to minimize the Wald-statistic distance between the estimated prior's moments and the bias-corrected data moments. This ensures that the prior is consistent with the data's first two moments.
+
+5. **Two-level extension.** The hierarchical model decomposes firm-level variation into industry and idiosyncratic components (@eq-hierarchical-RE), using multiplicative structure for race and additive structure for gender. Both component densities are estimated as log-spline priors with separate penalty parameters.
+
+With the theory established, Chapters 17 and 18 turn to the implementation: Chapter 17 walks through the Matlab baseline deconvolution pipeline in `decons.m` and `estimate_lsqnonlin.m`, and Chapter 18 covers the Matlab two-level estimation in `estimate_lsqnonlin.m`.

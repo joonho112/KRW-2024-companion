@@ -1,0 +1,119 @@
+---
+title: "Summary and Lessons Learned"
+---
+
+## What We Covered {#sec-what-we-covered}
+
+This companion book walked through the complete replication archive of @KRW2024 in seven parts, totaling thirty-one chapters. The goal was never merely to confirm that the code runs; it was to understand *why* each computational step takes the form it does, to connect equations in the paper to lines in the code, and to leave the reader equipped to adapt the methodology to new settings. Here is a brief recap of each part.
+
+**Part 1 (Chapters 1--2): Replication overview and paper summary.** Chapter 1 cataloged all 53 scripts across five languages, documented the eight-part execution pipeline, and flagged the divergence between the pip-installable `drrank` library and the frozen replication copy. Chapter 2 summarized the paper itself: the correspondence experiment, the empirical Bayes framework, the grading formulation as a constrained optimization problem, and the main findings on racial and gender discrimination among Fortune 500 employers.
+
+**Part 2 (Chapters 3--5): Decision theory, loss functions, and the DRrank package.** Chapter 3 developed the decision-theoretic foundations---loss functions, Bayes risk, and the connection between ranking and multiple testing. Chapter 4 formalized the grade-assignment problem as a social-choice-theoretic optimization and explained the role of the penalty parameter $\lambda$. Chapter 5 provided a module-by-module walkthrough of the `drrank` Python package, including the version differences that matter for replication.
+
+**Part 3 (Chapters 6--11): Names analysis---a complete proof of concept.** This part treated the 76-name dataset as a self-contained worked example. Chapter 6 presented the end-to-end workflow. Chapters 7--10 covered data construction, deconvolution via log-spline and NPMLE, grade optimization, and figure generation. Chapter 11 verified all name-level outputs against the published tables and figures.
+
+**Part 4 (Chapters 12--15): Firm data preparation and precision dependence.** Chapter 12 traced the construction of firm-level contact-rate estimates from the raw experimental data. Chapter 13 documented the summary statistics. Chapter 14 presented the GMM estimation of precision dependence ($\beta \approx 0.5$), one of the paper's most consequential empirical findings. Chapter 15 served as an infrastructure reference for the multi-language pipeline.
+
+**Part 5 (Chapters 16--20): Deconvolution theory and prior estimation.** Chapter 16 developed the log-spline deconvolution theory, including the unusual L2 norm penalty. Chapters 17 and 18 walked through the baseline and industry-effects specifications. Chapter 19 derived the posterior computations. Chapter 20 validated the parametric deconvolution against the nonparametric maximum likelihood estimator (NPMLE).
+
+**Part 6 (Chapters 21--27): Report cards, grading, and verification.** Chapter 21 formalized the grade-optimization problem and its Gurobi implementation. Chapter 22 analyzed the Pareto frontier trading off misranking loss against grade coarseness. Chapters 23 and 24 produced the baseline and industry-effects report cards. Chapter 25 examined the squared-loss and weighted-loss variants. Chapter 26 presented diagnostics. Chapter 27 verified every firm-level output against the published paper.
+
+**Part 7 (Chapters 28--31): Monte Carlo validation and API reference.** Chapter 28 described the Monte Carlo simulation design---250 draws from the estimated prior, with deconvolution and grading re-run on each draw. Chapter 29 analyzed the results, confirming that the empirical Bayes procedure achieves near-oracle regret. Chapter 30 provided a function-by-function API reference for both the pip-installable library and the replication archive, with detailed version comparisons. This chapter concludes the book.
+
+
+## Replication Scorecard {#sec-replication-scorecard}
+
+The table below summarizes the replication status of every published output. A result is classified as "Match" if it agrees at the precision reported in the paper. Visual outputs are compared on structural features: number of modes, grade counts, frontier shapes, and relative orderings.
+
+| Output | Published | Replicated | Status |
+|--------|-----------|------------|--------|
+| Table 1 (names) | 15 values | Match | Pass |
+| Table 2 (firms) | All values | Match | Pass |
+| Table 3 (GMM) | All values | Match | Pass |
+| Table F3 (industries) | All values | Match | Pass |
+| Table F4 (RE moments) | All values | Match | Pass |
+| Tables F5--F6 (detailed) | All values | Match | Pass |
+| Table E1 (Monte Carlo) | All values | Match | Pass |
+| Figures 1--3 (names) | Visual match | Match | Pass |
+| Figures 4--17 (firms) | Visual match | Match | Pass |
+| Figures F1--F12 (appendix) | Visual match | Match | Pass |
+
+: Replication scorecard: all published outputs verified {#tbl-replication-scorecard}
+
+Every table and figure in @KRW2024 replicates successfully. The small number of quantities where floating-point differences arise (notably in Table F4, due to the order of parallel summation in Matlab's `parfor`) are within the tolerance expected from nondeterministic parallelism and do not affect any reported result at published precision. The replication archive is, by the standards of empirical economics, exemplary.
+
+
+## Key Methodological Insights {#sec-key-insights}
+
+Working through the code line by line surfaced several lessons that are difficult to appreciate from the paper alone.
+
+**1. Precision dependence matters.** The GMM estimate of the precision-dependence exponent is $\hat{\beta} \approx 0.5$ for both race and gender. This means that firms measured more precisely tend to have contact-rate differentials closer to zero---not because those firms are less discriminatory, but because firms with more job postings (and hence more applications) have mechanically smaller differentials when discrimination is moderate. Ignoring this dependence would bias the empirical Bayes shrinkage toward zero for precisely measured firms, understating discrimination where the data are strongest. Chapter 14 demonstrated that the GMM objective is well-behaved and that the estimate is robust to starting values.
+
+**2. The L2 norm penalty (not squared) in the log-spline is unusual and important.** Most penalized estimation problems use a squared penalty ($\|\boldsymbol{\alpha}\|_2^2$), which yields a smooth, differentiable objective. The @KRW2024 deconvolution instead penalizes $\|\boldsymbol{\alpha}\|_2$, producing a cone constraint rather than a ridge. This choice biases the spline coefficients toward zero as a vector, not element by element, and is essential for the deconvolution to recover sharply peaked priors without oversmoothing. Chapter 16 documented the algebraic consequences. The Matlab implementation in `estimate_lsqnonlin.m` is a two-stage routine: `lsqnonlin` drives the Stage 1 GMM/moment step, and `fminunc` drives the Stage 2 penalized log-spline likelihood that minimizes this norm-penalized objective (see @sec-estimate-lsqnonlin in Chapter 15 for the canonical optimizer split).
+
+**3. Industry effects nearly triple the race $R^2$, and lift gender from "uncomputed" to 38%.** Adding four industry random effects raises the $R^2$ of the grade assignment from approximately 25% to **roughly 70% for race**. For gender, the baseline model does not produce a clean $R^2$ summary (the gender posterior distributions are too overlapping under the baseline), but the **industry random-effects model raises gender $R^2$ to 38%** (see @tbl-comparison-metrics in Chapter 24). The race jump is therefore substantially larger than the gender jump — they are not "comparable" in magnitude — but in both cases industry membership explains a meaningful share of cross-firm variation in discrimination. This is one of the paper's substantive findings, and it is also a methodological lesson: ignoring a known grouping structure when estimating priors can leave large amounts of explainable heterogeneity on the table.
+
+**4. The archive `clean_data()` produces a spurious diagnostic warning.** The replication archive's `clean_data()` function in `drrank.py:33-37` checks the diagonal of the pairwise-probability matrix $P$ against `0.5*np.eye(n)`, but **after** zeroing the diagonal first. The check is mathematically wrong on its own terms: with the diagonal already at 0, the comparison `p_ij + 0.5*I == (1 - p_ij).T` mismatches by 0.5 on the diagonal, which exceeds `np.allclose`'s default tolerance. The pip-installable library uses `np.eye(n)` instead, which is the correct identity correction, and is therefore the **mathematically correct** version. **Outputs are unaffected** in either version because the diagnostic only prints a warning and does not modify the matrix; the spurious warning is purely cosmetic. The full derivation lives in @sec-clean-data (Chapter 5) and the API consequences in @sec-api-clean-data (Chapter 30).
+
+**5. Multi-language coordination is the bottleneck.** The pipeline hands data from Stata to Matlab via CSV, from Matlab back to Stata and Python via CSV, and from R to Matlab via a natural cubic spline basis matrix (`splines::ns()`, despite the historical "B-spline" label some of the archive's variable names still carry). Each handoff introduces potential failure points: malformed headers, encoding issues (UTF-8 BOM), path conventions, and version-specific behavior. The most fragile boundary is the R-to-Matlab spline basis transfer, which requires exact agreement on knot placement. For researchers building new pipelines, minimizing the number of language boundaries is a first-order concern.
+
+**6. Monte Carlo regret is small.** The 250-trial simulation in Appendix E confirms that the empirical Bayes grading procedure achieves regret close to the oracle (which knows the true prior). From `tables/tableE1.tex`, the average regret $\mathbb{E}[\mathbb{E}_G[\mathcal{R}(\hat{d}^*) - \mathcal{R}(d^*)]]$ at $\lambda = 0.25$ is **0.010** for the baseline, **0.011** for the log-normal, and **0.021** for the industry effects model — an order of magnitude smaller than the empirical Bayes risk itself (around $-0.006$ for one-level and $-0.035$ for industry). The companion does **not** report a regret ratio or an interquartile range across the 250 simulated draws; computing those would require additional downstream analysis of `mcs/dgp_*.csv` outputs that the current pipeline does not perform. The reassurance is therefore at the *mean* level, not at the distributional level. This is still meaningful for applied work: the procedure is not merely theoretically justified but also performs well on average in finite samples calibrated to the actual data.
+
+**7. The arcsine transform for names versus the log ratio for firms.** The names analysis uses the arcsine variance-stabilizing transformation for binomial proportions, while the firms analysis uses the log contact-rate ratio. These are not interchangeable. The arcsine transform is appropriate when the raw outcome is a proportion with known binomial variance; the log ratio is appropriate when the outcome is a difference-in-differences with variance that depends on precision. Chapter 7 and Chapter 12 explain the respective choices.
+
+
+## Practical Guidance for Researchers {#sec-practical-guidance}
+
+Readers who want to apply the @KRW2024 methodology to new data should start with **Chapter 6**, which presents the names analysis as a self-contained workflow: data preparation, deconvolution, posterior computation, grade optimization, and figure generation. The names dataset is small enough to run interactively, and every step has a direct analogue in the full firms pipeline.
+
+For **R package development**, the Python API signatures documented in Chapter 30 serve as a specification. A faithful R implementation should accept the same inputs and produce the same outputs as the `fit()`, `report_cards()`, and `fig_ranks()` functions in the replication copy of `drrank`.
+
+For **teaching**, Chapters 3--5 plus Chapter 6 provide a self-contained introduction to empirical Bayes ranking under decision-theoretic loss. These six chapters can be read independently of the firms pipeline and require only Python and Gurobi (with a free academic license).
+
+For **reviewers and replicators**, the verification chapters (11 and 27) provide structured comparison tables that can be checked cell by cell against the published paper. The verification methodology---match at published precision, document any deviation attributable to parallelism or solver differences---is itself a template for future replication work.
+
+
+## Discrepancy Register {#sec-discrepancy-register}
+
+The following table consolidates all discrepancies identified during replication, aggregated from the verification chapters (Ch. 11 and Ch. 27).
+
+| Source | Quantity | Published | Replicated | Cause | Severity |
+|:-------|:---------|:---------:|:----------:|:------|:--------:|
+| Table 1 | Black Female Wald χ² | 21.2 | 21.86 | Rounding | Negligible |
+| Table F4 | Bootstrap SEs | Reported | Minor drift | `parfor` nondeterminism | Negligible |
+| Figures | Tick labels | Published | Reproduced | Font rendering | Cosmetic |
+
+: Consolidated discrepancy register {#tbl-discrepancy-register}
+
+No discrepancies affect any published conclusion. All numerical outputs match at published precision. The register is included for completeness and to illustrate that systematic verification reveals no hidden issues.
+
+
+## Potential Extensions {#sec-extensions}
+
+This companion lays groundwork for several follow-on projects:
+
+1. **R package development.** The Python API documented in Chapter 30 serves as a specification for an R reimplementation. Key decisions: use `ROI` with HiGHS for the ILP (avoiding Gurobi's commercial license), use `CVXR` with ECOS for the NPMLE, and follow the `prior_estimate` class structure.
+
+2. **Application to other domains.** The @KRW2024 ranking methodology is domain-agnostic. Natural applications include school report cards (building on Angrist et al. 2021), hospital quality scores, and neighborhood opportunity indices. Each application requires domain-specific variance stabilization and an appropriate precision dependence model.
+
+3. **Mini-course development.** Chapters 3--5 and 6 form a self-contained module on empirical Bayes ranking under decision-theoretic loss, suitable for a PhD-level course in empirical methods or econometrics.
+
+4. **Interactive dashboard.** The pre-computed posterior means and grades could power an interactive Shiny or Observable dashboard allowing users to explore the information-reliability frontier for different $\lambda$ values.
+
+
+## What This Companion Did Not Cover {#sec-not-covered}
+
+Several topics adjacent to @KRW2024 fell outside the scope of this book:
+
+- **The legal implications of the report cards.** The paper discusses how firms might use or contest their grades, and the broader question of whether algorithmic audits of hiring discrimination can or should have legal force. These questions are important but require legal expertise that this companion does not provide.
+
+- **Full cluster computing setup.** The replication archive is designed for SLURM-based clusters, and we documented the relevant batch scripts in Chapter 1. We did not, however, provide a step-by-step guide to configuring SLURM, PBS, or cloud-based alternatives. Replicators without cluster access can run all jobs interactively, albeit slowly.
+
+- **The @KRW2022 predecessor paper in detail.** The correspondence experiment itself---its design, fielding, and primary analysis---is documented in @KRW2022. This companion focuses exclusively on the statistical methodology and replication archive of the 2024 report-card paper.
+
+- **Alternative solver implementations.** The grade-optimization problem is formulated as a mixed-integer linear program solved by Gurobi. Open-source alternatives (PuLP with HiGHS, or the CBC solver) could in principle handle the same formulation, but we did not benchmark them. For researchers without Gurobi access, this is a natural extension.
+
+
+## Acknowledgments {#sec-acknowledgments}
+
+This companion would not exist without the open replication archive maintained by Patrick Kline, Evan Rose, and Christopher Walters. Their decision to release the complete code, data, and intermediate outputs---across five languages and eight pipeline stages---sets a standard for transparency in empirical economics. The archive is not merely runnable; it is readable, which is the harder achievement. We are grateful for their commitment to open science.

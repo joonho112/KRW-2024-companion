@@ -1,0 +1,125 @@
+---
+title: "Square-Weighted Loss Results"
+---
+
+## Overview {#sec-square-weighted}
+
+This chapter documents the square-weighted loss extension described in Section 3.6 and Online Appendix A of @KRW2024. Where the binary loss treated every misranked pair identically, the square-weighted loss scales the penalty by $|\theta_i - \theta_j|^2$, so that confusing a highly discriminatory firm with a nearly non-discriminatory one is far more costly than confusing two firms with similar discrimination levels. The extension is theoretically important --- it demonstrates that the report card methodology generalizes beyond the simple concordance/discordance framework --- but the paper treats it as a robustness check. The binary loss results documented in Chapters 22--24 remain the primary findings.
+
+| Item | Detail |
+|------|--------|
+| Paper section | Section 3.6 and Online Appendix A of @KRW2024 |
+| Archive script | `generate_grades.py` (with `losses = ["weighted_sq"]`; not the default) |
+| Pre-computed inputs | `dump/Pi_sq_groupfx{0,1}_{race,gender}.csv` |
+| Execution status | `generated-from-precomputed` / `source-audit-only` |
+
+: Chapter metadata {#tbl-sq-meta}
+
+No script in the replication archive generates square-weighted figures under the default configuration. The `generate_grades.py` script accepts a `losses` parameter, but the archive default is `losses = ["binary"]`. The eight TeX-labeled square-weighted appendix figures in the pre-publication TeX source do not appear in the published Online Appendix. However, the pre-computed $\Pi^{(2)}$ matrices --- the square-weighted pairwise inputs --- do exist in `dump/` and are produced by the Matlab posterior computation documented in Chapter 19.
+
+
+## Square-Weighted Loss (Equation 12) {#sec-sq-loss}
+
+The binary compound loss from Chapter 3 (@eq-compound-loss) treats every pairwise comparison symmetrically: a discordant pair contributes $+1$ to the loss and a concordant pair contributes $-\lambda$, regardless of how far apart the two firms are in true discrimination. Section 3.6 of @KRW2024 generalizes this by introducing magnitude-dependent weights. The square-weighted compound loss is:
+
+$$
+L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i>j}|\theta_i - \theta_j|^2\left[\mathbf{1}\{\text{discordant}\} - \lambda\cdot\mathbf{1}\{\text{concordant}\}\right]
+$$ {#eq-sq-loss}
+
+This is Equation 12 in @KRW2024, reproduced from the definition in Chapter 4 (@eq-square-weighted). Each pairwise term is now weighted by the squared gap $|\theta_i - \theta_j|^2$. The intuition is straightforward: misranking a firm with $\theta_i = 0.25$ against a firm with $\theta_j = 0.02$ (a 23-percentage-point gap in contact penalties) is a far more consequential error than misranking two firms whose true discrimination levels differ by 1 percentage point. The squared weighting makes this hierarchy of errors explicit in the loss function.
+
+The binary loss is the special case where the weight function is constant (equivalently, $|\theta_i - \theta_j|^0 = 1$ for all pairs). The paper's framework permits any power $p \geq 0$; the squared weighting ($p = 2$) is the specific extension analyzed in Online Appendix A.
+
+
+## Square-Weighted $\tau^2$ and DR$^2$ {#sec-sq-decomposition}
+
+Just as the binary loss decomposes into the discordance proportion DP and Kendall's $\bar{\tau}$ (Chapter 3, @sec-dp-tau), the square-weighted loss admits an analogous decomposition. Online Appendix A of @KRW2024 defines:
+
+- **$\text{DR}^2(\mathbf{d})$**: the square-weighted discordance rate. This is the fraction of pairwise loss attributable to discordant pairs, where each pair's contribution is weighted by $|\theta_i - \theta_j|^2$. Pairs with large discrimination differences contribute more to DR$^2$ when misranked.
+
+- **$\tau^2(\mathbf{d}, \boldsymbol{\theta})$**: the square-weighted rank correlation. This generalizes Kendall's $\tau$ by weighting concordant and discordant pairs by the squared gap. It captures how well the grades track the true ordering, with greater emphasis on getting the large-gap comparisons right.
+
+The square-weighted risk decomposes as:
+
+$$
+R^2(\mathbf{d}; \lambda) = (1 - \lambda)\,\text{DR}^2(\mathbf{d}) - \lambda\,\tau^2(\mathbf{d})
+$$ {#eq-sq-risk}
+
+This parallels the binary risk decomposition $R(\mathbf{d}; \lambda) = (1-\lambda)\,\text{DR}(\mathbf{d}) - \lambda\,\bar{\tau}(\mathbf{d})$ from Chapter 3. The optimizer minimizes $R^2(\mathbf{d}; \lambda)$ over all transitive grade assignments, using the same ILP machinery described in Chapter 4. The only change is the input matrix: instead of the binary pairwise probabilities $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$, the square-weighted formulation uses $\mu^{(2)}_{ij} = \mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]$.
+
+::: {.callout-note}
+### Same optimizer, different inputs
+The ILP formulation, transitivity constraints, and Gurobi solver are identical between binary and square-weighted loss. The entire difference is encoded in the $\Pi$ matrix fed to the optimizer. This modularity is a design strength of the @KRW2024 framework: the loss function choice enters only through the pairwise inputs, and the optimization code does not need to know which loss generated them.
+:::
+
+
+## Computing $\Pi^{(2)}$: The Pre-Computed Inputs {#sec-pi-sq-computation}
+
+The square-weighted pairwise matrices are computed alongside the binary matrices in the Matlab posterior code documented in Chapter 19. The key loop iterates over all pairs $(i,j)$ and all support points $(m_1, m_2)$ of the posterior:
+
+```matlab
+Pi_sq(i,j) = Pi_sq(i,j) + joint(m1,m2) * ...
+    (supp_theta(m1) - supp_theta(m2))^2;
+```
+
+Where `joint(m1,m2) = f_post(i,m1) * f_post(j,m2)` is the joint posterior mass at support points $m_1$ and $m_2$ (under posterior independence), and the squared gap $(\theta_{m_1} - \theta_{m_2})^2$ provides the weight. The summation runs only over cells where $\theta_{m_1} > \theta_{m_2}$, so the result is $\mu^{(2)}_{ij} = \mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid Y, G]$.
+
+The resulting matrices are written to four CSV files:
+
+| File | Description |
+|------|-------------|
+| `Pi_sq_groupfx0_race.csv` | Square-weighted Pi, baseline model, race |
+| `Pi_sq_groupfx0_gender.csv` | Square-weighted Pi, baseline model, gender |
+| `Pi_sq_groupfx1_race.csv` | Square-weighted Pi, industry effects model, race |
+| `Pi_sq_groupfx1_gender.csv` | Square-weighted Pi, industry effects model, gender |
+
+: Pre-computed square-weighted pairwise matrices in `dump/`. {#tbl-pi-sq-files}
+
+These files have the same $97 \times 97$ (firm-level) or $\sim$19 $\times$ 19 (industry-level) dimension as the binary $\Pi$ matrices. The Python grading pipeline can process them by setting `losses = ["weighted_sq"]` in `generate_grades.py`, which directs the code to load `Pi_sq_*` files instead of `Pi_*` files. Under the archive default (`losses = ["binary"]`), these matrices are computed but not consumed by the downstream grading code.
+
+On the Python side, the `compute_pis()` method in `drrank_distribution.py` accepts a `power` parameter that controls the weighting:
+
+- **`power=0`** (default): binary pairwise probabilities $\pi_{ij}$.
+- **`power=2`**: square-weighted quantities $\mu^{(2)}_{ij}$.
+
+The `drrank` package documentation in Chapter 5 provides the full API reference for this parameter.
+
+
+## What the Paper Finds {#sec-sq-results}
+
+Online Appendix A of @KRW2024 presents the weighted-loss framework, and the pre-publication square-weighted results serve as a robustness check on the binary loss findings. The key conclusions are:
+
+**Qualitative similarity.** For the race specification, the square-weighted loss produces grade assignments that are qualitatively similar to the binary loss results. The same firms tend to receive the worst grades under both loss functions, and the information--reliability frontier has a similar shape. This similarity is not surprising: the squared weighting primarily amplifies the contribution of pairs in the tails of the discrimination distribution, but those are also the pairs where the binary posterior probabilities are closest to 0 or 1, so the binary loss already handles them decisively.
+
+**Emphasis on large gaps.** The square-weighted loss places greater emphasis on correctly ranking pairs with large discrimination differences. In practice, this means the optimizer works harder to separate the most and least discriminatory firms --- precisely the pairs where the posterior evidence is already strongest. The result is that the square-weighted grades largely agree with the binary grades for firms in the tails, while potentially differing for firms in the middle of the distribution where discrimination differences are small and the weighting has less bite.
+
+**Robustness interpretation.** The paper presents the square-weighted results as evidence that the report card findings are not artifacts of the binary loss specification. The choice of loss function --- whether to penalize all misrankings equally or to weight by magnitude --- is a normative decision that depends on the intended use of the grades. The convergence of results across loss functions strengthens the paper's empirical conclusions, since the grade assignments are not sensitive to this particular modeling choice.
+
+::: {.callout-important}
+### Figures not generated by default
+The eight TeX-labeled figures for the pre-publication square-weighted appendix (analogous to the baseline and industry report cards, frontiers, and DR matrices in Chapters 22--24) do not appear in the published Online Appendix. The replication archive does not generate them under the default configuration. To produce them, one would set `losses = ["weighted_sq"]` in `generate_grades.py` and run the full grading pipeline against the `Pi_sq_*` matrices. The pre-computed inputs are available; only the downstream figure generation is not executed.
+:::
+
+
+## Why Binary Loss Is Foregrounded {#sec-binary-preferred}
+
+Given that both loss functions produce similar results, why does the paper use binary loss as its primary specification? Several considerations favor this choice:
+
+1. **Interpretability.** The binary discordance rate DR has a clean probabilistic interpretation: the fraction of between-grade pairs that are misranked. The square-weighted analogue DR$^2$ is harder to explain to a non-technical audience because the weighting makes the scale dependent on the distribution of $\theta$ values.
+
+2. **Comparability with Kendall's $\tau$.** At $\lambda = 1$, the binary loss reduces to negative Kendall's $\tau$, a well-known rank correlation measure. The square-weighted analogue does not correspond to a standard nonparametric statistic, making it less familiar to applied researchers.
+
+3. **Separation of concerns.** The binary loss answers the question "how often are grades wrong?" while the square-weighted loss answers "how badly are grades wrong?" The paper argues that the first question is more natural for a regulatory report card, where the primary concern is whether the grade ordering is defensible, not how far apart the misranked firms are.
+
+4. **Computational simplicity.** While both loss functions use the same optimizer, the binary $\Pi$ matrix has a bounded range $[0, 1]$, which aids numerical stability. The square-weighted matrix entries can span a wider range depending on the posterior support, requiring more care in solver tolerances.
+
+These considerations explain why Online Appendix A treats the weighted-loss extension as supplementary rather than primary. The theoretical contribution of the extension is to demonstrate that the framework accommodates a family of loss functions parameterized by the weighting power, of which binary ($p = 0$) and square-weighted ($p = 2$) are two members.
+
+
+## Summary {#sec-sq-summary}
+
+The square-weighted loss extension demonstrates the generality of the report card methodology developed in @KRW2024. By weighting each pairwise comparison by $|\theta_i - \theta_j|^2$, the loss function penalizes large-gap misrankings more heavily than small-gap ones. The entire modification enters through the pairwise input matrix: replacing the binary $\Pi$ with the square-weighted $\Pi^{(2)}$ is the only change required, and the optimization code runs identically.
+
+The pre-computed $\Pi^{(2)}$ matrices are available in `dump/` (four files covering the baseline and industry models for race and gender), but the downstream grading and figure generation are not executed under the archive default. The paper reports that the square-weighted results are qualitatively similar to the binary results, reinforcing the robustness of the empirical findings. The binary loss remains the preferred specification for its interpretability, its connection to Kendall's $\tau$, and the clean probabilistic meaning of the discordance rate.
+
+For readers interested in reproducing the square-weighted grades, the path is: load the `Pi_sq_*` files, set `losses = ["weighted_sq"]` in `generate_grades.py`, and run the grade optimization pipeline of Chapter 21. The same frontier, report card, and DR matrix visualizations from Chapters 22--24 can then be generated with the weighted inputs, producing the pre-publication square-weighted appendix figures.

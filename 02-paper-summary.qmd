@@ -1,0 +1,155 @@
+---
+title: "Paper Summary: The Experiment"
+---
+
+This chapter summarizes the first two sections of @KRW2024, covering the paper's core contribution---empirical Bayes (EB) report cards for ranking noisy discrimination estimates---and the large-scale correspondence experiment that supplies the data. Readers should treat this chapter as a map: it introduces the concepts, notation, and results that the rest of the companion unpacks in detail.
+
+## Introduction {#sec-intro}
+
+### The core idea
+
+Audit studies produce noisy estimates of employer-level discrimination. Naively ranking firms by their raw contact gaps is unreliable because sampling variation dominates the signal for most firms. @KRW2024 develop an EB grading methodology that assigns ordinal letter grades to these noisy measurements. Rather than attempting to recover the full ranking, the method groups firms into a small number of tiers, accepting some loss of information content in exchange for substantially greater reliability.
+
+Two properties characterize a good report card:
+
+1. **Information content**, measured by Kendall's tau ($\tau$) between assigned grades and the true latent parameters. Higher $\tau$ means the grading captures more of the true ordering.
+2. **Reliability**, measured by the discordance rate (DR)---the probability that two firms receiving different grades are actually ordered in the opposite direction. Lower DR means fewer grading errors.
+
+These objectives trade off against each other. A single parameter $\lambda \in [0,1]$ governs the tradeoff via the Bayes risk $(1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}$: higher $\lambda$ rewards rank information and yields finer, more informative grades, while lower $\lambda$ favors reliability ($\lambda = 0$ gives the trivial one-grade solution). The full mechanics --- including how the grade count grows with $\lambda$ --- are developed in @sec-role-lambda (Chapter 3).
+
+### Contribution relative to existing literature
+
+The paper sits at the intersection of several literatures. The *report card* tradition in public economics grades schools, hospitals, and neighborhoods to inform consumer and policy decisions. The *empirical Bayes* tradition---originating with @Robbins1956 and formalized parametrically by @Morris1983 --- provides tools for shrinking noisy estimates toward the prior mean. @Efron2016 developed nonparametric deconvolution methods that @KRW2024 build upon directly, extending the framework of @GuKoenker2017 to handle dependent data and to solve for optimal discrete grades rather than simply producing shrunken point estimates.
+
+The novelty of @KRW2024 lies in formalizing the *grading* step as an optimization problem with an explicit loss function, connecting it to the social choice literature on optimal voting rules, and applying the full pipeline to a high-stakes policy setting: racial and gender discrimination in hiring.
+
+::: {.callout-tip}
+### Where does this fit in the companion?
+This chapter provides context. The mathematical details of the loss function and optimization appear in @sec-loss-overview (Chapter 3) and @sec-optimization (Chapter 4). The software implementation is in Part 3 (Chapters 6--11) for names and Parts 4--6 (Chapters 12--27) for firms.
+:::
+
+## The Experiment {#sec-experiment}
+
+### Sampling frame and design
+
+The experiment targets firms drawn from the 2018 Fortune 500 list. Of these, @KRW2024 restrict attention to 108 firms with sufficient geographic variation in job postings to support within-firm estimation. Of these 108 firms, 97 have sufficient within-firm variation for the contact-rate estimation and form the main analysis sample. For each firm, the research team identified 125 entry-level job vacancies, each located in a different US county, to ensure geographic diversity.
+
+The experiment ran in five waves between October 2019 and April 2021. A core set of 72 firms appeared in all five waves; the remaining firms entered in later waves. The final sample comprises approximately 84,000 applications submitted to roughly 11,000 job postings at 108 employers.
+
+### Application structure
+
+Each vacancy received four pairs of fictitious applications---eight applications total. Within each pair, one applicant is assigned a distinctively Black name and one a distinctively White name. Names were selected following the approach of Bertrand and Mullainathan (2004), supplemented with data from North Carolina speeding ticket records to verify racial distinctiveness. A name qualifies as racially distinctive if more than 90% of individuals bearing that name belong to a single racial group.
+
+::: {.callout-note}
+### Name construction
+The name-signaling strategy is central to the experiment's internal validity. Chapter 6 traces the full pipeline from raw name data through the arcsine transform to final grade assignments.
+:::
+
+### Outcome measurement
+
+The primary outcome is **employer contact**: whether the employer reached out to the fictitious applicant within 30 days of application submission, via phone call, email, or text message. This binary outcome---contact or no contact---is the building block for all discrimination measures discussed below.
+
+## Contact Rate Measures {#sec-contact-measures}
+
+Several related quantities appear throughout the paper and this companion. Readers will encounter them repeatedly, so we define them here.
+
+**Contact rate.** For firm $i$ and demographic group $g$ (e.g., White or Black), the contact rate is the proportion of applications that received a callback:
+$$
+\bar{C}_{ig} = \frac{\text{number of contacts for group } g \text{ at firm } i}{\text{number of applications for group } g \text{ at firm } i}
+$$
+
+**Contact gap.** The difference in contact rates between White and Black applicants at firm $i$:
+$$
+\Delta_i = \bar{C}_{i,\text{White}} - \bar{C}_{i,\text{Black}}
+$$
+
+A positive gap indicates discrimination against Black applicants.
+
+**Proportional contact gap (log scale).** The paper's primary ranking metric for firms is not the level difference but the *log* difference in contact rates, which captures proportional bias:
+$$
+\hat{\theta}_i = \log\!\left(\bar{C}_{i,\text{White}}\right) - \log\!\left(\bar{C}_{i,\text{Black}}\right)
+$$
+This is the quantity that enters the EB machinery.
+
+**Arcsine square-root transform (names).** For the names analysis, individual name-level contact rates are transformed via:
+$$
+\hat{\theta}_i = \arcsin\!\left(\sqrt{C_i / N_i}\right)
+$$
+where $C_i$ is the number of contacts and $N_i$ the number of applications for name $i$. This variance-stabilizing transform yields approximately equal standard errors across names, simplifying the deconvolution step.
+
+**Studentized contact gap (firms).** For the firm-level analysis (introduced in Section 5.1 of the paper), the contact gap is studentized by dividing by its estimated standard error, producing a $t$-statistic $T_i$. The deconvolution then operates on the distribution of these studentized statistics. Chapter 12 documents how these statistics are constructed from the experimental data.
+
+## The Paper's Main Question {#sec-main-question}
+
+The overarching question is whether one can produce a **report card** that grades firms by their degree of hiring discrimination in a way that is:
+
+- **Informative**: the assigned grades have high rank correlation (Kendall's $\tau$) with the true underlying discrimination parameters.
+- **Reliable**: the probability that two differently-graded firms are actually ordered in the wrong direction (the discordance rate) is low.
+- **Uncertainty-aware**: grades account for estimation noise, shrinking noisy estimates toward the prior and grouping firms whose differences are not statistically meaningful.
+- **Covariate-enriched**: the framework can incorporate industry effects and other covariates to sharpen inference.
+
+This question connects to @BenjaminiHochberg1995 on multiple testing---both frameworks confront the challenge of making many simultaneous comparisons with controlled error rates---but the grading approach takes a fundamentally different path by optimizing an explicit ranking loss rather than controlling a testing-based error measure.
+
+## Methodological Pipeline Overview {#sec-pipeline-overview}
+
+The paper's results emerge from a six-stage computational pipeline spanning multiple programming languages (Stata for data preparation, Matlab for deconvolution and posteriors, Python plus Gurobi for grade optimization and figures, with additional R and shell-script components — see Chapter 1 for the full inventory). Equations and implementation details are deferred to later chapters; here we sketch the logic at a high level.
+
+| Stage | Task | Language |
+|:-----:|:-----|:--------:|
+| 1 | Estimate firm- and name-level contact rates from experimental data | Stata |
+| 2 | Estimate the prior distribution of discrimination via nonparametric deconvolution | Matlab |
+| 3 | Compute posterior means, variances, and pairwise ordering probabilities | Matlab |
+| 4 | Solve the optimal grade assignment problem (integer program) | Python + Gurobi |
+| 5 | Generate report-card figures and tables | Python |
+| 6 | Validate performance via Monte Carlo simulation | Matlab + Python |
+
+: The six-stage replication pipeline. {#tbl-pipeline}
+
+::: {.callout-important}
+### Software dependencies
+Stage 4 requires a Gurobi license for solving the integer programming problem. Academic licenses are available at no cost. See Chapter 1 for full software requirements.
+:::
+
+Each stage produces intermediate files consumed by subsequent stages. Chapter 1 (@sec-script-inventory) provides a complete inventory of every script and its inputs and outputs.
+
+## Connection to KRW (2022) {#sec-krw2022}
+
+@KRW2022 is the predecessor paper that conducted and analyzed the same correspondence experiment. That paper's central finding was that industry membership explains roughly 50% of the between-firm variation in racial discrimination, pointing to systematic rather than idiosyncratic patterns in hiring behavior.
+
+@KRW2024 builds on the same experimental data but makes two distinct advances:
+
+1. **Formal ranking methodology.** Where @KRW2022 tested hypotheses about individual firms, @KRW2024 develops the mathematical framework for optimally grading the entire distribution of firms, including the loss function, the optimization algorithm, and the diagnostic tools (Kendall's $\tau$, discordance rate, $R^2$).
+2. **Firm identity disclosure.** @KRW2024 discloses firm identities for the first time, producing named report cards that assign letter grades to specific employers.
+
+Readers interested in the experimental design and industry-level patterns should consult @KRW2022; this companion focuses on the grading methodology of @KRW2024.
+
+## Key Results Preview {#sec-results-preview}
+
+The paper produces report cards for four settings, summarized below. Detailed reconstruction of the firm report cards appears in Part 6 (Chapters 23--24).
+
+| Setting | Grades | Between-firm $R^2$ | Discordance rate | $\lambda$ |
+|:--------|:------:|:-------------------:|:----------------:|:---------:|
+| Names (race/sex) | 2 | --- | --- | 0.25 |
+| Race (baseline) | 3 | 25% | 3.9% | varies |
+| Race (industry controls) | 4 | 70% | 5.6% | varies |
+| Gender (industry controls) | 5 | 38% | 1.0% | varies |
+
+: Summary of main grading results. {#tbl-results-preview}
+
+Several patterns merit emphasis:
+
+- **Names** receive only two grades at $\lambda = 0.25$, reflecting low signal-to-noise. The grades are strongly --- though not perfectly --- aligned with race and carry essentially no information about sex (see the cross-tab in @sec-demographics, Chapter 9). The cleanly bimodal signal is consistent with the name selection criterion targeting racial distinctiveness.
+- **Industry controls substantially improve grading.** Moving from baseline to industry-adjusted models increases the number of supportable grade tiers and raises $R^2$ from 25% to 70% for race, confirming the @KRW2022 finding that industry is a major source of variation.
+- **Gender grades are more precise than race grades.** The gender report card supports five tiers with a discordance rate of only 1.0%, reflecting larger and more precisely estimated gender contact gaps.
+- **The four-fifths rule.** Section 6 of the paper connects the grading results to the legal standard used in disparate impact litigation, under which a selection rate for a protected group below 80% of the rate for the favored group is considered prima facie evidence of discrimination. The report cards identify firms that fall below this threshold.
+
+## Further Reading {#sec-further-reading}
+
+::: {.callout-note}
+### Background references
+
+- **Empirical Bayes foundations.** @Efron2016 provides the deconvolution framework; @Morris1983 covers parametric EB; @Robbins1956 introduced the EB concept. Chapter 16 of this companion traces the mathematical connections.
+- **Multiple testing.** @BenjaminiHochberg1995 is the canonical reference on false discovery rate control, which @KRW2024 contrast with the grading approach.
+- **Discrimination testing.** @KRW2022 provides the experimental foundation. Bertrand and Mullainathan (2004) is the methodological template for correspondence experiments using racially distinctive names.
+- **Report cards in economics.** The broader report card literature---covering schools, hospitals, and neighborhoods---is surveyed in the introduction of @KRW2024.
+:::

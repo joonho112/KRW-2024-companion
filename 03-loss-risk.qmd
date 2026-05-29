@@ -1,0 +1,420 @@
+---
+title: "Loss Functions, Risk, and the Tuning Parameter"
+---
+
+## Overview {#sec-loss-overview}
+
+This chapter develops the decision-theoretic framework that underpins the report card methodology of @KRW2024. Before any data are processed or any code is run, the researcher must answer a conceptual question: *what does it mean to rank firms well?* The answer requires a loss function that penalizes incorrect rankings, a risk criterion that integrates over posterior uncertainty, and a tuning parameter that governs the tradeoff between information content and reliability.
+
+The material corresponds to Sections 3.1--3.4 and 3.7 of the paper. We proceed from the simplest building block---a pairwise comparison between two firms---to the full compound loss over all pairs, then to the Bayes risk that replaces unknown true parameters with posterior beliefs, and finally to the role of the tuning parameter $\lambda$ in controlling how aggressively the grading separates firms.
+
+**Scripts documented.** This chapter covers `drrank_loss.py`, which implements the expected Kendall's $\tau$ and discordance proportion as Gurobi linear expressions. The file is short (35 lines) but foundational: every grade optimization in the companion ultimately calls these two functions.
+
+**How it fits.** The loss function defined here feeds directly into the integer programming formulation of @sec-optimization (Chapter 4). The deconvolution machinery of Chapters 16--20 produces the posterior probabilities $\pi_{ij}$ that appear in the risk expressions below. The grade tables in Chapters 23--24 are the final output of minimizing this risk.
+
+
+## Gambling Over Ranks {#sec-gambling}
+
+### Setup
+
+Consider $n$ firms, each characterized by a scalar latent parameter $\theta_i$ measuring the true discrimination level. The goal is to assign each firm an ordinal grade $d_i \in \{1, \ldots, \bar{d}\}$, where higher grades indicate worse discrimination. The data do not reveal $\theta_i$ directly but do support posterior beliefs $B$ over the joint distribution of $\boldsymbol{\theta} = (\theta_1, \ldots, \theta_n)$.
+
+The fundamental inputs are the **pairwise posterior probabilities**:
+
+$$
+\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})
+$$ {#eq-pairwise-prob}
+
+These encode the decision-maker's beliefs about every pairwise comparison. By construction, $\pi_{ij} + \pi_{ji} = 1$ (ignoring ties, which occur with probability zero under continuous priors).
+
+### The pairwise gamble
+
+@KRW2024 motivate the loss function through a decision-theoretic thought experiment (Section 3.1). Consider a single pair of firms $(i, j)$. The decision-maker must choose whether to rank $i$ above $j$, rank $j$ above $i$, or assign them the same grade. The payoffs are:
+
+- **Correct ranking**: payoff $\lambda \in [0,1]$
+- **Incorrect ranking**: payoff $-1$
+- **Tied grades**: payoff $0$
+
+The expected utility of a pairwise grading decision is:
+
+$$
+EU(\pi_{ij}, d; \lambda) = (\lambda\pi_{ij} - \pi_{ji}) \cdot \mathbf{1}\{d_i > d_j\} + (\lambda\pi_{ji} - \pi_{ij}) \cdot \mathbf{1}\{d_i < d_j\}
+$$ {#eq-pairwise-EU}
+
+where $\pi_{ji} = 1 - \pi_{ij}$. Assigning a tie ($d_i = d_j$) always yields zero expected utility, so the decision-maker will rank firms differently only when the expected gain from a correct ranking outweighs the expected cost of an error.
+
+::: {.callout-important}
+### Optimal pairwise rule
+The expected-utility-maximizing rule is to assign $d_i > d_j$ if and only if $\pi_{ij} > 1/(1+\lambda)$. When $\lambda = 1$, this threshold is $0.5$---rank whenever the posterior tips in either direction. When $\lambda$ is small, the threshold approaches $1$---rank only when nearly certain.
+:::
+
+This pairwise decision rule is the foundation of the entire methodology. The compound loss aggregates these pairwise decisions, and the optimization in Chapter 4 finds grade assignments that respect this rule while maintaining transitivity.
+
+
+## Compound Loss {#sec-compound-loss}
+
+### From pairs to a global loss function
+
+Extending the pairwise logic to all $\binom{n}{2}$ pairs, @KRW2024 define the compound loss (their Equation 1):
+
+$$
+\begin{aligned}
+L(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1} \sum_{i=2}^{n}\sum_{j=1}^{i-1}\Bigg[
+&\underbrace{\mathbf{1}\{\theta_i > \theta_j,\; d_i < d_j\} + \mathbf{1}\{\theta_i < \theta_j,\; d_i > d_j\}}_{\text{discordant pairs}} \\
+&- \lambda\underbrace{\left(\mathbf{1}\{\theta_i < \theta_j,\; d_i < d_j\} + \mathbf{1}\{\theta_i > \theta_j,\; d_i > d_j\}\right)}_{\text{concordant pairs}}\Bigg]
+\end{aligned}
+$$ {#eq-compound-loss}
+
+Each pair $(i,j)$ falls into one of three categories:
+
+1. **Concordant**: the grades agree with the true ordering ($d_i > d_j$ and $\theta_i > \theta_j$, or vice versa). These reduce the loss by $\lambda$.
+2. **Discordant**: the grades disagree with the true ordering. These increase the loss by $1$.
+3. **Tied grades**: $d_i = d_j$. These contribute zero to the loss regardless of the true ordering.
+
+The asymmetry between the concordance reward ($\lambda$) and the discordance penalty ($1$) is what makes the grading conservative. Errors are always more costly than correct rankings are beneficial (since $\lambda \leq 1$), so the optimal grading will tie firms unless there is sufficient posterior evidence to separate them.
+
+::: {.callout-note}
+### Connection to Kendall's $\tau$
+When $\lambda = 1$, every discordance costs $1$ and every concordance saves $1$, so the loss equals $-\tau(\mathbf{d}, \boldsymbol{\theta})$ (negative Kendall's tau). Minimizing the loss at $\lambda = 1$ is therefore equivalent to maximizing rank correlation between the grades and the truth.
+:::
+
+
+## The DP--$\tau$ Decomposition {#sec-dp-tau}
+
+The compound loss admits a clean decomposition into two familiar quantities. Define the **discordance proportion**:
+
+$$
+DP(\mathbf{d}, \boldsymbol{\theta}) = \binom{n}{2}^{-1} \sum_{i > j} \left(\mathbf{1}\{\theta_i > \theta_j,\; d_i < d_j\} + \mathbf{1}\{\theta_i < \theta_j,\; d_i > d_j\}\right)
+$$ {#eq-DP-def}
+
+and **Kendall's tau**:
+
+$$
+\tau(\mathbf{d}, \boldsymbol{\theta}) = \binom{n}{2}^{-1} \sum_{i > j} \left(\mathbf{1}\{\text{concordant}\} - \mathbf{1}\{\text{discordant}\}\right)
+$$ {#eq-tau-def}
+
+Then the compound loss can be written as:
+
+$$
+L(\mathbf{d}, \boldsymbol{\theta}; \lambda) = (1 - \lambda) \cdot DP(\mathbf{d}, \boldsymbol{\theta}) - \lambda \cdot \tau(\mathbf{d}, \boldsymbol{\theta})
+$$ {#eq-dp-tau-decomp}
+
+::: {.callout-important}
+### Interpreting the decomposition
+The loss is a weighted combination of two objectives:
+
+- **Minimizing discordance** (weight $1 - \lambda$): avoid grading errors. Making fewer pairwise distinctions reduces DP.
+- **Maximizing Kendall's $\tau$** (weight $\lambda$): capture as much of the true ordering as possible. Making more pairwise distinctions increases $\tau$.
+
+At $\lambda = 1$, the DP term vanishes and the loss is pure $-\tau$: maximize information regardless of errors. As $\lambda \to 0$, the DP term dominates: avoid errors at all costs, even if that means tying everyone.
+:::
+
+
+## Discordance Rate and Bayes Risk {#sec-discordance-risk}
+
+### From oracles to posteriors
+
+The compound loss $L$ depends on the unknown true parameters $\boldsymbol{\theta}$. In practice, we replace $\boldsymbol{\theta}$ with posterior beliefs. This yields the **Bayes risk**.
+
+### Discordance rate
+
+The **discordance rate** is the posterior expectation of the discordance proportion:
+
+$$
+DR(\mathbf{d}) = \binom{n}{2}^{-1} \sum_{i>j} \left(\mathbf{1}\{d_i < d_j\}\,\pi_{ij} + \mathbf{1}\{d_i > d_j\}\,\pi_{ji}\right)
+$$ {#eq-DR}
+
+where $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$ as defined in @eq-pairwise-prob. Each term answers: if we grade $i$ below $j$, what is the posterior probability that we are wrong? The discordance rate averages these error probabilities over all pairs that receive different grades.
+
+### Expected Kendall's $\tau$
+
+Similarly, the **expected Kendall's tau** replaces the indicator functions with posterior probabilities:
+
+$$
+\bar{\tau}(\mathbf{d}) = \binom{n}{2}^{-1} \sum_{i>j} \left[(\pi_{ij} - \pi_{ji})\,\mathbf{1}\{d_i > d_j\} + (\pi_{ji} - \pi_{ij})\,\mathbf{1}\{d_i < d_j\}\right]
+$$ {#eq-expected-tau}
+
+### Bayes risk
+
+Taking the posterior expectation of @eq-dp-tau-decomp, the **Bayes risk** is:
+
+$$
+\mathcal{R}(\mathbf{d}; \lambda) = (1 - \lambda) \cdot DR(\mathbf{d}) - \lambda \cdot \bar{\tau}(\mathbf{d})
+$$ {#eq-bayes-risk}
+
+The optimal grade assignment $\mathbf{d}^*(\lambda)$ minimizes this risk:
+
+$$
+\mathbf{d}^*(\lambda) = \arg\min_{\mathbf{d}} \; \mathcal{R}(\mathbf{d}; \lambda)
+$$ {#eq-optimal-grades}
+
+::: {.callout-note}
+### Why "Bayes risk"?
+The terminology follows standard decision theory. The risk of a decision rule is its expected loss, where the expectation is taken with respect to the (posterior) distribution of the unknown parameters. The grade assignment $\mathbf{d}^*$ that minimizes the Bayes risk is the Bayes-optimal rule: no other grading can achieve lower expected loss given the available information.
+:::
+
+::: {.callout-note}
+### Two modes of operation
+The `report_cards()` function in `drrank.py` accepts *either* a $\lambda$ value or a target DR, but not both. When $\lambda$ is supplied, the code minimizes the Bayes risk directly. When DR is supplied, the code minimizes $-\bar{\tau}$ subject to a DR constraint. Both approaches produce optimal grades, but the $\lambda$ formulation is the primary one analyzed in the paper.
+:::
+
+
+## The Role of $\lambda$ {#sec-role-lambda}
+
+### Posterior threshold
+
+From the pairwise gamble in @sec-gambling, the optimal rule assigns $d_i > d_j$ if and only if the posterior probability exceeds a threshold determined by $\lambda$:
+
+$$
+d_{ij} = \mathbf{1}\!\left\{\pi_{ij} > \frac{1}{1+\lambda}\right\}
+$$ {#eq-threshold}
+
+This threshold controls how much posterior evidence is required before the grading distinguishes two firms.
+
+### Key values of $\lambda$
+
+| $\lambda$ | Threshold $\frac{1}{1+\lambda}$ | Behavior |
+|:---------:|:-------------------------------:|:---------|
+| 1.0       | 0.500 | MAP rule: rank whenever the posterior tips in either direction |
+| 0.5       | 0.667 | Moderate: require two-thirds posterior confidence |
+| 0.25      | 0.800 | Paper's baseline for firms: require 80% posterior confidence |
+| 0.2       | 0.833 | More conservative: require strong evidence |
+| 0.1       | 0.909 | Near-certainty required |
+| $\to 0$   | $\to 1.0$ | All firms receive the same grade |
+
+: The tuning parameter $\lambda$ and corresponding pairwise thresholds. {#tbl-lambda-thresholds}
+
+### Behavioral implications
+
+The table reveals the practical consequences. At the paper's baseline of $\lambda = 0.25$ (corresponding to an 80% posterior confidence threshold), two firms receive different grades only if the posterior probability that one truly discriminates more exceeds 80%. This is a deliberately conservative choice: the cost of an incorrect ranking ($-1$) is four times the benefit of a correct one ($0.25$). As $\lambda$ increases toward 1, the grading becomes more aggressive---more grade tiers, more pairwise distinctions, but a higher fraction of those distinctions will be wrong. As $\lambda$ decreases toward 0, the grading becomes more conservative---fewer tiers, fewer distinctions, but the remaining distinctions are highly reliable.
+
+### Scientific reporting interpretation
+
+@KRW2024 offer an elegant interpretation of $\lambda$ through the lens of scientific communication (Section 3.4). Suppose a report card is read by an audience of which a fraction $q$ are "informed" readers who will look past the grades to the underlying data, while $1 - q$ are "uninformed" readers who take the grades at face value. Then:
+
+$$
+\lambda = \frac{1-q}{1+q}
+$$ {#eq-lambda-q}
+
+When $q = 0$ (all readers are uninformed), $\lambda = 1$ and the grading should be maximally informative. When $q$ is large, $\lambda$ shrinks and the grading becomes more conservative because most readers will verify the claims independently. The value $\lambda = 0.2$ corresponds to $q = 2/3$: two-thirds of readers are assumed to be informed. Note that this differs from the paper's primary baseline of $\lambda = 0.25$ for firms; the scientific-reporting interpretation provides a separate motivation for specific $\lambda$ values.
+
+::: {.callout-note}
+### Sensitivity to $\lambda$
+The paper explores a range of $\lambda$ values. As $\lambda$ increases from the baseline, more grade categories emerge and $\bar{\tau}$ rises, but so does the discordance rate. The frontier traced out by varying $\lambda$ is the subject of Chapter 22.
+:::
+
+
+## Discordance Rates Between Grades {#sec-DR-between}
+
+### Pairwise discordance rates
+
+Section 3.7 of @KRW2024 introduces a finer diagnostic: the discordance rate *between specific grade pairs*. For two grades $g > g'$, define:
+
+$$
+DR_{g,g'} = \frac{\sum_{i: d_i = g}\sum_{j: d_j = g'} \pi_{ji}}{\sum_{i: d_i = g}\sum_{j: d_j = g'} 1}
+$$ {#eq-DR-gg}
+
+This is the average posterior probability that a firm graded $g$ actually discriminates *less* than a firm graded $g'$. It is a directed, pairwise error rate analogous to the false discovery rate in multiple testing.
+
+### Connection to directional FDR
+
+The discordance rate $DR_{g,g'}$ is the Bayesian analog of the directional false discovery rate (FDR) from the multiple testing literature [@BenjaminiHochberg1995]. While classical FDR controls the expected proportion of false rejections among all rejections, $DR_{g,g'}$ controls the expected proportion of incorrectly ordered pairs within a specific grade comparison. The key difference is that the Bayesian version conditions on the data, while the frequentist version averages over hypothetical replications.
+
+### Bayes factor interpretation
+
+A complementary summary is the **Bayes factor** for the grade comparison:
+
+$$
+BF_{g,g'} = \frac{1 - DR_{g,g'}}{DR_{g,g'}}
+$$ {#eq-BF-gg}
+
+When $BF_{g,g'} = 4$, for instance, the posterior odds are 4-to-1 that a firm in grade $g$ truly discriminates more than a firm in grade $g'$. These Bayes factors provide an intuitive calibration of the grading's reliability at each boundary.
+
+
+## Code Walkthrough: `drrank_loss.py` {#sec-code-walkthrough}
+
+The entire loss-function module is 35 lines of code, including comments and docstrings. It imports only `gurobipy` and defines two functions: `tau()` and `dp()`. We present the full file and then walk through each function.
+
+```python
+##########################################################
+#### Loss functions and estimation functions          ####
+##########################################################
+import gurobipy as gp
+
+def tau(i_j, Pij, Dij):
+    """
+    Computed expected tau
+    Parameters:
+    i_j: Coordinates of the Pij
+    Pij: Posterior estimates of the probability of observation i being
+         more biased than observation j
+    Dij: Pairwise indicators
+    Eij: Pairwise indicators
+    """
+    return gp.quicksum(
+                Pij[a]*Dij[a] + Pij[(a[1],a[0])]*Dij[(a[1],a[0])]
+                - Pij[a]*Dij[(a[1],a[0])] - Pij[(a[1],a[0])]*Dij[a]
+                            for a in i_j)
+
+
+def dp(i_j, Pij, Dij):
+    """
+    Computed expected discordance proportion
+    Parameters:
+    i_j: Coordinates of the Pij
+    Pij: Posterior estimates of the probability of observation i being
+         more biased than observation j
+    Dij: Pairwise indicators
+    Eij: Pairwise indicators
+    """
+    # Set objective function
+    return gp.quicksum(
+                        Pij[a]*Dij[(a[1],a[0])] + Pij[(a[1],a[0])]*Dij[a]
+                                for a in i_j)
+```
+
+### Data structures
+
+The three arguments are shared by both functions:
+
+- **`i_j`**: The full $N^2$ coordinate set, built in `clean_data()` via `np.repeat` / `np.tile` as the Cartesian product $\{1,\dots,N\} \times \{1,\dots,N\}$. Every ordered pair is included --- both $(i,j)$ and $(j,i)$, plus the diagonal $(i,i)$. The full matrix is required because `tau()` and `dp()` look up `Dij[(a[1],a[0])]` inside their sums, so both orientations must exist as keys in the `Dij` dictionary that Gurobi builds from `i_j`.
+- **`Pij`**: A dictionary keyed by tuples. `Pij[(i,j)]` $= \pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$. By convention, `Pij[(j,i)]` $= \pi_{ji} = 1 - \pi_{ij}$.
+- **`Dij`**: Gurobi binary decision variables. `Dij[(i,j)]` $= \mathbf{1}\{d_i > d_j\}$. These are the unknowns the optimizer solves for.
+
+### Line-by-line: `tau()`
+
+We are about to see how the four terms inside the summation map to the concordance/discordance logic. For each pair $a = (i, j)$ in `i_j`, the sum contains four terms:
+
+| Code expression | Math | Meaning |
+|:----------------|:-----|:--------|
+| `Pij[a]*Dij[a]` | $\pi_{ij} \cdot \mathbf{1}\{d_i > d_j\}$ | Concordance: $i$ ranked above $j$, $i$ truly worse |
+| `Pij[(a[1],a[0])]*Dij[(a[1],a[0])]` | $\pi_{ji} \cdot \mathbf{1}\{d_j > d_i\}$ | Concordance: $j$ ranked above $i$, $j$ truly worse |
+| `-Pij[a]*Dij[(a[1],a[0])]` | $-\pi_{ij} \cdot \mathbf{1}\{d_j > d_i\}$ | Discordance: $j$ ranked above $i$, but $i$ truly worse |
+| `-Pij[(a[1],a[0])]*Dij[a]` | $-\pi_{ji} \cdot \mathbf{1}\{d_i > d_j\}$ | Discordance: $i$ ranked above $j$, but $j$ truly worse |
+
+: Term-by-term decomposition of `tau()`. {#tbl-tau-terms}
+
+The sum of these four terms for a single pair equals (concordances) $-$ (discordances), weighted by posterior probabilities. Summing over all pairs gives the unnormalized expected $\tau$.
+
+### Line-by-line: `dp()`
+
+The discordance proportion function contains exactly the two discordance terms from `tau()`, without the concordance terms:
+
+| Code expression | Math | Meaning |
+|:----------------|:-----|:--------|
+| `Pij[a]*Dij[(a[1],a[0])]` | $\pi_{ij} \cdot \mathbf{1}\{d_j > d_i\}$ | Misrank: $j$ ranked above $i$, but $i$ truly worse |
+| `Pij[(a[1],a[0])]*Dij[a]` | $\pi_{ji} \cdot \mathbf{1}\{d_i > d_j\}$ | Misrank: $i$ ranked above $j$, but $j$ truly worse |
+
+: Term-by-term decomposition of `dp()`. {#tbl-dp-terms}
+
+The sum counts expected misrankings across all pairs.
+
+### Assembly into the Bayes risk
+
+In the optimization code (covered in Chapter 4), the Bayes risk is assembled as:
+
+```python
+loss = (1-lamb)*dp(i_j, Pij, Dij) - lamb*tau(i_j, Pij, Dij)
+```
+
+This is a direct translation of @eq-bayes-risk up to a positive rescaling. The variable `lamb` is $\lambda$, `dp()` returns the unnormalized $\sum DP$, and `tau()` returns the unnormalized $\sum \tau$. Because `i_j` iterates over all $N^2$ ordered pairs, each off-diagonal unordered pair $\{i,j\}$ is visited twice --- once as $(i,j)$ and once as $(j,i)$ --- while diagonal entries contribute nothing (the diagonal of `Pij` is zeroed in `clean_data()`, and $D_{ii}=0$ by construction). The implemented objective therefore equals $2\binom{n}{2}$ times the $\binom{n}{2}$-normalized loss of @eq-bayes-risk on the off-diagonal; since $2\binom{n}{2}$ is a strictly positive constant, the argmin is unchanged and the normalization is omitted. Gurobi then minimizes this expression over the binary decision variables `Dij`, subject to the transitivity constraints established in Chapter 4.
+
+::: {.callout-important}
+### Code-to-math correspondence
+The implementation is a direct, term-by-term translation of the mathematics: every summand in `tau()` and `dp()` corresponds to a concordance or discordance event in @eq-bayes-risk. The one bookkeeping detail worth flagging is the iteration pattern. Because `i_j` ranges over all $N^2$ ordered pairs rather than the upper triangle, each off-diagonal pair is counted twice and the diagonal contributes zero, so the objective Gurobi sees is exactly $2\binom{n}{2}$ times the paper's normalized loss. This is a deliberate consequence of using the full coordinate dictionary --- needed so that `Dij[(a[1],a[0])]` lookups always resolve --- and not a hidden approximation: positive rescaling leaves the argmin untouched, so the optimal ranking is identical to the one defined by the mathematics.
+:::
+
+::: {.callout-note}
+### Why `gp.quicksum`?
+Both functions use `gp.quicksum` rather than Python's built-in `sum`. This is a Gurobi-specific function that builds linear expressions efficiently without creating intermediate Python objects. It is functionally equivalent to `sum()` but avoids quadratic memory growth when constructing large linear expressions over decision variables.
+:::
+
+
+## Worked Example {#sec-worked-example}
+
+To build intuition, consider a small example with $n = 3$ firms. Suppose the posterior pairwise probabilities are:
+
+- $\pi_{12} = 0.90$ (firm 1 very likely discriminates more than firm 2)
+- $\pi_{13} = 0.95$ (firm 1 very likely discriminates more than firm 3)
+- $\pi_{23} = 0.70$ (firm 2 probably discriminates more than firm 3, but with less certainty)
+
+There are $\binom{3}{2} = 3$ pairs.
+
+### Case 1: $\lambda = 1$ (MAP rule, threshold = 0.5)
+
+At $\lambda = 1$, we rank firms differently whenever $\pi_{ij} > 0.5$. All three probabilities exceed this threshold, so the optimal grading assigns distinct grades: $d_1 > d_2 > d_3$ (higher grades indicate more discrimination).
+
+**Discordance rate.** Each pair that receives distinct grades contributes the probability of being wrong:
+
+$$
+DR = \frac{1}{3}\left[\pi_{21} \cdot \mathbf{1}\{d_1 > d_2\} + \pi_{31} \cdot \mathbf{1}\{d_1 > d_3\} + \pi_{32} \cdot \mathbf{1}\{d_2 > d_3\}\right]
+$$
+$$
+= \frac{1}{3}\left[(1 - 0.90) + (1 - 0.95) + (1 - 0.70)\right] = \frac{0.10 + 0.05 + 0.30}{3} = 0.150
+$$
+
+**Expected $\bar{\tau}$.** Each pair with distinct grades contributes $\pi_{ij} - \pi_{ji}$:
+
+$$
+\bar{\tau} = \frac{1}{3}\left[(0.90 - 0.10) + (0.95 - 0.05) + (0.70 - 0.30)\right] = \frac{0.80 + 0.90 + 0.40}{3} = 0.700
+$$
+
+**Bayes risk:** $\mathcal{R} = (1 - 1)(0.150) - 1(0.700) = -0.700$.
+
+### Case 2: $\lambda = 0.2$ (illustrative value, threshold = 0.833)
+
+At $\lambda = 0.2$, the threshold is $1/(1 + 0.2) = 0.833$. Now:
+
+- $\pi_{12} = 0.90 > 0.833$: rank firms 1 and 2 differently.
+- $\pi_{13} = 0.95 > 0.833$: rank firms 1 and 3 differently.
+- $\pi_{23} = 0.70 < 0.833$: assign firms 2 and 3 the **same grade**.
+
+The optimal grading is $d_1 > d_2 = d_3$. Firms 2 and 3 are pooled because the evidence for their relative ordering is insufficient at this threshold.
+
+**Discordance rate** (only distinct-grade pairs contribute):
+
+$$
+DR = \frac{1}{3}\left[\pi_{21} \cdot \mathbf{1}\{d_1 > d_2\} + \pi_{31} \cdot \mathbf{1}\{d_1 > d_3\}\right] = \frac{1}{3}\left[0.10 + 0.05\right] = 0.050
+$$
+
+**Expected $\bar{\tau}$** (tied pairs contribute zero):
+
+$$
+\bar{\tau} = \frac{1}{3}\left[(0.90 - 0.10) + (0.95 - 0.05) + 0\right] = \frac{0.80 + 0.90}{3} = 0.567
+$$
+
+**Bayes risk:** $\mathcal{R} = (1 - 0.2)(0.050) - 0.2(0.567) = 0.040 - 0.113 = -0.073$.
+
+### Comparing the two solutions
+
+| | $\lambda = 1$ | $\lambda = 0.2$ |
+|---|:---:|:---:|
+| Grades | $d_1 > d_2 > d_3$ | $d_1 > d_2 = d_3$ |
+| Grade categories | 3 | 2 |
+| $DR$ | 0.150 | 0.050 |
+| $\bar{\tau}$ | 0.700 | 0.567 |
+| $\mathcal{R}$ | $-0.700$ | $-0.073$ |
+
+: Comparison of grading solutions for the three-firm example. {#tbl-worked-example}
+
+The conservative grading ($\lambda = 0.2$) achieves a much lower discordance rate (0.050 vs. 0.150) at the cost of some information content ($\bar{\tau}$ falls from 0.700 to 0.567). The pair $(2, 3)$ is the weakest link with $\pi_{23} = 0.70$, and the conservative grading wisely declines to distinguish them.
+
+::: {.callout-note}
+### Transitivity is free here
+In this three-firm example, the pairwise optimal decisions happen to be transitive: the threshold rule does not produce any cycles. With larger $n$, transitivity violations can arise, and the integer programming formulation in Chapter 4 is needed to enforce consistency. The worked example in that chapter illustrates a case where the unconstrained pairwise decisions conflict.
+:::
+
+
+## Summary {#sec-loss-summary}
+
+This chapter established the three pillars of the decision-theoretic framework:
+
+1. **The compound loss** (@eq-compound-loss) penalizes discordant pairs by $1$ and rewards concordant pairs by $\lambda$. Its decomposition into discordance proportion and Kendall's $\tau$ (@eq-dp-tau-decomp) clarifies the fundamental tradeoff: reliability versus information content.
+
+2. **The Bayes risk** (@eq-bayes-risk) replaces the unobserved $\boldsymbol{\theta}$ with posterior beliefs, yielding an objective function that depends only on the posterior pairwise probabilities $\pi_{ij}$ and the grade assignments $\mathbf{d}$. This is the quantity that the optimizer minimizes.
+
+3. **The tuning parameter $\lambda$** controls the posterior threshold for distinguishing firms (@eq-threshold). At the paper's baseline of $\lambda = 0.25$, the grading requires 80% posterior confidence before assigning different grades---a conservative stance that keeps the discordance rate low at the expense of fewer grade categories.
+
+The conditional discordance rates $DR_{g,g'}$ (@eq-DR-gg) refine aggregate reliability into grade-pair-specific error rates, connecting to the false discovery rate literature of @BenjaminiHochberg1995.
+
+The code implementation in `drrank_loss.py` translates these mathematical objects into Gurobi linear expressions with no approximation. The `tau()` function builds the expected Kendall's $\tau$; the `dp()` function builds the expected discordance proportion; and their weighted combination $(1-\lambda) \cdot dp - \lambda \cdot \tau$ is the Bayes risk objective passed to the optimizer. With the loss function in hand, the next chapter turns to the optimization problem itself: how to find the grade assignment $\mathbf{d}^*$ that minimizes the Bayes risk, subject to the constraint that grades must be transitive.

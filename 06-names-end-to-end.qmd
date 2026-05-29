@@ -1,0 +1,182 @@
+---
+title: "Names: End-to-End Walkthrough"
+---
+
+## Overview {#sec-names-e2e-overview}
+
+This chapter traces the full names pipeline in one sitting---from raw callback data to a printed report card. The goal is to give readers the "I understand the whole flow" moment before the subsequent chapters unpack each component in detail. Four scripts handle the work:
+
+1. **`generate_estimates_names.do`** --- constructs variance-stabilized contact rate estimates for each of 76 first names.
+2. **`results_names.py`** --- estimates the prior distribution, computes posteriors and pairwise probabilities, and solves the grade optimization.
+3. **`plot_densities_names.do`** --- produces supplementary density plots.
+4. **`analyze_names.do`** --- runs diagnostic regressions linking grades to race and sex.
+
+Together they produce Table 1, Figures 1--3, and Appendix Figures F1--F2 of @KRW2024. The discussion corresponds to Section 4 of the paper.
+
+::: {.callout-tip}
+### This chapter is a map
+Each section below summarizes a pipeline step at the block level---enough to see what goes in and what comes out. Deep dives live in Chapters 7--11: one chapter per step. Readers who prefer to jump straight into line-by-line walkthroughs can skip ahead to @sec-names-data-overview (Chapter 7).
+:::
+
+
+## The Names Dataset {#sec-names-dataset}
+
+The correspondence experiment assigns 76 first names to fictitious job applications. The names span four demographic groups---Black Male, White Male, Black Female, White Female---with 19 names per group. Each name appears on roughly 800--1,400 applications, totaling approximately 84,000 applications across all names.
+
+In this pipeline, each name is a *unit* to be ranked. The outcome is the name-specific contact rate: the fraction of applications bearing that name that received an employer callback. The central question is whether these 76 contact rates can be meaningfully ranked, and if so, how many distinct tiers emerge once we account for sampling noise.
+
+The names application serves as a proof of concept for the methodology. With 76 units and relatively large per-unit sample sizes, the signal-to-noise ratio is favorable. The harder problem---ranking 97 firms with noisier estimates---follows in Part 4.
+
+
+## Step 1: Data Preparation {#sec-e2e-data-prep}
+
+**Script:** `code/generate_estimates_names.do` (~160 lines, Stata)
+
+**Input:** `data/data.dta` (83,643 application-level observations)
+
+**Output:** `data/theta_names_estimates.csv` (76 rows)
+
+The script runs weighted regressions for each name to estimate its contact rate $\hat{p}_i$ and associated standard error. It then applies a **variance-stabilizing transformation**---the arcsine square root:
+
+$$
+\hat{\theta}_i = \sin^{-1}\!\left(\sqrt{\hat{p}_i}\right), \qquad \text{SE}(\hat{\theta}_i) \approx \frac{1}{2\sqrt{N_i}}
+$$
+
+::: {.callout-important}
+### Why transform?
+The raw contact rate $\hat{p}_i$ has variance that depends on $p_i$ itself---a nuisance for the Gaussian deconvolution framework. After the arcsine transform, the standard error depends only on the sample size $N_i$, not on the contact rate. This homoscedasticity is what makes the empirical Bayes machinery tractable.
+:::
+
+The output CSV contains one row per name with columns for the transformed estimate $\hat{\theta}_i$ and its standard error $s_i$. The script also constructs Table 1 of the paper, which reports average contact rates by group:
+
+| Group | Contact Rate |
+|-------|-------------|
+| Black Male | 0.233 |
+| White Male | 0.246 |
+| Black Female | 0.226 |
+| White Female | 0.254 |
+
+: Average contact rates by race and sex (Table 1 of @KRW2024) {#tbl-contact-rates}
+
+White names receive higher contact rates than Black names within each sex category, though the gaps are modest in absolute terms. Wald tests of within-group equality (i.e., whether all 19 names in a group have identical contact rates) fail to reject at conventional levels ($p \geq 0.24$), consistent with limited heterogeneity within demographic groups.
+
+The question is whether the *between-group* variation is large enough to support a meaningful grading---and whether the methodology can detect it. The answer, as we will see, is decisively yes.
+
+**Detail:** @sec-names-data-overview (Chapter 7).
+
+
+## Step 2: Prior Estimation (Deconvolution) {#sec-e2e-deconv}
+
+**Script:** `code/results_names.py` (lines 17--35)
+
+**Input:** `data/theta_names_estimates.csv`
+
+**Output:** Estimated prior density $\hat{g}(\theta)$, Figure 1
+
+The deconvolution step recovers the distribution of true contact rates from the noisy estimates. The statistical model is:
+
+$$
+\hat{\theta}_i = \theta_i + \varepsilon_i, \qquad \varepsilon_i \sim N(0, s_i^2), \qquad \theta_i \sim G
+$$
+
+where $G$ is the unknown mixing distribution. The script estimates $G$ using **log-spline deconvolution** following @Efron2016: the density $g(\theta)$ is modeled as an exponential family with natural cubic spline basis functions, fit by penalized maximum likelihood. The penalty parameter is calibrated via the `minimgap` algorithm, which selects the smoothing level that minimizes the gap between the penalized and unpenalized log-likelihoods.
+
+::: {.callout-important}
+### The bimodal prior
+Figure 1 of the paper displays the estimated prior. Its most striking feature is **bimodality**: one mode sits at a lower contact rate (corresponding to Black names) and a second mode at a higher rate (corresponding to White names). This shape is the first indication that the data support a two-group classification.
+:::
+
+The script also runs an NPMLE (nonparametric maximum likelihood estimator) as a validation check. The discrete NPMLE places mass at a small number of support points; when these align with the log-spline density, it confirms that the smooth estimate is not an artifact of the spline basis.
+
+**Detail:** @sec-names-deconvolution (Chapter 8); theoretical background in Chapter 16.
+
+
+## Step 3: Posteriors and Pairwise Probabilities {#sec-e2e-posteriors}
+
+**Script:** `code/results_names.py` (lines 38--48)
+
+**Outputs:** Posterior means and credible intervals for each name; the 76 $\times$ 76 pairwise probability matrix $\pi_{ij}$
+
+With the prior $\hat{G}$ in hand, Bayes' rule produces a posterior distribution for each name's true contact rate:
+
+$$
+g(\theta_i \mid \hat{\theta}_i) \propto \phi\!\left(\frac{\hat{\theta}_i - \theta_i}{s_i}\right) \hat{g}(\theta_i)
+$$
+
+The posterior mean $E[\theta_i \mid \hat{\theta}_i]$ is a **shrinkage estimator**: it pulls each name's raw estimate toward the prior, with more shrinkage for noisier estimates. The posterior also yields 95% credible intervals, which appear in Figure 3 of the paper.
+
+The critical output of this step is the **pairwise probability matrix**. For every pair of names $(i, j)$, the script computes:
+
+$$
+\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})
+$$
+
+This $76 \times 76$ matrix encodes everything the data say about the relative ordering of names. If $\pi_{ij}$ is close to 1, name $i$ almost certainly has a higher true contact rate than name $j$. If $\pi_{ij} \approx 0.5$, the two names are statistically indistinguishable.
+
+The pairwise matrix is the **bridge between estimation and grading**. The grade optimizer in the next step takes $\pi_{ij}$ as its sole input---it never sees the raw data or the prior directly.
+
+**Detail:** @sec-names-grading (Chapter 9); posterior theory in Chapter 19.
+
+
+## Step 4: Grade Optimization {#sec-e2e-grading}
+
+**Script:** `code/results_names.py` (lines 50--75)
+
+**Outputs:** Grade assignments for each $\lambda$; Figures 2b and 2c
+
+The optimizer solves the integer linear program (ILP) developed in @sec-optimization (Chapter 4). For each value of the tradeoff parameter $\lambda \in \{0, 0.01, 0.02, \ldots, 1\}$, the ILP finds the grade assignment that minimizes:
+
+$$
+(1 - \lambda) \cdot \text{DR} - \lambda \cdot \tau
+$$
+
+where DR is the expected discordance rate and $\tau$ the expected Kendall's $\tau$ of the grades with the latent ordering. Higher $\lambda$ rewards rank information and yields more, finer grade tiers; lower $\lambda$ favors reliability. The mechanics --- including how the number of names grades grows with $\lambda$ --- are derived once in @sec-role-lambda (Chapter 3) and are not restated here; this walkthrough uses only the focal value $\lambda = 0.25$.
+
+::: {.callout-important}
+### Two grades at $\lambda = 0.25$
+At the paper's focal value of $\lambda = 0.25$, the optimizer returns exactly **two grades**. This is the headline result for the names application: the data support splitting 76 names into two tiers, but not a finer ranking. Figure 2b shows that the discordance rate at $\lambda = 0.25$ is very low, meaning the two-grade assignment rarely places a lower-contact-rate name above a higher-contact-rate name.
+:::
+
+Figure 2c displays the **information-reliability frontier**---the set of $(\tau, \text{DR})$ pairs achieved by the optimal grading at each $\lambda$. This frontier dominates naive approaches: for any level of information content, the optimal grading achieves a lower discordance rate than simply ranking names by their raw estimates.
+
+**Detail:** @sec-optimization (Chapter 4) for the ILP formulation; @sec-names-grading (Chapter 9) for the names-specific application.
+
+
+## Step 5: The Report Card {#sec-e2e-report-card}
+
+**Outputs:** Figures 2a and 3 of the paper; Appendix Figures F1--F2
+
+The final outputs bring together everything computed above.
+
+**Figure 2a** is a heatmap of the pairwise probability matrix $\pi_{ij}$, with names sorted by their grade assignment. The block structure is visually striking: within each grade, pairwise probabilities cluster near 0.5 (names are indistinguishable), while across grades, probabilities are close to 0 or 1 (one group clearly dominates the other). This pattern confirms that the two-grade solution captures a genuine partition in the data.
+
+**Figure 3** plots the posterior mean contact rate for each name, with 95% credible intervals, colored by grade assignment. The two grades correspond to a higher-contact cluster (Grade 1) and a lower-contact cluster (Grade 2), with some crossover near the decision boundary.
+
+The most consequential finding is what the two grades correspond to: they are **strongly but not perfectly aligned with race**. Most White names fall in the higher-contact Grade 1 and most Black names in the lower-contact Grade 2, but a minority of names cross the boundary; sex plays no detectable role. The exact cross-tabulation --- and the careful reading of "strongly but not perfectly" --- is given once, canonically, in @tbl-grades-race (@sec-demographics, Chapter 9); this walkthrough does not restate the counts.
+
+This result is formalized in the diagnostic regressions run by `analyze_names.do` (documented in @sec-names-analysis, Chapter 10). The script regresses grade assignments on race and sex indicators and computes pseudo-$R^2$ statistics:
+
+- **Race pseudo-$R^2$ > 0.9** (Figures F2a): race explains nearly all the variation in grade assignments.
+- **Sex pseudo-$R^2$ $\approx$ 0** (Figures F2b): sex explains essentially none.
+
+The verification procedures in Chapter 11 provide an independent cross-check on the pipeline, confirming that the two-grade result is not an artifact of any individual methodological choice.
+
+
+## Pipeline Summary {#sec-e2e-summary}
+
+@tbl-pipeline-summary maps each step of the names pipeline to its script, the corresponding section of the paper, its key output, and the chapter providing a detailed walkthrough.
+
+| Step | Script | Paper | Key Output | Detail |
+|------|--------|-------|------------|--------|
+| Data prep | `generate_estimates_names.do` | Section 4.1 | Table 1, `theta_names_estimates.csv` | Ch. 7 |
+| Deconvolution | `results_names.py` (lines 17--35) | Section 4.1 | Figure 1 (bimodal prior) | Ch. 8 |
+| Posteriors | `results_names.py` (lines 38--48) | Section 4.1 | Posterior means, $\pi_{ij}$ matrix | Ch. 9 |
+| Grading | `results_names.py` (lines 50--75) | Section 4.2 | Figures 2b--2c (frontier) | Ch. 9 |
+| Analysis | `analyze_names.do` | Section 4.3 | Figures F1--F2 (pseudo-$R^2$) | Ch. 10 |
+| Verification | --- | --- | Scorecard | Ch. 11 |
+
+: Names pipeline: scripts, outputs, and companion chapters {#tbl-pipeline-summary}
+
+The names application demonstrates the full methodology on a tractable problem where the ground truth---that race signals drive contact rate differences---is expected from prior work and confirmed by the data. The two-grade result provides a clean, interpretable validation: the optimal report card is **strongly but not perfectly aligned with race** (the exact cross-tab is @tbl-grades-race), while correctly identifying sex as irrelevant. This matches the paper's own description of the grades as "strongly" predicting race "with little error" rather than as a perfect partition.
+
+With this proof of concept established, Part 4 of the companion proceeds to the more complex and policy-relevant task: ranking 97 firms by their discriminatory behavior, where the signal is weaker, the number of units is larger, and the stakes for interpretation are considerably higher.

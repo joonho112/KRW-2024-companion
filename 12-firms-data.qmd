@@ -1,0 +1,394 @@
+---
+title: "Firm-Level Data Preparation"
+---
+
+## Overview {#sec-firms-data-overview}
+
+This chapter provides a Tier 1 (deep walkthrough) annotation of `generate_estimates.do`, the Stata script that constructs firm-level discrimination estimates from the experimental data. The script takes the raw application-level dataset, applies sample restrictions, and produces the log contact penalty---the primary measure of firm-level discrimination used throughout the paper.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/generate_estimates.do` (~170 lines, Stata) |
+| Input | `data/data.dta` (83,643 application-level observations), `dump/sic_updates.csv` (SIC code crosswalk) |
+| Outputs | `data/theta_estimates_race.csv` (97 rows), `data/theta_estimates_gender.csv` (97 rows), Matlab-format versions |
+| Paper section | Section 5.1 of @KRW2024 |
+| Execution status | `generated-from-precomputed` --- Stata outputs are pre-cached; the companion reproduces them from the saved CSV files |
+
+: Script metadata for `generate_estimates.do` {#tbl-firms-data-meta}
+
+The output files serve two distinct downstream consumers. The full CSV files (`theta_estimates_race.csv` and `theta_estimates_gender.csv`) feed into `sumstats.do` for summary statistics and into the Python/R analysis pipeline. The Matlab-format files (`theta_estimates_matlab_race.csv` and `theta_estimates_matlab_gender.csv`) are consumed by the deconvolution engine `decons.m`, which requires a headerless three-column format compatible with Matlab's `csvread()`.
+
+
+## Theoretical Background --- The Log Contact Penalty {#sec-log-penalty}
+
+The firm-level analysis parallels the name-level analysis of @sec-names-data-overview but uses a different transformation. Where names used the arcsine square-root transform to stabilize variances, firms use a log-difference that has a direct economic interpretation as a discrimination measure.
+
+For each firm $i$, the experiment sends applications from two demographic groups. In the race analysis, the treatment indicator is $D = 1$ for Black applicants and $D = 0$ for White applicants. Let $\hat{p}_{iw}$ denote the estimated contact rate for White applicants at firm $i$, and $\hat{p}_{ib}$ the corresponding rate for Black applicants. The **log contact penalty** is defined as:
+
+$$
+\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})
+$$ {#eq-log-penalty}
+
+A positive value of $\hat{\theta}_i$ means firm $i$ contacts White applicants at a higher rate than Black applicants, which the paper interprets as evidence of racial discrimination. The log scale is natural here because it yields an approximately symmetric measure: a firm that contacts White applicants at twice the rate of Black applicants ($p_w / p_b = 2$) produces $\hat{\theta}_i = \ln(2) \approx 0.69$, while the reverse ($p_b / p_w = 2$) produces $\hat{\theta}_i = -0.69$.
+
+The standard error for $\hat{\theta}_i$ is obtained via the **delta method**. Stata's `nlcom` command computes this automatically: given the estimated regression coefficients and their variance-covariance matrix, it evaluates the nonlinear function $\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ and applies a first-order Taylor expansion to approximate the variance of the transformation.
+
+::: {.callout-important}
+### Delta method --- first of three uses
+The delta method appears three times in the replication archive, each serving a different purpose:
+
+1. **Here** (`generate_estimates.do`): computing SEs for the log contact penalty $\hat{\theta}_i$ at the firm level.
+2. **Names script** (`generate_estimates_names.do`): computing SEs for the arcsine square-root transform of name-level contact rates.
+3. **Summary statistics** (`sumstats.do`): computing SEs for aggregate quantities derived from the firm estimates.
+
+All three use Stata's `nlcom` command, but the nonlinear function differs in each case. Readers tracing the archive should not confuse these applications.
+:::
+
+For the gender analysis, the construction is identical except $D = 1$ for Female applicants and $D = 0$ for Male applicants. A positive $\hat{\theta}_i$ in the gender analysis means the firm contacts Male applicants at a higher rate than Female applicants.
+
+
+## Code Walkthrough --- `generate_estimates.do` {#sec-code-walkthrough}
+
+This section annotates the script block by block. Line numbers refer to the version in `code/generate_estimates.do`.
+
+### Lines 1--11: Setup {#sec-setup}
+
+```stata
+*** Construct estimates of firm-specific contact gaps
+
+* Basic setup
+clear all
+cap set more off
+cap set trace off
+cap log close
+set matsize 11000
+set seed 891239
+```
+
+The script begins with standard Stata housekeeping: clearing the workspace, suppressing interactive output, and setting the random seed. The seed value (891239) differs from the names script (17283), though neither script uses any stochastic procedure---the seeds are present as a precaution.
+
+### Lines 12--43: Data filtering and treatment coding {#sec-data-filtering}
+
+The script loops over two analyses---`"race"` and `"gender"`---performing identical operations with different treatment definitions.
+
+```stata
+foreach treatment in "race" "gender" {
+
+    * Load SIC updates
+    insheet using "dump/sic_updates.csv", comma clear
+    rename firm_id_original firm_id
+    rename new_sic_numeric sic_updated
+    tempfile sic_map
+    save `sic_map'
+
+    * Load main data
+    use "data/data.dta", clear
+
+    * Create treatment and outcome
+    if "`treatment'" == "race" {
+        gen D = (race == "Black")
+    }
+    else {
+        gen D = (gender == "Female")
+    }
+    gen Y = cb
+```
+
+The SIC code crosswalk (`dump/sic_updates.csv`) is loaded first and saved as a temporary file for later merging. The main dataset (`data.dta`) contains 83,643 application-level observations from the correspondence experiment described in @KRW2022. The treatment indicator `D` equals 1 for the disadvantaged group (Black or Female) and 0 for the reference group (White or Male). The callback indicator `cb` is copied to `Y`.
+
+Two sample restrictions are then applied:
+
+```stata
+    * Filter 1: minimum contact rate
+    bys firm_id: egen ybar = mean(Y)
+    drop if ybar <= 0.03
+
+    * Filter 2: minimum sample size
+    bys firm_id: egen njobs = nvals(job_id)
+    drop if njobs < 40
+```
+
+::: {.callout-note}
+### Sample filters
+**Filter 1** drops firms whose overall contact rate is 3% or below. Firms that almost never contact any applicant provide little information about differential treatment across groups.
+
+**Filter 2** drops firms with fewer than 40 distinct sampled jobs. Small samples yield noisy estimates of group-specific contact rates, and the log transformation is particularly sensitive to noise when contact rates are close to zero.
+
+Together, these filters reduce the sample from the full set of firms in the experiment to the 97 that appear in the published analysis. The same 97 firms pass both filters in both the race and gender analyses.
+:::
+
+After filtering, the script updates SIC codes:
+
+```stata
+    * Update SIC codes
+    gen sic_qje = sic
+    merge m:1 firm_id using `sic_map', keep(1 3) nogenerate
+    replace sic = sic_updated if sic_updated != .
+    rename sic sic_combined
+```
+
+The original SIC code is preserved as `sic_qje` (reflecting the codes used in the QJE publication), while the working variable `sic_combined` receives updated industry classifications from the crosswalk. These updated codes are used by the industry effects model in the deconvolution (Chapter 18).
+
+### Lines 46--50: Wave and weighting {#sec-wave-weights}
+
+```stata
+    * Count waves per firm
+    bys firm_id: egen nwave = nvals(wave)
+
+    * Job-level weights
+    bys job_id: gen count = _N
+    gen jw = 8 / count
+```
+
+The experiment targeted 8 applications per job posting, but the realized count varies. The weight `jw = 8/count` reweights each application so that every job posting contributes equally regardless of how many applications were actually sent. The variable `nwave` records how many of the five experimental waves each firm appeared in.
+
+### Lines 56--101: Main estimation loop {#sec-main-loop}
+
+The core of the script loops over firms and estimates group-specific contact rates.
+
+```stata
+    levelsof firm_id, local(firms)
+    local nfirms : word count `firms'
+    matrix results = J(`nfirms', 17, .)
+
+    local row = 1
+    foreach f of local firms {
+
+        * Metadata
+        qui su contractor if firm_id == `f'
+        local ctr = r(mean)
+        qui su sic_combined if firm_id == `f'
+        local sic = r(mean)
+
+        * White/Male contact rate
+        qui reg Y [w=jw] if firm_id == `f' & D == 0, robust
+        local pw = _b[_cons]
+        local pw_se = _se[_cons]
+
+        * Black/Female contact rate
+        qui reg Y [w=jw] if firm_id == `f' & D == 1, robust
+        local pb = _b[_cons]
+        local pb_se = _se[_cons]
+
+        * Simple difference
+        qui reg Y D [w=jw] if firm_id == `f', robust
+        local dif = -_b[D]
+        local dif_se = _se[D]
+
+        * Overall mean
+        qui reg Y [w=jw] if firm_id == `f', robust
+        local pbar = _b[_cons]
+```
+
+For each firm, four regressions are estimated:
+
+1. **White/Male contact rate** (`pw`): intercept-only regression on applications where $D = 0$, weighted by `jw`. The coefficient is the weighted mean contact rate for the reference group.
+
+2. **Black/Female contact rate** (`pb`): same regression on applications where $D = 1$.
+
+3. **Simple difference** (`dif`): regression of $Y$ on $D$ with weights. The coefficient on $D$ (negated) gives $\hat{p}_{iw} - \hat{p}_{ib}$, and its robust standard error captures sampling uncertainty in the linear contrast.
+
+4. **Overall mean** (`pbar`): pooled weighted mean contact rate across both groups.
+
+Additional metadata is collected: `contractor` status (whether the firm is a staffing agency), `sic_combined` (updated industry code), `nwave` (number of experimental waves), `napps` (distinct applications), and `sic_qje` (original SIC code).
+
+### Lines 107--133: Log-difference estimation {#sec-log-diff}
+
+```stata
+        * Log contact penalty with delta-method SE
+        qui reg Y D [aw=jw] if firm_id == `f', vce(cluster job_id)
+        qui nlcom log(_b[_cons]) - log(_b[D] + _b[_cons])
+        local log_dif = _b[_nl_1]
+        local log_dif_se = _se[_nl_1]
+```
+
+This is the key block that produces the log contact penalty $\hat{\theta}_i$ from @eq-log-penalty. The regression `reg Y D [aw=jw], vce(cluster job_id)` estimates a linear model of the callback outcome on the treatment indicator, using analytic weights and clustering standard errors at the job level. In this specification:
+
+- `_b[_cons]` estimates $\hat{p}_{iw}$ (the contact rate when $D = 0$)
+- `_b[D] + _b[_cons]` estimates $\hat{p}_{ib}$ (the contact rate when $D = 1$)
+
+The `nlcom` command then computes $\ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ and applies the delta method to obtain its standard error. Clustering at the job level accounts for the correlation among multiple applications sent to the same job posting.
+
+::: {.callout-tip}
+### How `nlcom` applies the delta method
+Given a parameter vector $\boldsymbol{\beta}$ with estimated variance-covariance matrix $\hat{V}$, the `nlcom` command evaluates a nonlinear function $g(\boldsymbol{\beta})$ and computes:
+
+$$
+\widehat{\text{Var}}(g(\hat{\boldsymbol{\beta}})) = \nabla g(\hat{\boldsymbol{\beta}})' \, \hat{V} \, \nabla g(\hat{\boldsymbol{\beta}})
+$$
+
+where $\nabla g$ is the gradient of $g$ evaluated at the point estimates. For the log contact penalty, $g(\beta_0, \beta_1) = \ln(\beta_0) - \ln(\beta_0 + \beta_1)$, and Stata computes the partial derivatives numerically.
+:::
+
+### Lines 135--168: Output {#sec-output}
+
+```stata
+    * Save main CSV
+    preserve
+    clear
+    svmat results
+    * [rename columns to meaningful names]
+    outsheet using "data/theta_estimates_`treatment'.csv", comma replace
+    restore
+
+    * Merge SIC grouped codes
+    insheet using "dump/sic_updates.csv", comma clear
+    * [merge grouped codes onto results]
+
+    * Save Matlab-format CSV
+    keep sic_grouped_code log_dif log_dif_se
+    outsheet using "data/theta_estimates_matlab_`treatment'.csv", ///
+        comma nonames replace
+```
+
+The output stage produces two file formats per analysis:
+
+1. **Full CSV** (`theta_estimates_race.csv`, `theta_estimates_gender.csv`): 97 rows with 17 columns covering all estimated quantities, metadata, and both original and updated SIC codes. This format is used by downstream Stata scripts and the Python analysis pipeline.
+
+2. **Matlab CSV** (`theta_estimates_matlab_race.csv`, `theta_estimates_matlab_gender.csv`): 97 rows with 3 columns (industry group index, $\hat{\theta}_i$, SE), no header row. This stripped-down format is required by Matlab's `csvread()` function, which the deconvolution engine `decons.m` uses to ingest firm estimates.
+
+Additionally, `_orig_sic` versions of the Matlab files are produced using the original SIC codes (before the crosswalk update) for robustness checks reported in the paper's appendix.
+
+
+## Executed Output {#sec-executed-output}
+
+The pre-computed firm estimates are summarized below.
+
+### Race analysis
+
+```{python}
+#| echo: false
+import csv, statistics
+
+with open("data/theta_estimates_race.csv") as f:
+    race = list(csv.DictReader(f))
+
+ld = [float(x["log_dif"]) for x in race]
+se = [float(x["log_dif_se"]) for x in race]
+njobs = [int(x["njobs"]) for x in race]
+
+print(f"Firms passing filters: {len(race)}")
+print(f"Log contact penalty (theta):")
+print(f"  Mean:   {statistics.mean(ld):+.4f}")
+print(f"  SD:     {statistics.stdev(ld):.4f}")
+print(f"  Median: {sorted(ld)[48]:+.4f}")
+print(f"  Min:    {min(ld):+.4f}")
+print(f"  Max:    {max(ld):+.4f}")
+print(f"  Positive (pro-White): {sum(1 for x in ld if x > 0)}/97")
+print(f"Delta-method SE:")
+print(f"  Mean:   {statistics.mean(se):.4f}")
+print(f"  SD:     {statistics.stdev(se):.4f}")
+print(f"  Min:    {min(se):.4f}")
+print(f"  Max:    {max(se):.4f}")
+```
+
+The mean log penalty of approximately 0.10 corresponds to White applicants being contacted at a rate about 10% higher on a log scale. Of the 97 firms, 76 show a positive (pro-White) penalty, though many individual estimates are imprecise relative to their magnitude.
+
+The full firm-level estimates for the race analysis are displayed below in browsable form, showing all 17 columns described in @tbl-full-csv-columns.
+
+```{r}
+#| echo: false
+#| message: false
+df_race <- read.csv("data/theta_estimates_race.csv")
+rmarkdown::paged_table(df_race)
+```
+
+### Gender analysis
+
+```{python}
+#| echo: false
+with open("data/theta_estimates_gender.csv") as f:
+    gender = list(csv.DictReader(f))
+
+ld_g = [float(x["log_dif"]) for x in gender]
+se_g = [float(x["log_dif_se"]) for x in gender]
+
+print(f"Firms passing filters: {len(gender)}")
+print(f"Log contact penalty (theta):")
+print(f"  Mean:   {statistics.mean(ld_g):+.4f}")
+print(f"  SD:     {statistics.stdev(ld_g):.4f}")
+print(f"  Min:    {min(ld_g):+.4f}")
+print(f"  Max:    {max(ld_g):+.4f}")
+print(f"Delta-method SE:")
+print(f"  Mean:   {statistics.mean(se_g):.4f}")
+print(f"  SD:     {statistics.stdev(se_g):.4f}")
+print(f"  Min:    {min(se_g):.4f}")
+print(f"  Max:    {max(se_g):.4f}")
+```
+
+The gender results show a near-zero mean log penalty, indicating no systematic directional bias across firms on average. However, the standard deviation (0.28) is roughly double that of the race analysis (0.14), and the range is wider, suggesting greater heterogeneity in gender-based differential treatment across firms. The delta-method SEs are also larger on average (0.17 vs. 0.10), reflecting the fact that gender differences in contact rates are estimated less precisely.
+
+
+## Data Handoff {#sec-data-handoff}
+
+### Full CSV format (17 columns)
+
+The full CSV files contain all quantities needed by downstream analyses.
+
+| Column | Description |
+|--------|-------------|
+| `firm_id` | Integer firm identifier (1--97 after filtering) |
+| `njobs` | Number of distinct job postings sampled at this firm |
+| `contractor` | Indicator: 1 if firm is a staffing agency, 0 otherwise |
+| `sic_combined` | Updated SIC code (after crosswalk) |
+| `pw` | Weighted contact rate for White/Male applicants |
+| `pw_se` | Robust SE of `pw` |
+| `pb` | Weighted contact rate for Black/Female applicants |
+| `pb_se` | Robust SE of `pb` |
+| `dif` | Simple difference $\hat{p}_{iw} - \hat{p}_{ib}$ |
+| `dif_se` | Robust SE of `dif` |
+| `pbar` | Overall weighted contact rate |
+| `nwaves` | Number of experimental waves the firm appeared in (2--5) |
+| `napps` | Number of distinct applications sent to this firm |
+| `sic_qje` | Original SIC code (as published in the QJE paper) |
+| `log_dif` | Log contact penalty $\hat{\theta}_i$ |
+| `log_dif_se` | Delta-method SE of `log_dif` |
+| `sic_grouped_code` | Industry group code for the deconvolution model |
+
+: Column descriptions for `theta_estimates_{race,gender}.csv` {#tbl-full-csv-columns}
+
+The primary consumers of these files are:
+
+- **`sumstats.do`** (Chapter 13): reads the full CSV to compute aggregate summary statistics and produce tables
+- **`decons.m`** (Chapter 17): reads the Matlab-format version for deconvolution
+- **Python analysis scripts**: read the full CSV for visualization and verification
+
+### Matlab CSV format (3 columns)
+
+| Column | Content |
+|--------|---------|
+| 1 | Industry group index (numeric code from `sic_grouped_code`) |
+| 2 | Log contact penalty $\hat{\theta}_i$ |
+| 3 | Delta-method SE |
+
+: Column layout for `theta_estimates_matlab_{race,gender}.csv` {#tbl-matlab-csv-columns}
+
+The Matlab files contain no header row and use 97 data rows, matching the firm count exactly. This format is dictated by Matlab's `csvread()` function, which expects purely numeric data without headers. The 19 unique industry group codes map firms to the SIC-based industry classification used by the industry effects deconvolution model.
+
+
+## Verification {#sec-verification}
+
+The firm count of 97 for both race and gender analyses is consistent with the published analysis in Section 5.1 of @KRW2024. Several internal consistency checks confirm the integrity of the pre-computed outputs:
+
+1. **Filter consistency.** The same 97 firms pass both filters in both the race and gender analyses. This is expected because the filters (contact rate > 3%, at least 40 jobs) are applied to the pooled sample, not conditional on group.
+
+2. **Column completeness.** All 17 columns are populated for all 97 rows in both CSV files, with no missing values.
+
+3. **Sign consistency.** The `log_dif` column and the `dif` column agree in sign for every firm in both analyses: whenever the simple difference is positive (pro-White or pro-Male), the log difference is also positive.
+
+4. **Matlab file alignment.** The Matlab-format files contain exactly 97 rows each, and the `log_dif` and `log_dif_se` values match the corresponding columns in the full CSV files.
+
+5. **Industry codes.** The 19 unique values in `sic_grouped_code` span the industry classifications used in the deconvolution model, consistent with the crosswalk in `dump/sic_updates.csv`.
+
+
+## Summary {#sec-firms-data-summary}
+
+This chapter documented `generate_estimates.do`, the script that transforms the raw experimental data into firm-level discrimination estimates. Four points merit emphasis:
+
+1. **The log contact penalty is the primary discrimination measure.** Unlike the arcsine square-root transform used for names (which stabilizes variances), the log difference $\hat{\theta}_i = \ln(\hat{p}_{iw}) - \ln(\hat{p}_{ib})$ has a direct interpretation as a log ratio of contact rates. Positive values indicate discrimination against the disadvantaged group.
+
+2. **The delta method provides standard errors for the nonlinear transformation.** Stata's `nlcom` command handles this automatically, and clustering at the job level accounts for within-job correlation among applications. This is the first of three delta method applications in the archive.
+
+3. **SIC code updates are essential for the industry effects model.** The crosswalk from `dump/sic_updates.csv` maps the original QJE-era SIC codes to updated classifications, grouping 97 firms into 19 industry categories. These groupings define the covariate structure in the industry-level deconvolution (Chapter 18).
+
+4. **Two output formats serve different consumers.** The full 17-column CSV provides all estimated quantities for Stata and Python, while the 3-column headerless Matlab CSV provides the minimal inputs---industry group, $\hat{\theta}_i$, and SE---required by the deconvolution engine. Both formats are consumed by subsequent chapters in this companion.

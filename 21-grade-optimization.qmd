@@ -1,0 +1,217 @@
+---
+title: "Grade Optimization Algorithm"
+---
+
+## Overview {#sec-grade-overview}
+
+This chapter documents the grade assignment pipeline that transforms pairwise posterior probability matrices (Chapter 19) into letter grades for each firm. The grading algorithm solves an integer linear program (ILP) for each value of the tuning parameter $\lambda$, which controls the trade-off between information loss and reliability (Chapters 3--4). The pipeline runs 606 independent optimizations across a SLURM cluster, producing a complete mapping from $\lambda$ to optimal grade assignments. Combined output files then feed into the figure-generation chapters (Chapters 22--24).
+
+| Item | Detail |
+|------|--------|
+| Scripts | `generate_grades.py` (Tier 1), `combine_grades.py` (Tier 2) |
+| Paper section | Sections 3 and 6 of @KRW2024 |
+| Outputs | 606 per-$\lambda$ grade files in `dump/rankresults/`, 6 combined ranking files |
+| Execution status | `generated-from-precomputed` |
+
+: Chapter metadata {#tbl-grade-meta}
+
+The grading computation is the most computationally intensive Python step in the pipeline. Each ILP solve takes approximately 1--5 minutes depending on the number of firms, and the full grid of 101 $\lambda$ values across 3 models and 2 characteristics yields 606 independent optimizations. The SLURM array architecture parallelizes these solves across cluster nodes, making the total wall-clock time manageable despite the combinatorial nature of each individual problem.
+
+
+## SLURM Array Mechanism {#sec-slurm-array}
+
+The script `generate_grades.py` is designed to run as a SLURM array job. Each array task handles a single value of $\lambda$, indexed by an integer:
+
+```python
+it = int(os.getenv('SLURM_ARRAY_TASK_ID'))
+```
+
+The SLURM submission script launches array tasks with indices 0 through 100. Each task converts its integer index to a $\lambda$ value by dividing by 100, so the array covers $\lambda \in \{0.00, 0.01, 0.02, \ldots, 1.00\}$. This produces 101 evenly spaced values spanning the full range of the information--reliability trade-off parameter.
+
+The array architecture is essential because the 101 ILP solves for a given model--characteristic pair are entirely independent of one another. Different $\lambda$ values change the objective function weights but do not alter the constraint structure, so no communication between tasks is required. SLURM schedules these tasks across available nodes, and each task writes its output to a separate file. This embarrassingly parallel design allows the full $\lambda$ grid to be computed in approximately the time required for a single solve, given sufficient cluster resources.
+
+
+## Three Model Variants {#sec-model-variants}
+
+Within each array task, the script loops over three model specifications:
+
+```python
+model_names = ['log_dif', 'industry_rfe', 'btwn']
+```
+
+Each model corresponds to a different treatment of industry effects in the deconvolution stage (Chapters 17--18), and consequently produces a different pairwise probability matrix:
+
+- **`log_dif` (baseline model):** The deconvolution ignores industry affiliation and estimates a single prior distribution across all firms. The Pi matrix has dimension $97 \times 97$, with one row and column per firm. This corresponds to the baseline columns in Table 3 of @KRW2024.
+
+- **`industry_rfe` (industry random effects):** The deconvolution includes industry random effects, allowing the prior mean to vary across industries while estimating a common within-industry variance. The Pi matrix is again $97 \times 97$, but the pairwise probabilities now reflect industry-adjusted posteriors. This is the primary specification used in the paper's report cards.
+
+- **`btwn` (between-industry model):** Rather than grading individual firms, this model grades industry-level means. The Pi matrix is reduced to approximately $19 \times 19$ (one entry per industry), and the resulting grades characterize industries rather than firms. The smaller matrix makes each ILP solve substantially faster.
+
+The script also loops over two protected characteristics (`race` and `gender`) and two loss functions (`binary`), though only the binary loss is used in practice. This produces $3 \times 2 = 6$ model--characteristic combinations per $\lambda$ value.
+
+
+## Pi Matrix Loading {#sec-pi-loading}
+
+The pairwise probability matrix $\Pi$ is the sole data input to the grading optimization. Each entry $\pi_{ij}$ encodes the posterior probability that firm $i$ discriminates more than firm $j$, computed in the posterior stage (Chapter 19). The loading logic selects the correct file based on the model variant:
+
+```python
+if name == 'log_dif':
+    p_ij = pd.read_csv('dump/Pi_groupfx0_{}.csv'.format(char),
+                        header=None).values
+elif name == 'industry_rfe':
+    p_ij = pd.read_csv('dump/Pi_groupfx1_{}.csv'.format(char),
+                        header=None).values
+elif name == 'btwn':
+    p_ij = pd.read_csv('dump/Pi_bar_{}.csv'.format(char),
+                        header=None).values
+    # Subset to unique industry representatives
+```
+
+The file naming convention follows from the deconvolution scripts: `Pi_groupfx0` corresponds to `group_fx=0` (baseline), `Pi_groupfx1` to `group_fx=1` (industry random effects), and `Pi_bar` to the between-industry aggregation. For the `btwn` model, the script subsets the matrix to retain only unique industry representative rows and columns, reducing the $97 \times 97$ matrix to the smaller industry-level matrix.
+
+### Antisymmetry enforcement
+
+After loading, the script enforces the theoretical constraint that $\pi_{ij} + \pi_{ji} = 1$ for all $i \neq j$. This antisymmetry is a consequence of the definition --- the probability that $\theta_i > \theta_j$ and the probability that $\theta_j > \theta_i$ must sum to one (ignoring the zero-probability event of exact equality). Due to numerical precision in the posterior computation, this identity may not hold exactly in the loaded matrix, so the script enforces it explicitly:
+
+```python
+upper_tri = np.triu_indices(n, k=1)
+p_ij.T[upper_tri] = 1 - p_ij[upper_tri]
+```
+
+This overwrites the upper triangle of the transposed matrix with one minus the corresponding lower triangle entries, guaranteeing that the matrix satisfies $\pi_{ji} = 1 - \pi_{ij}$ exactly.
+
+Two additional adjustments handle edge cases. The diagonal entries are set to 0.5, reflecting the convention that a firm is equally likely to discriminate more or less than itself. Exact-zero entries are then replaced with $10^{-7}$ as a numerical-stability precaution. The grading loss is linear in the $\pi_{ij}$ entries, with no logarithmic terms, so this substitution is not required for correctness. It simply guards against the degenerate Gurobi coefficients that can arise from exact zeros in the sparse problem setup:
+
+```python
+np.fill_diagonal(p_ij, 0.5)
+p_ij[p_ij == 0] = 1e-7
+```
+
+
+## Grade Computation via `drrank.fit()` {#sec-grade-computation}
+
+With the cleaned Pi matrix in hand, the script calls the core optimization routine from the `drrank` package (Chapter 5):
+
+```python
+final_df = fit(p_ij, it/100, add_cond=False)
+```
+
+The `fit()` function encapsulates the full ILP pipeline documented in Chapters 3--5. Internally it performs three steps:
+
+1. Call `clean_data()` (`drrank.py:23-56`) to copy the Pi matrix, overwrite the diagonal with zero, emit a warning if `p_ij` is not numerically equal to `1 - p_ij.T`, and convert the matrix to Gurobi coordinate form.
+2. Construct a Gurobi ILP model with binary assignment variables, transitivity constraints, and the $\lambda$-weighted objective function.
+3. Solve the ILP to optimality using Gurobi's branch-and-bound solver.
+
+Note that antisymmetry enforcement, the zero-to-$\varepsilon$ substitution, and the diagonal-0.5 fill are all handled upstream by `generate_grades.py` itself (`generate_grades.py:46,55-56`) *before* the matrix reaches `fit()` --- `clean_data()` only checks symmetry, it does **not** repair it.
+
+The returned DataFrame is narrow: one row per firm, with columns `obs_idx` and the grade column for the current $\lambda$ (e.g. `grades_lamb0.25`). When `add_cond=True` (not used here), it also includes a column literally named **`condorcet_rank`** holding the dense rank of firms under the $\lambda = 1$ solve (see `drrank.py:195-214`). It does **not** store the objective function value, posterior means, raw estimates, or Gurobi solver diagnostics. On the `it == 0` iteration only, `generate_grades.py` appends those metadata columns to `final_df` before writing it to disk (see `generate_grades.py:62-80`); on every other iteration the file is written exactly as `fit()` returned it (see @sec-grade-output-files).
+
+The argument `it/100` converts the SLURM array index to the $\lambda$ parameter, which trades the discordance penalty against the rank-correlation reward in the Bayes-risk objective $(1-\lambda) \cdot \text{DR} - \lambda \cdot \bar{\tau}$ (the $\lambda$ mechanics are derived once in @sec-role-lambda, Chapter 3). At $\lambda = 1$ the ILP returns its finest feasible assignment, the closest approximation to the Kemeny ranking it can produce, though transitivity constraints can still force residual ties (see the "Gender Condorcet rank has a residual tie" callout in Chapter 23 for the empirical count). The paper's baseline results use $\lambda = 0.25$, which produces a handful of grades for each specification: empirically 3 grades at the race baseline and similar small numbers elsewhere (see @tbl-comparison-metrics in Chapter 24).
+
+The `add_cond=False` flag controls whether the $\lambda = 1$ Condorcet grades are merged into the returned DataFrame as a separate `condorcet_rank` column. It does **not** skip the Condorcet solve itself: because the default `warmstart=True` is in effect, `report_cards()` still performs the $\lambda = 1$ solve to build the warmstart feasible point (see `drrank.py:122-127`). What `add_cond=False` actually suppresses is the post-solve merge step that adds the Condorcet dense rank as an extra output column (see `drrank.py:195-214`). The Condorcet column is only needed for the original-SIC robustness check (see @sec-orig-sic below), so skipping the merge keeps the 606 per-$\lambda$ output files narrow without changing the solver's internal work.
+
+
+## Output File Structure {#sec-grade-output-files}
+
+Each array task writes its results to a uniquely named file in the `dump/rankresults/` directory:
+
+```python
+final_df.to_csv(
+    'dump/rankresults/ranking_results_{}_{}_{}_{}.csv'.format(
+        name, loss, char, it))
+```
+
+The naming convention is `ranking_results_{model}_{loss}_{char}_{lambda_index}.csv`, where `lambda_index` is the integer 0--100. For example, `ranking_results_industry_rfe_binary_race_25.csv` contains the grade assignments for the industry random effects model, race characteristic, at $\lambda = 0.25$.
+
+The total file count follows directly from the combinatorics:
+
+$$
+3 \text{ models} \times 2 \text{ characteristics} \times 101\ \lambda\text{ values} = 606 \text{ files}
+$$
+
+Each `dump/rankresults/*.csv` file is a thin per-$\lambda$ slice: one row per firm (or per industry for the `btwn` model), keyed on `obs_idx`, with a single grade column `grades_lamb{lambda}`. The one exception is the `it == 0` file for each model, which is **wide on disk** --- `generate_grades.py:62-80` appends `est`, `se`, `sic_combined`, `post_mean_beta`, `pmean_sq`, `lci`, and `uci` to `final_df` before writing, so the $\lambda = 0$ file carries the firm-level metadata that the downstream merge will pick up exactly once. The files are small (a few KB each) but numerous, reflecting the fine grid over $\lambda$.
+
+A separate script, `combine_grades.py`, consumes the per-$\lambda$ files. For each `(model, loss, char)` triple it reads all 101 files, sets `obs_idx` as the index, and `pd.concat`s them column-wise into one wide DataFrame, written to `dump/ranking_results_{model}_{loss}_{char}.csv` (e.g. `ranking_results_log_dif_binary_race.csv`; `combine_grades.py:27-36`).
+
+Because the concatenation is on the `obs_idx` index, the metadata columns (`est`, `se`, `post_mean_beta`, `pmean_sq`, `lci`, `uci`, `sic_combined`) that `generate_grades.py:62-80` attached to the $\lambda = 0$ file ride along into the merged output exactly once, becoming the firm-level metadata that the report-card figures in Chapters 22--24 consume. The appended industry column is named `sic_combined` in the source --- matching `data/theta_estimates_{race,gender}.csv`, not the `sic_grouped_code` used elsewhere in the firm dataset.
+
+
+## Original SIC Grading {#sec-orig-sic}
+
+A separate code block handles the robustness check using original SIC codes rather than the reclassified industry definitions. This block executes only when $\lambda = 0.25$ (i.e., `it == 25`), because the original-SIC comparison is reported only at the paper's baseline $\lambda$:
+
+```python
+if it == 25:
+    p_ij_orig = pd.read_csv(
+        'dump/Pi_groupfx1_{}_orig_sic.csv'.format(char),
+        header=None).values
+    # ... antisymmetry enforcement, cleaning ...
+    final_df_orig = fit(p_ij_orig, it/100, add_cond=True)
+    final_df_orig.to_csv(
+        'dump/ranking_results_industry_rfe_binary_{}_orig_sic.csv'.format(char))
+```
+
+There are three key differences from the main pipeline. First, the Pi matrix comes from `Pi_groupfx1_{char}_orig_sic.csv`, which was computed using original SIC industry classifications rather than the paper's reclassified groupings. Second, the Condorcet ranking is computed (`add_cond=True`), providing an additional comparison point. Third, the output is written to `dump/` rather than `dump/rankresults/`, since it is a single file rather than part of the $\lambda$ grid.
+
+
+## `combine_grades.py` Walkthrough {#sec-combine-grades}
+
+After all 101 array tasks complete, the script `combine_grades.py` aggregates the per-$\lambda$ files into combined DataFrames. This is a Tier 2 utility script that performs no optimization --- it simply concatenates results.
+
+The script loops over all 6 model--characteristic combinations and concatenates the per-$\lambda$ files **column-wise** (not row-wise — each file already has one row per firm and a single grade column, so the goal is to put 101 grade columns side by side):
+
+```python
+for name in model_names:
+    for char in chars:
+        allg = []
+        for it in range(101):
+            df = pd.read_csv(
+                'dump/rankresults/ranking_results_{}_{}_{}_{}.csv'.format(
+                    name, loss, char, it))
+            allg.append(df)
+        combined = pd.concat(allg, axis=1).rename(
+            columns={'grades_lamb1.0': 'grades_lamb1'})
+        combined.to_csv(
+            'dump/ranking_results_{}_{}_{}.csv'.format(name, loss, char))
+```
+
+For each combination, the script reads all 101 per-$\lambda$ files from `dump/rankresults/`, concatenates them along **`axis=1`** so that each per-$\lambda$ grade column lands in its own column of the combined DataFrame, and renames the column produced by the $\lambda = 1.0$ file (which Python writes as `grades_lamb1.0`) to `grades_lamb1` for downstream consistency. The result is a wide table whose row count equals the number of firms (or industries for the `btwn` model) and whose column count is roughly $1 + 101$ (one identifier column plus one grade column per $\lambda$). Row-wise concatenation would have produced a $97 \times 101 = 9{,}797$-row long table instead, which is **not** what the downstream report-card figures expect. The 6 combined output files are:
+
+- `dump/ranking_results_log_dif_binary_race.csv`
+- `dump/ranking_results_log_dif_binary_gender.csv`
+- `dump/ranking_results_industry_rfe_binary_race.csv`
+- `dump/ranking_results_industry_rfe_binary_gender.csv`
+- `dump/ranking_results_btwn_binary_race.csv`
+- `dump/ranking_results_btwn_binary_gender.csv`
+
+These combined files serve as the primary input for the figure-generation scripts documented in Chapters 22--24. Each file contains the full $\lambda$-indexed grade assignments, allowing downstream code to select any $\lambda$ value and visualize the resulting grade distribution without re-running the optimization.
+
+
+## Grade Distribution at $\lambda = 0.25$ {#sec-grade-distribution}
+
+The paper's baseline results use $\lambda = 0.25$, which balances information loss against reliability. At this $\lambda$, the optimal grade structure varies across models and characteristics.
+
+**Race, baseline model (`log_dif`):** The ILP assigns 3 grades to the 97 firms. The actual distribution from `dump/ranking_results_log_dif_binary_race.csv` at $\lambda = 0.25$ is **2 / 81 / 14**: 2 firms in Grade 1 (the worst, with the highest estimated discrimination), 81 firms in Grade 2 (the broad middle), and 14 firms in Grade 3 (the best, with the smallest gaps). The mass concentrates in the middle grade because the posterior distributions of most firms overlap substantially under the baseline model — the optimizer can only confidently separate the 2 most discriminatory and the 14 least discriminatory firms from the bulk.
+
+**Race, industry random effects (`industry_rfe`):** With industry-adjusted posteriors, the optimizer finds more structure, assigning 4 grades to the 97 firms. The actual distribution from `dump/ranking_results_industry_rfe_binary_race.csv` at $\lambda = 0.25$ is **9 / 17 / 60 / 11**: the worst grade now contains 9 firms (up from 2 in the baseline), the middle Grade 3 still holds the largest block (60 firms), and Grade 4 (the best, 11 firms) is roughly comparable to the baseline's Grade 3. The additional grade arises because controlling for industry effects sharpens the posterior distributions, allowing the optimizer to make finer distinctions while maintaining reliability.
+
+**Gender, baseline (`log_dif`):** From `dump/ranking_results_log_dif_binary_gender.csv` at $\lambda = 0.25$, the distribution is **1 / 3 / 89 / 4** across 4 grades for the 97 firms — even more concentrated in the middle than the race baseline, reflecting the smaller and noisier gender contact gaps. The industry random-effects model for gender produces 5 grades distributed **1 / 2 / 88 / 3 / 3**.
+
+The between-industry model (`btwn`) grades approximately 19 industries rather than 97 firms. With fewer units to classify, the ILP typically finds a different number of optimal grades, and the computational cost per solve is substantially lower.
+
+
+## Summary {#sec-grade-summary}
+
+The grade assignment pipeline translates the continuous posterior information from Chapter 19 into discrete letter grades through constrained optimization. The key architectural features are:
+
+1. **SLURM array parallelism.** Each of the 101 $\lambda$ values is processed as an independent array task, enabling the full grid of $3 \times 2 \times 101 = 606$ optimizations to run in parallel across cluster nodes. Each individual ILP solve takes approximately 1--5 minutes depending on the firm count (97 for firm-level models, approximately 19 for the between-industry model).
+
+2. **Three model variants.** The baseline, industry random effects, and between-industry models each contribute a different perspective on discrimination patterns. The Pi matrices differ in both construction and dimension, but the optimization machinery is identical.
+
+3. **Pi matrix preprocessing.** Antisymmetry enforcement, diagonal normalization, and zero replacement ensure that the input to `drrank.fit()` satisfies the theoretical constraints required by the ILP formulation.
+
+4. **Two-stage output.** The per-$\lambda$ files in `dump/rankresults/` preserve the full granularity of the computation, while the combined files provide convenient single-file access for downstream figure generation (Chapters 22--24).
+
+5. **Original SIC robustness.** A targeted check at $\lambda = 0.25$ verifies that the grade assignments are not sensitive to the choice of industry classification scheme.
+
+The combined output files produced by `combine_grades.py` represent the final data inputs to the visualization pipeline. Chapter 22 uses these files to construct the information--reliability frontier across the full $\lambda$ grid, Chapter 23 generates the baseline report card figures, and Chapter 24 produces the industry-adjusted report cards that form the paper's primary empirical contribution.

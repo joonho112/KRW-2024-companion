@@ -1,0 +1,17 @@
+
+
+Stats for race log_dif:
+Lambda 0.25 DR 0.039 tau 0.207:
+Lambda 1 DR 0.268 tau 0.464
+
+Stats for race industry_rfe:
+Lambda 0.25 DR 0.056 tau 0.458:
+Lambda 1 DR 0.204 tau 0.592
+
+Stats for gender log_dif:
+Lambda 0.25 DR 0.018 tau 0.121:
+Lambda 1 DR 0.293 tau 0.415
+
+Stats for gender industry_rfe:
+Lambda 0.25 DR 0.010 tau 0.156:
+Lambda 1 DR 0.290 tau 0.419

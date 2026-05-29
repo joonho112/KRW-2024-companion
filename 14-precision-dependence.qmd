@@ -1,0 +1,259 @@
+---
+title: "Precision Dependence Model"
+---
+
+## Overview {#sec-precision-dependence}
+
+This chapter documents the precision dependence model from Section 5.1 of @KRW2024, corresponding to Equations (8)--(10) in the paper. Precision dependence addresses a core threat to empirical Bayes inference: if the latent discrimination parameter $\theta_i$ is correlated with the standard error $s_i$ of its estimate $\hat\theta_i$, then naive shrinkage --- which assumes independence between the signal and its precision --- will be biased.
+
+| Item | Detail |
+|------|--------|
+| Scripts | `code/matlab_support/moment_conditions.m` (88 lines); `code/matlab_support/moment_conditions_w.m` (the weighted moment vector actually minimized); `code/matlab_support/gmm_obj.m` (11 lines, **unused**); `code/matlab_support/get_moments.m` (8 lines, **unused**) |
+| Called by | `moment_conditions.m` → `moment_conditions_w.m` → `lsqnonlin` in `estimate_lsqnonlin.m` (invoked from `decons.m`, Chapter 17) |
+| Paper section | Section 5.1, Equations (8)--(10) of @KRW2024 |
+| Execution status | `documented-not-rerun` --- executed as part of the deconvolution pipeline in Chapter 17 |
+
+: Script metadata for precision dependence support functions {#tbl-precision-dependence-meta}
+
+The moment conditions that identify the precision-dependence parameter $\beta$ and the mixing-distribution parameters are built in `moment_conditions.m`. The estimator actually minimizes the **weighted moment vector** returned by `moment_conditions_w.m` (the $W\cdot g$ residual), which is passed to Matlab's `lsqnonlin` inside `estimate_lsqnonlin.m`; `lsqnonlin` minimizes $\lVert W g\rVert^2$ rather than forming a scalar quadratic objective. Two helpers in the archive are **not** on this estimation path: `gmm_obj.m` (which assembles the scalar GMM objective $J = N\,g'Wg$) and `get_moments.m` (a bias-corrected mean/SD helper) are present but **uncalled anywhere** in `code/`. The optimizer's starting values are instead hardcoded in `estimate_lsqnonlin.m` (lines 65 and 67, or drawn randomly at line 75). The two unused helpers are documented here for completeness, not because they execute.
+
+
+## Why Precision Dependence Matters {#sec-why-precision-dependence}
+
+The standard empirical Bayes framework assumes that the latent parameters $\theta_i$ are drawn independently of the standard errors $s_i$. In the firm discrimination setting, this assumption is unlikely to hold. Firms with more job postings generate more applications in the correspondence experiment, producing estimates with smaller standard errors. If larger firms also differ systematically in their discrimination levels --- for example, if firms with many postings tend to be larger corporations with stronger HR practices and lower discrimination --- then $\theta_i$ and $s_i$ will be correlated.
+
+This correlation creates a concrete problem for shrinkage. Empirical Bayes posterior means shrink each estimate toward the grand mean, with the amount of shrinkage determined by the ratio of the prior variance to the total variance (prior plus noise). If firms with small $s_i$ tend to have different $\theta_i$ values than firms with large $s_i$, then using a single prior distribution fitted to the entire sample will over-shrink some firms and under-shrink others.
+
+The solution proposed in @KRW2024 is to model the dependence between $\theta_i$ and $s_i$ explicitly using a power-law relationship. This is the precision dependence model.
+
+
+## Precision Dependence Model --- Equation (8) {#sec-eq8}
+
+The precision dependence model specifies:
+
+$$
+\theta_i = s_i^\beta \cdot v_i, \quad v_i \mid s_i \stackrel{\text{iid}}{\sim} G_v
+$$ {#eq-precision-dependence}
+
+where:
+
+- $\theta_i$ is the latent log contact penalty for firm $i$,
+- $s_i$ is the standard error of $\hat\theta_i$,
+- $\beta$ is the precision dependence parameter,
+- $v_i$ is the precision-adjusted residual, and
+- $G_v$ is the mixing distribution of these residuals, to be estimated via deconvolution in Chapter 17.
+
+The key feature of @eq-precision-dependence is the $s_i^\beta$ scaling factor. When $\beta = 0$, the model reduces to $\theta_i = v_i$, which is the standard homoscedastic empirical Bayes setup with no precision dependence. When $\beta > 0$, firms with larger standard errors (less precise estimates) are modeled as having systematically larger latent parameters. When $\beta < 0$, the relationship is reversed.
+
+By dividing out the $s_i^\beta$ factor, the residuals $v_i = \theta_i / s_i^\beta$ are conditionally independent of $s_i$, restoring the independence assumption that empirical Bayes requires. The deconvolution in Chapter 17 then operates on these residuals rather than on the raw $\theta_i$ values.
+
+
+## The Studentized Statistic $T_i$ {#sec-studentized-T}
+
+Given the model in @eq-precision-dependence, define the estimated residual $\hat v_i = \hat\theta_i / s_i^\beta$ with adjusted standard error $s_v = s_i^{1-\beta}$. Let $\mu_v$ and $\sigma_v^2$ denote the mean and variance of $G_v$. The studentized statistic is:
+
+$$
+T_i = \frac{\hat\theta_i - s_i^\beta \mu_v}{\sqrt{s_i^{2\beta}\sigma_v^2 + s_i^2}}
+$$ {#eq-studentized-T}
+
+Equivalently, working in terms of the residuals:
+
+$$
+T_i = \frac{\hat v_i - \mu_v}{\sqrt{\sigma_v^2 + s_v^2}}
+$$
+
+Under correct specification, $T_i$ should be approximately i.i.d. with mean zero and unit variance, regardless of $s_i$. The moment conditions in the next section formalize this requirement.
+
+
+## Moment Conditions --- Equation (9) {#sec-moment-conditions}
+
+The parameters $(\mu_v, \sigma_v, \beta)$ are estimated by GMM using moment conditions derived from the requirement that $T_i$ be mean-zero, unit-variance, and uncorrelated with $s_i$.
+
+**Without industry effects** (`group_fx=0`), the GMM system uses four moment conditions:
+
+$$
+E[T_i] = 0, \quad E[T_i \cdot s_i] = 0, \quad E[T_i^2 - 1] = 0, \quad E[(T_i^2 - 1) \cdot s_i] = 0
+$$ {#eq-moment-conditions}
+
+The first condition sets the mean of $T_i$ to zero. The second ensures that the mean is zero *conditional on* $s_i$ --- that is, the residuals do not trend with precision. The third normalizes the variance to one. The fourth ensures the variance does not depend on $s_i$ either. Together, these four conditions identify three parameters ($\mu_v$, $\sigma_v$, $\beta$), leaving one over-identifying restriction that provides a specification test.
+
+**With industry effects** (`group_fx=1`), the model adds a between-industry variance component $\sigma_\psi^2$. Two additional moment conditions target this component; these are the paper's Equation (10):
+
+$$
+E\!\Big[(\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\Big] = 0, \quad E\!\Big[\big((\bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}\big) \cdot \bar{s}_d\Big] = 0
+$$
+
+where $\bar{v}_d$ is the (weighted) industry mean of $v_i$ and $V_{\bar{v}_d}$ is its variance under the null of no between-industry heterogeneity beyond within-industry variation. The first condition identifies $\sigma_\psi^2$; the second ensures this estimate does not depend on the average precision within each industry.
+
+
+## Code Walkthrough --- `moment_conditions.m` {#sec-moment-conditions-code}
+
+The function `moment_conditions.m` is the workhorse of the GMM estimation. It takes the candidate parameter vector, forms the studentized residuals, and returns the sample moment conditions.
+
+### Inputs and data unpacking (Lines 1--8)
+
+```matlab
+function [g V] = moment_conditions(delta,data,get_cov,group_fx,characteristic);
+
+    %Unpack data;
+    l=1;
+    d=data(:,l); l=l+1;
+    theta_hat=data(:,l); l=l+1;
+    s=data(:,l);
+    N=length(s);
+```
+
+The function signature takes five arguments: `delta` (parameter vector), `data` (an $N \times 3$ matrix of industry indicators, estimates, and standard errors), `get_cov` (flag for computing the variance-covariance matrix of the moments), `group_fx` (0 or 1 for industry effects), and `characteristic` (either `'race'` or `'gender'`). The data columns are unpacked into `d` (industry group), `theta_hat` ($\hat\theta_i$), and `s` ($s_i$).
+
+### Parameter unpacking (Lines 10--23)
+
+```matlab
+    %Unpack parameters;
+    mu=delta(1);
+    sigma_xi=exp(delta(2));
+    beta=delta(3);
+    sigma_psi=0;
+    if group_fx==1;
+        sigma_psi=exp(delta(4));
+    end;
+    sigma=sqrt((sigma_psi^2)+(sigma_xi^2));
+    if isequal(characteristic,'race')==1;
+        mu=exp(mu);
+        sigma=sqrt(((sigma_xi^2)*(sigma_psi^2))+((mu^2)*(sigma_psi^2))+(sigma_xi^2));
+    end;
+```
+
+The parameter vector `delta` contains $[\mu, \log(\sigma_\xi), \beta]$ without industry effects, or $[\mu, \log(\sigma_\xi), \beta, \log(\sigma_\psi)]$ with industry effects. The within-industry standard deviation $\sigma_\xi$ and between-industry standard deviation $\sigma_\psi$ are stored in logs to enforce positivity during optimization.
+
+::: {.callout-important}
+### Race vs. gender functional form
+
+The race and gender models differ in an important way. For **race**, $\mu$ is exponentiated (`mu=exp(mu)`), ensuring the mean is positive. This reflects the multiplicative structure: a positive $\mu$ means the average firm discriminates against Black applicants. The total variance formula also changes for race, incorporating cross-terms between $\sigma_\xi$, $\sigma_\psi$, and $\mu$.
+
+For **gender**, $\mu$ is used directly (centered at zero), reflecting the additive structure where the average gender gap could go in either direction.
+:::
+
+### Forming the standardized residual (Lines 25--35)
+
+```matlab
+    %Form standardized resid;
+    if isequal(characteristic,'race')==1;
+        v_hat=theta_hat./(s.^beta);
+        s_v=s.^(1-beta);
+        r=(v_hat-mu)./sqrt((sigma^2)+(s_v.^2));
+    end;
+    if isequal(characteristic,'gender')==1;
+        v_hat=(theta_hat - mu)./(s.^(beta));
+        s_v=s.^(1-beta);
+        r=v_hat./sqrt((sigma^2)+(s_v.^2));
+    end;
+```
+
+This block implements the core of the precision dependence model. For race, the estimated residual is $\hat v_i = \hat\theta_i / s_i^\beta$ (multiplicative), and the standardized residual is $r_i = (\hat v_i - \mu) / \sqrt{\sigma^2 + s_v^2}$. For gender, the mean is subtracted first: $\hat v_i = (\hat\theta_i - \mu) / s_i^\beta$ (additive), and the standardized residual is $r_i = \hat v_i / \sqrt{\sigma^2 + s_v^2}$. In both cases, the adjusted standard error is $s_v = s_i^{1-\beta}$.
+
+::: {.callout-note}
+### Why $s_v = s^{1-\beta}$
+
+Under the model $\theta_i = s_i^\beta \cdot v_i$, the observed estimate is $\hat\theta_i = \theta_i + \varepsilon_i$ where $\varepsilon_i \sim N(0, s_i^2)$. Dividing by $s_i^\beta$ gives $\hat v_i = v_i + \varepsilon_i / s_i^\beta$, so the noise in the residual has standard deviation $s_i / s_i^\beta = s_i^{1-\beta}$. This is the adjusted standard error $s_v$.
+:::
+
+### Moment conditions (Lines 37--63)
+
+```matlab
+    %Form moment conditions;
+    g_i=[r (r.*s) (r.^2-1) ((r.^2-1).*s)];
+```
+
+This single line constructs the four individual-level moment conditions from @eq-moment-conditions. Each row of `g_i` is a $1 \times 4$ vector $[r_i, \; r_i \cdot s_i, \; r_i^2 - 1, \; (r_i^2 - 1) \cdot s_i]$.
+
+When `group_fx=1`, the function adds the two between-industry moment conditions. Lines 41--61 compute the industry-level means $\bar{v}_d$ and $\bar{s}_d$ using projection matrices built from industry dummies, then form the excess variance $(\ \bar{v}_d - \mu_v)^2 - V_{\bar{v}_d}$ and its interaction with $\bar{s}_d$.
+
+```matlab
+    %Form group-level moment conditions;
+    if group_fx==1;
+        D=dummyvar(d);
+        P_D=D*inv(D'*D)*D';
+        n=D*(sum(D,1)');
+        w=ones(N,1);
+        wsum=(P_D*w).*n;
+        w=w./wsum;
+        v_bar=(P_D*(w.*v_hat)).*n;
+        s_bar=(P_D*(w.*s)).*n;
+```
+
+The projection matrix `P_D` maps individual-level data to industry means. The weighting variable `w` is constructed so that `v_bar` yields the simple within-industry average of $\hat v_i$. The variance $V_{\bar{v}_d}$ is computed differently for race (with multiplicative cross-terms) and gender (with additive components).
+
+The function concludes by averaging the moment conditions across observations: `g=mean(g_i)'`.
+
+### Covariance matrix (Lines 65--88)
+
+The optional covariance computation (`get_cov=1`) constructs the variance of the moment conditions, which is needed for the weighting matrix in efficient two-step GMM. Without industry effects, this is the standard $V = (1/N) \sum_i g_i g_i'$. With industry effects, the covariance accounts for within-industry clustering by including cross-terms between firms in the same industry: $V = (1/N) \sum_i \sum_{j: d_j = d_i} g_i g_j'$.
+
+
+## Code Walkthrough --- `gmm_obj.m` {#sec-gmm-obj-code}
+
+The GMM objective function is a thin wrapper around `moment_conditions.m`:
+
+```matlab
+function [J] = gmm_obj(delta,data,W,group_fx,characteristic);
+
+    %Compute moment conditions;
+    g=moment_conditions(delta, data,0,group_fx,characteristic);
+
+    %Form GMM objective;
+    N=length(data(:,1));
+    J=N*g'*W*g;
+```
+
+Given a parameter vector `delta` and a weighting matrix $W$, this function forms $J = N \cdot \bar{g}' W \bar{g}$, the standard GMM quadratic form. It is shown here because it expresses the GMM objective transparently --- but `gmm_obj.m` is **not the function the optimizer actually calls** (it is uncalled anywhere in the archive). The Stage 1 GMM step inside `estimate_lsqnonlin.m` (Chapter 17) instead minimizes the **weighted moment vector** $W\bar g$ returned by `moment_conditions_w.m`, passed to Matlab's `lsqnonlin` (called at lines 69, 75, 88, 93, 104, 110, 450); `lsqnonlin` minimizes $\lVert W\bar g\rVert^2$, which drives the same $J$ to its minimum. The optimizer runs first with an identity weighting matrix and then with the efficient $W = \hat V^{-1}$ obtained from the first-stage estimates. The Stage 2 penalized log-spline likelihood that follows uses `fminunc` instead (lines 366, 428, 431, 536); see @sec-estimate-lsqnonlin in Chapter 15 for the canonical two-stage optimizer split.
+
+
+## Code Walkthrough --- `get_moments.m` {#sec-get-moments-code}
+
+This short function computes a bias-corrected mean and standard deviation (a standalone helper --- see the note below on its execution status):
+
+```matlab
+function [m] = get_moments(y,s);
+
+    %Mean;
+    mu=mean(y);
+    m=mu;
+
+    %Overall standard deviation;
+    sigma = sqrt(mean( (y - mu).^2 - s.^2));
+    m=[m; sigma];
+```
+
+The mean is simply $\hat\mu = \bar{y}$. The standard deviation uses the bias-corrected formula $\hat\sigma = \sqrt{\overline{(y_i - \bar{y})^2 - s_i^2}}$, which subtracts the noise variance $s_i^2$ from the total squared deviation before averaging. Without this correction, the sample variance of $\hat\theta_i$ would overstate the true prior variance $\sigma^2$ because it conflates signal variance with estimation noise.
+
+::: {.callout-tip}
+### Bias correction in empirical Bayes
+
+The formula $\hat\sigma^2 = \overline{(y_i - \bar{y})^2} - \overline{s_i^2}$ is the standard bias-corrected variance estimator in the empirical Bayes literature. It exploits the decomposition $\text{Var}(\hat\theta_i) = \text{Var}(\theta_i) + E[s_i^2]$, solving for the prior variance on the left. Note, however, that `get_moments.m` is **not called** anywhere in the archive: the GMM optimizer's starting values are hardcoded directly in `estimate_lsqnonlin.m` (lines 65 and 67; or drawn randomly at line 75). `get_moments.m` is shipped as a standalone illustration of the bias correction, not as a live input to the estimation.
+:::
+
+
+## Appendix Figures F3--F4 {#sec-appendix-figures}
+
+Figures F3 and F4 in the appendix of @KRW2024 provide visual motivation for the precision dependence model. These figures are generated by `dependence_diagnostics.do` (covered in Chapter 26).
+
+- **Figure F3a/F3b** plots unadjusted racial contact gaps ($\hat\theta_i$) against their standard errors ($s_i$) for the 97 firms. If the standard empirical Bayes assumption $\theta_i \perp s_i$ held, these scatterplots would show no systematic relationship between the estimates and their precision. A visible trend indicates precision dependence.
+
+- **Figure F4a/F4b** presents the same diagnostic for gender. The pattern (or lack thereof) determines whether $\beta$ differs meaningfully from zero in the gender specification.
+
+These diagnostics are complementary to the formal GMM estimation: the figures provide visual evidence of the problem, while the GMM procedure provides the parametric correction.
+
+
+## Summary {#sec-precision-dependence-summary}
+
+This chapter documented the precision dependence model, a critical methodological innovation in the @KRW2024 discrimination report card framework. The key ideas are:
+
+1. **The problem.** Firms with more job postings generate more precise estimates (smaller $s_i$). If these firms also differ systematically in their discrimination levels, the standard EB assumption $\theta_i \perp s_i$ fails, and naive shrinkage will be biased.
+
+2. **The solution.** The model $\theta_i = s_i^\beta \cdot v_i$ captures precision dependence through the power-law parameter $\beta$. Dividing out $s_i^\beta$ produces residuals $v_i$ that are conditionally independent of $s_i$.
+
+3. **Estimation.** The parameter $\beta$, together with the mean $\mu_v$ and within-industry standard deviation $\sigma_\xi$, is estimated by GMM using four moment conditions (six with industry effects). These conditions require the studentized residuals $T_i$ to have mean zero and unit variance, with no residual dependence on $s_i$.
+
+4. **Race vs. gender asymmetry.** The race model uses a multiplicative form ($\hat v_i = \hat\theta_i / s_i^\beta$, $\mu > 0$) while the gender model uses an additive form ($\hat v_i = (\hat\theta_i - \mu) / s_i^\beta$, $\mu$ centered at zero). This difference propagates through the moment conditions and the variance formulas.
+
+5. **Downstream role.** The precision dependence parameters feed into the deconvolution procedure in Chapter 17, where the mixing distribution $G_v$ of the residuals --- not the raw $\theta_i$ --- is estimated via log-spline density estimation.

@@ -1,0 +1,303 @@
+---
+title: "Monte Carlo Results"
+---
+
+## Overview {#sec-mc-results-overview}
+
+This chapter documents the execution and analysis of the Monte Carlo grading pipeline: the scripts that take the simulated Pi matrices from Chapter 28, compute grades for each MC draw, and aggregate the results into Table E1 of @KRW2024. Where Chapter 28 covered the simulation design and DGP generation (Step 7.1), this chapter covers the grading step (Step 7.2) and results analysis (Step 7.3).
+
+| Item | Detail |
+|------|--------|
+| Scripts | `code/monte_carlos_grades.py` (grading), `code/analyze_mcs.py` (analysis) |
+| Paper section | Online Appendix E, Table E1 of @KRW2024 |
+| Outputs | Grade files in `mcs/`, `tables/tableE1.tex` |
+| Execution status | `generated-from-precomputed` --- grades and table are loaded from pre-computed results |
+| Dependencies | `drrank.fit()`, Pi matrices and DGP files from Chapter 28 |
+
+: Chapter metadata {#tbl-mc-results-meta}
+
+
+## MC Grade Computation --- `monte_carlos_grades.py` {#sec-mc-grades}
+
+The grading script takes the Pi matrices produced by the Matlab simulation (Chapter 28) and applies the `drrank` grading algorithm to each MC draw. It produces two sets of grades per draw: one computed from the empirical Pi matrix (using the re-estimated prior $\hat{G}^{(r)}$) and one computed from the oracle Pi matrix (using the true prior $G$). The structure parallels the grading step applied to the real data in Chapter 21.
+
+### SLURM Array Structure
+
+The script is designed to run as a SLURM job array, with each array task handling one MC draw:
+
+```python
+it = os.getenv('SLURM_ARRAY_TASK_ID')
+if it is None:
+    it = os.getenv('PBS_ARRAYID')
+```
+
+The draw index is read from the `SLURM_ARRAY_TASK_ID` environment variable, with a fallback to `PBS_ARRAYID` for PBS/Torque schedulers. Each task processes all three model specifications for a single draw, so the array spans tasks 1 through 250.
+
+### Grading Loop
+
+For each draw, the script loops over the three model tags and computes grades for both the empirical and oracle Pi matrices:
+
+```python
+for mod in ['_groupfx0_race',
+         '_groupfx_lognorm_race',
+         '_groupfx1_race']:
+
+    # Load the empirical pis
+    if not os.path.exists('mcs/ranking_results_full_{}_{}.csv'.format(mod, it)):
+        try:
+            p_ij = pd.read_csv('mcs/pis_full{}{}.csv'.format(mod, it), header=None).values
+            if p_ij.shape == (1,1):
+                continue
+            p_ij[p_ij == 0] = 0.0000001
+            np.fill_diagonal(p_ij, 0.5)
+
+            grades = fit(p_ij, lamb=0.25)
+            grades.to_csv('mcs/ranking_results_full_{}_{}.csv'.format(mod, it), index=False)
+        except:
+            pass
+```
+
+Several details are worth noting:
+
+1. **File existence check.** The `os.path.exists()` guard skips draws whose output already exists. This makes the script idempotent: crashed or timed-out tasks can be resubmitted without re-computing completed work, matching the crash recovery pattern in the Matlab simulation script (Chapter 28).
+
+2. **Zero replacement.** Any zero entries in the Pi matrix are replaced with $10^{-7}$ to prevent numerical issues in the optimization. The diagonal is reset to 0.5, enforcing the constraint $\Pi_{ii} = 0.5$ (a firm is equally likely to rank above or below itself).
+
+3. **Degenerate check.** If `p_ij.shape == (1,1)`, the Pi matrix is degenerate (the deconvolution failed for this draw), and the iteration is silently skipped.
+
+4. **Grading call.** The call `fit(p_ij, lamb=0.25)` invokes the `drrank` package's grade optimization, using $\lambda = 0.25$ throughout. This matches the penalty weight used in the main analysis (Chapter 21).
+
+5. **Error handling.** The bare `except: pass` silently swallows any exception. While this is aggressive error suppression, it ensures that a single failed draw does not halt the array job. The `analyze_mcs.py` script downstream tracks missing iterations explicitly.
+
+The oracle grading follows an identical pattern, loading from `pis_oracle{model}{r}.csv` instead:
+
+```python
+    # Load the oracle pis
+    if not os.path.exists('mcs/ranking_results_oracle_{}_{}.csv'.format(mod, it)):
+        try:
+            p_ij = pd.read_csv('mcs/pis_oracle{}{}.csv'.format(mod, it), header=None).values
+            p_ij[p_ij == 0] = 0.0000001
+            np.fill_diagonal(p_ij, 0.5)
+
+            grades = fit(p_ij, lamb=0.25)
+            grades.to_csv('mcs/ranking_results_oracle_{}_{}.csv'.format(mod, it), index=False)
+        except:
+            pass
+```
+
+The only difference is the input file (oracle vs. empirical Pi) and the output file name. The oracle Pi matrix does not receive the degenerate check because the oracle prior is always well-defined.
+
+### Output Files
+
+Each draw $r$ and model $m$ produces two grade files:
+
+| File | Contents |
+|------|----------|
+| `mcs/ranking_results_full_{model}_{r}.csv` | Grades from empirical Pi (re-estimated $\hat{G}^{(r)}$) |
+| `mcs/ranking_results_oracle_{model}_{r}.csv` | Grades from oracle Pi (true $G$) |
+
+: Grade output files per MC draw {#tbl-mc-grade-outputs}
+
+Each file contains the grade assignments at $\lambda = 0.25$, in the same format as the real-data grading output. With 250 draws and 3 models, the grading step produces up to 1,500 grade files.
+
+
+## MC Analysis --- `analyze_mcs.py` {#sec-mc-analysis}
+
+The analysis script aggregates the grade files across all 250 draws and three models, computes performance metrics, and generates Table E1. This is the final step of the Monte Carlo pipeline.
+
+### Data Loading and Iteration
+
+The script loops over models and draws, loading the DGP parameters, Pi matrices, and grade assignments for each:
+
+```python
+models = ['groupfx0_race','groupfx_lognorm_race','groupfx1_race']
+model_names = ['Baseline','Log-normal','Industry effects']
+
+for model in models:
+    mc_results = pd.DataFrame()
+    for it in range(1,251):
+        xis = pd.read_csv('mcs/results_xi_{}{}.csv'.format(model,it), header=None).values
+        tab3 = pd.read_csv('mcs/tab3_{}{}.csv'.format(model,it), header=None).values
+        if xis.shape == (1,1):
+            continue
+```
+
+The degenerate check (`xis.shape == (1,1)`) matches the corresponding check in `monte_carlos_grades.py`: if the deconvolution failed for a draw, the draw is skipped in the analysis as well.
+
+### Pi Matrix Preparation
+
+For each iteration, the script loads both the empirical and oracle Pi matrices and enforces antisymmetry:
+
+```python
+pis = pd.read_csv('mcs/pis_full_{}{}.csv'.format(model,it), header=None).values
+np.fill_diagonal(pis, 0.5)
+pis.T[np.triu_indices(pis.shape[0],1)] = 1 - pis[np.triu_indices(pis.shape[0],1)]
+
+gpis = pd.read_csv('mcs/pis_oracle_{}{}.csv'.format(model,it), header=None).values
+np.fill_diagonal(gpis, 0.5)
+gpis.T[np.triu_indices(gpis.shape[0],1)] = 1 - gpis[np.triu_indices(gpis.shape[0],1)]
+```
+
+The antisymmetry enforcement (`pis.T[upper] = 1 - pis[upper]`) ensures $\Pi_{ji} = 1 - \Pi_{ij}$ exactly. Small numerical deviations from this property can arise in the posterior Monte Carlo integration, and forcing antisymmetry prevents them from contaminating the performance metrics.
+
+### Pi Bias
+
+The script computes the mean bias in the empirical Pi matrix relative to the oracle:
+
+```python
+gpis_vec = np.array(gpis.T[np.triu_indices(gpis.shape[0],1)]).ravel()
+pis_vec = np.array(pis.T[np.triu_indices(pis.shape[0],1)]).ravel()
+pis_bias = np.mean(pis_vec - gpis_vec)
+```
+
+This extracts the upper triangle of each Pi matrix (to avoid double-counting symmetric pairs), computes the element-wise difference, and takes the mean. The Pi bias captures systematic over- or under-estimation of pairwise ranking probabilities due to prior estimation error.
+
+### Signal Variance
+
+From the DGP file, the script computes the signal-to-noise decomposition:
+
+```python
+ests = pd.read_csv('mcs/dgp_{}{}.csv'.format(model,it), header=None)
+ests.columns = ['theta','theta_hat','nus','s']
+svar = np.var(ests.theta_hat) - np.mean(ests.s**2)
+```
+
+The signal variance $\text{Var}(\hat{\theta}) - \overline{s^2}$ subtracts the average noise variance from the total variance of the estimates, yielding the variance attributable to true heterogeneity.
+
+### Performance Metrics: Discordance Rate and Tau
+
+The core metrics are the **discordance rate** (DR) --- which the archive's Monte Carlo code names the *false classification rate* and stores in a variable called `FCR` --- and the rank correlation $\tau$. Both are computed using the grade assignments and the Pi matrices.
+
+For a given set of grades $d$ and a Pi matrix $\Pi$, the discordance rate counts the fraction of pairs where the grade ordering disagrees with the pairwise probability. In the code blocks below, `ranks` is the integer grade column loaded from the per-iteration grade CSV (one entry per firm), and `normfactor = n*(n-1)` is the number of ordered pairs used to normalize the pairwise sums.
+
+```python
+FCR = 0
+g_FCR = 0
+for r1 in set(ranks):
+    for r2 in set(ranks):
+        if r1 > r2:
+            FCR += np.sum(pis[ranks == r1,:][:,ranks == r2])
+            g_FCR += np.sum(gpis[ranks == r1,:][:,ranks == r2])
+        if r1 < r2:
+            FCR += np.sum(pis.T[ranks == r1,:][:,ranks == r2])
+            g_FCR += np.sum(gpis.T[ranks == r1,:][:,ranks == r2])
+FCR = FCR / normfactor
+g_FCR = g_FCR / normfactor
+```
+
+The variable `FCR` evaluates the grades against the empirical Pi matrix (using $\hat{G}$), while `g_FCR` evaluates the same grades against the oracle Pi matrix (using the true $G$). The normalization factor is $2 \binom{N}{2}$, the total number of ordered pairs.
+
+The rank correlation $\tau$ follows the same double loop but accumulates concordant minus discordant pairs:
+
+```python
+tau = 0
+g_tau = 0
+for r1 in set(ranks):
+    for r2 in set(ranks):
+        if r1 > r2:
+            tau += np.sum(pis.T[ranks == r1,:][:,ranks == r2])
+            tau -= np.sum(pis[ranks == r1,:][:,ranks == r2])
+            g_tau += np.sum(gpis.T[ranks == r1,:][:,ranks == r2])
+            g_tau -= np.sum(gpis[ranks == r1,:][:,ranks == r2])
+        if r1 < r2:
+            tau += np.sum(pis[ranks == r1,:][:,ranks == r2])
+            tau -= np.sum(pis.T[ranks == r1,:][:,ranks == r2])
+            g_tau += np.sum(gpis[ranks == r1,:][:,ranks == r2])
+            g_tau -= np.sum(gpis.T[ranks == r1,:][:,ranks == r2])
+tau = tau / normfactor
+g_tau = g_tau / normfactor
+```
+
+When grades produce a strict complete ordering with no ties, $\bar{\tau}$ and the discordance rate satisfy a simple Kendall-rank identity ($\bar{\tau} = 1 - 2 \cdot \text{DR}$). This identity **does not hold** for the coarse grades at $\lambda = 0.25$ --- which typically produce 2--4 distinct groups with many ties within each --- so the companion reports $\bar{\tau}$ and DR as separate quantities, both computed directly from the pairwise $\Pi$ matrix.
+
+The crucial distinction is between using `pis` (the empirical Pi, computed from $\hat{G}$) versus `gpis` (the oracle Pi, computed from the true $G$) to evaluate the grades. The `FCR`/`tau` pair uses the plug-in estimate; the `g_FCR`/`g_tau` pair uses the truth. The difference between these two evaluation criteria is what the "Estimated risk components" panel of Table E1 reports.
+
+### Risk Computation
+
+The posterior risk is computed as the weighted combination of the discordance rate and $\tau$ at $\lambda = 0.25$:
+
+```python
+mc_results['risk'] = (1-0.25)*mc_results.g_FCR - 0.25*mc_results.g_tau
+```
+
+This uses the oracle Pi matrix (`g_FCR`, `g_tau`) for the risk, ensuring that the risk is evaluated under the true $G$ regardless of which grades (oracle or empirical) are being assessed. Risk is always computed under the true $G$ because the goal is to measure actual grade quality, not the estimated grade quality.
+
+### Regret
+
+Regret is the difference between the empirical risk and the oracle risk:
+
+$$
+\text{Regret}^{(r)} = \mathbb{E}_G[R(\hat{d}^*; \lambda)] - \mathbb{E}_G[R(d^*; \lambda)]
+$$
+
+In the code, this is computed as the difference in mean risk between the `full` (empirical) and `oracle` types:
+
+```python
+table.loc['Regret', name] = (
+    mc_results.loc[mc_results.typ == 'full'].risk.mean()
+    - mc_results.loc[mc_results.typ == 'oracle'].risk.mean()
+)
+```
+
+Regret is always non-negative because the oracle grades are optimal by construction: they use the true $G$ to compute posteriors and then optimize grades, while the empirical grades use the re-estimated $\hat{G}^{(r)}$. The regret measures the practical cost of not knowing $G$.
+
+
+## Table E1 --- Monte Carlo Results {#sec-table-e1}
+
+The pre-computed Table E1 reports the averaged performance of the grading procedure across 250 MC draws and three model specifications.
+
+::: {.callout-note}
+### Table E1
+
+The full Table E1 is available in `tables/tableE1.tex` (LaTeX format). Key values are reported inline below.
+:::
+
+The table has four panels, each reporting expectations averaged over the 250 MC draws.
+
+**Oracle risk.** The first panel reports the performance of the oracle grading rule, which uses the true $G$ for both posterior computation and grade evaluation. The oracle $\tau$ ranges from 0.191 (baseline) to 0.385 (industry effects), reflecting the fact that the industry model's richer prior produces more informative posteriors. The oracle risk is negative for all three models, confirming that the optimal grading rule achieves a favorable tradeoff between granularity ($\tau$) and accuracy (discordance rate) at $\lambda = 0.25$.
+
+**Empirical risk.** The second panel reports the performance of the empirical grading rule, which re-estimates $G$ from the synthetic data. The empirical $\tau$ values are somewhat lower than their oracle counterparts for the industry model (0.316 vs. 0.385) but comparable for the baseline (0.212 vs. 0.191) and log-normal (0.203 vs. 0.209). The empirical discordance-rate values are modestly higher across all models, as expected: estimated priors introduce noise that degrades grade quality slightly.
+
+**Regret.** The third panel reports the regret --- the cost of estimating $G$. The regret values are small: 0.010 for the baseline, 0.011 for the log-normal, and 0.021 for the industry effects model. These values represent the difference in risk between the empirical and oracle grading rules, averaged across 250 draws. The industry effects model shows the highest regret, consistent with its more complex two-level prior requiring more parameters to estimate.
+
+**Estimated risk components.** The fourth panel compares the plug-in risk estimates (using $\hat{G}$) against the true risk (using $G$). If the plug-in estimates were perfect, the $\hat{G}$-evaluated metrics would equal their $G$-evaluated counterparts. The standard deviations of the estimation error (rows labeled $\mathbb{V}(\cdot)^{0.5}$) are around 0.03--0.06 for $\tau$ and 0.03 for the discordance proportion, indicating moderate but bounded uncertainty in the plug-in risk estimates.
+
+
+## Results Interpretation {#sec-mc-interpretation}
+
+The Monte Carlo results provide several key validations of the empirical Bayes grading procedure developed in @KRW2024.
+
+### Regret Is Small
+
+The central finding is that regret is small across all three model specifications. The empirical grading rule, which must estimate $G$ from data, achieves performance close to the oracle rule that knows $G$ exactly. The baseline regret of 0.010 means that the cost of estimating $G$ is an order of magnitude smaller than the oracle risk itself (-0.016). Put differently, the estimation step adds only modest noise to the grading procedure.
+
+### The EB Procedure Reliably Estimates G
+
+The "Estimated risk components" panel shows that the plug-in risk estimates using $\hat{G}$ are close to the true risk values under $G$. For instance, in the baseline model the estimated oracle $\tau$ under $\hat{G}$ is 0.192, compared to the true value of 0.191 under $G$. The standard deviations of the estimation error are bounded, confirming that the EB procedure produces not only good grades but also reliable assessments of grade quality.
+
+### Parametric and Nonparametric Models Perform Similarly
+
+The log-normal model achieves comparable regret (0.011) to the nonparametric baseline (0.010), despite imposing a parametric functional form on the prior. This finding supports the paper's claim that the specific form of the prior matters less than the shrinkage it induces. The EB procedure is robust to prior specification.
+
+### Industry Effects Model Shows a Different Tradeoff
+
+The industry effects model has the highest regret (0.021) but also the highest oracle performance (oracle $\tau$ of 0.385 vs. 0.191 for the baseline). The richer two-level prior enables more informative posteriors when estimated correctly, but the additional parameters create more room for estimation error. Despite the higher regret, the industry model still achieves the best empirical risk (-0.035 vs. -0.006 for the baseline), indicating that the benefits of the richer prior outweigh the cost of estimating more parameters.
+
+### Plug-in Estimates Track the Truth
+
+The comparison between $\hat{G}$-evaluated and $G$-evaluated metrics shows that the plug-in estimates are informative about true grade quality. A practitioner who evaluates grades using $\hat{G}$ will get a reasonable estimate of how those grades perform under the true $G$. This is important because in practice the true $G$ is unknown, so the analyst must rely on $\hat{G}$-based assessments of grade quality.
+
+
+## Summary {#sec-mc-results-summary}
+
+The Monte Carlo simulation confirms that the empirical Bayes grading procedure of @KRW2024 works well in practice. Across 250 draws and three model specifications, the key findings are:
+
+1. **Small regret.** The cost of estimating the prior $G$ is modest. Empirical grades perform close to oracle grades that use the true $G$.
+
+2. **Reliable plug-in estimates.** The $\hat{G}$-based risk assessments track the true risk values under $G$, so practitioners can trust the estimated grade quality metrics.
+
+3. **Robustness across specifications.** The nonparametric baseline, log-normal, and industry effects models all show small regret, with the richer models compensating for higher estimation error through more informative posteriors.
+
+4. **Theoretical justification for the report cards.** These results validate the grade assignments in Chapters 22--24. The MC demonstrates that the full pipeline --- deconvolution, posterior computation, grade optimization --- produces grades whose quality is close to what could be achieved with perfect knowledge of $G$.
+
+The MC analysis closes the validation loop for the empirical methodology: Chapter 28 established the simulation design, and this chapter confirmed that the procedure performs well within that design. Together, the two chapters provide the theoretical backing for the discrimination report cards produced in the main analysis.

@@ -1,0 +1,375 @@
+---
+title: "Monte Carlo Simulation Design"
+---
+
+## Overview {#sec-mc-design-overview}
+
+This chapter documents the Monte Carlo simulation that evaluates the empirical Bayes grading procedure developed in @KRW2024. The central question the simulation answers is whether the grading system works well when the prior distribution $G$ must be estimated from data rather than known by the analyst. The simulation generates synthetic datasets calibrated to the actual estimates, re-runs the full deconvolution-to-grading pipeline on each draw, and compares the resulting grades against an oracle benchmark that uses the true $G$. The results, analyzed in Chapter 29, quantify the cost of prior estimation uncertainty.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/monte_carlos.m` (~145 lines, Matlab) |
+| Paper section | Online Appendix E of @KRW2024 |
+| Outputs | DGP files, re-estimated priors, Pi matrices in `mcs/` directory |
+| Execution status | `documented-not-rerun` --- requires approximately 5--7 days of cluster time across 250 draws |
+| SLURM array | `run_mcs_decons.sh` (array 1--250, 16 CPUs per task) |
+
+: Chapter metadata {#tbl-mc-design-meta}
+
+Only the race dimension is simulated. The replication archive does not include Monte Carlo draws for gender, consistent with the paper's focus on race as the primary outcome of interest.
+
+
+## Motivation {#sec-mc-motivation}
+
+The grading procedure of @KRW2024 assigns letter grades to firms based on posterior distributions of their latent discrimination parameters. These posteriors depend on the estimated prior distribution $\hat{G}$, which is itself recovered from noisy data via the deconvolution procedure documented in Chapters 17--18. A natural concern is that errors in estimating $G$ propagate through the posterior computation and degrade the quality of the resulting grades.
+
+The Monte Carlo addresses this concern by constructing a controlled environment where the true $G$ is known --- because the analyst chooses it --- and comparing two grading rules:
+
+- **Oracle rule**: computes posteriors and Pi matrices using the true prior $G$ that generated the data. This represents the best achievable performance and serves as the benchmark.
+- **Empirical rule**: re-estimates $G$ from the synthetic data using the same deconvolution pipeline applied to the real data. This is what a researcher would actually do in practice.
+
+The difference between empirical and oracle performance --- the **regret** --- measures the cost of not knowing $G$. Small regret implies that the estimation step introduces little distortion, and the EB grading procedure can be trusted to perform nearly as well as if the prior were known.
+
+
+## Data Generating Process {#sec-mc-dgp}
+
+The DGP is calibrated to the actual data: the estimated priors from the real deconvolution serve as the "truth" in the simulation. This calibration ensures that the Monte Carlo evaluates the procedure under realistic conditions rather than under an arbitrary parametric model.
+
+### Random Number Generation
+
+The script fixes the random seed at the outset and pre-draws all random variates before entering the simulation loop:
+
+```matlab
+clear all;
+rng(15238);
+```
+
+The seed `15238` ensures that all 250 draws are jointly reproducible. The script pre-allocates three arrays of random variates --- one for each model specification --- so that each draw $r$ uses deterministic noise across models:
+
+```matlab
+rnv_draws = normrnd(0,1,size(orig_data,1),nsims,3);
+nu_draws = zeros(size(orig_data,1),nsims,3);
+```
+
+The array `rnv_draws` contains the standard normal measurement errors $\varepsilon_i$ (one per firm, draw, and model), while `nu_draws` is populated with the latent $\xi_i$ draws from the estimated prior.
+
+### Step 1: Draw True Parameters
+
+For each model $m$, the script loads the estimated prior distribution $\hat{g}_\xi$ from the deconvolution output and draws firm-level random effects via multinomial sampling from the discrete support:
+
+```matlab
+results_xi = csvread(['dump/g_xi', models{m}, '.csv']);
+supp_xi = results_xi(:,1);
+g_xi = results_xi(:,2) / sum(results_xi(:,2));
+
+nu_draws(:,:,m) = reshape( ...
+    randsample(supp_xi, size(orig_data,1)*nsims, true, g_xi), ...
+    size(orig_data,1), nsims);
+```
+
+The `randsample` function draws from `supp_xi` with replacement, using `g_xi` as the sampling probabilities. Each column of `nu_draws(:,:,m)` contains one MC draw's worth of firm-level $\xi_i$ values.
+
+For the industry model (`_groupfx1_race`), the script additionally draws industry-level effects $\eta_j$ from the estimated industry prior $\hat{g}_\psi$:
+
+```matlab
+results_psi = csvread(['dump/g_psi_race.csv']);
+supp_psi = results_psi(:,1);
+g_psi = results_psi(:,2) / sum(results_psi(:,2));
+
+eta_draws = reshape( ...
+    randsample(supp_psi, size(D,2)*nsims, true, g_psi), ...
+    size(D,2), nsims);
+```
+
+The true discrimination parameter $v_i$ is then constructed according to the model structure. For the one-level models (baseline and log-normal), $v_i = \xi_i$ directly. For the two-level industry model, $v_i = \eta_{j(i)} \cdot \xi_i$, where $j(i)$ is firm $i$'s industry and the composition is multiplicative:
+
+```matlab
+if isequal(models{m},'_groupfx1_race') == 1
+    nus = nu_draws(:,it,m).*(D*eta_draws(:,it));
+else
+    nus = nu_draws(:,it,m);
+end
+```
+
+The matrix multiplication `D*eta_draws(:,it)` maps each industry-level draw $\eta_j$ to the firms in industry $j$ via the dummy matrix $D$.
+
+### Step 2: Generate Synthetic Data
+
+Given the true random effects, the script constructs the true discrimination parameters $\theta_i$ and the noisy estimates $\hat{\theta}_i$:
+
+```matlab
+thetas = s.^beta .* nus;
+theta_hat = thetas + rnv_draws(:,it,m).*s;
+data = [d theta_hat s];
+```
+
+The precision dependence structure $\theta_i = s_i^\beta \cdot v_i$ uses the estimated $\beta$ from the actual data (stored in the `results_xi` file alongside the prior). The measurement error $\hat{\theta}_i = \theta_i + s_i \cdot \varepsilon_i$ with $\varepsilon_i \sim N(0,1)$ matches the normal measurement model assumed throughout the paper. Crucially, the standard errors $s_i$ are held fixed at their observed values --- they are not resampled. This means the simulation evaluates the procedure conditional on the realized precision structure of the 97 firms.
+
+The synthetic data matrix `[d theta_hat s]` has the same format as the real input: industry index, estimated contact penalty, and standard error.
+
+### Step 3: Save DGP Parameters
+
+Each draw's true parameters are saved for later comparison with the estimated posteriors:
+
+```matlab
+csvwrite(['mcs/dgp' models{m} num2str(it) '.csv'], ...
+    [thetas theta_hat nus s]);
+```
+
+The DGP file stores the true $\theta_i$, the noisy $\hat{\theta}_i$, the true random effect $v_i$, and the standard error $s_i$. Chapter 29 uses these files to compare true parameters against posterior estimates and to compute oracle-vs-empirical regret.
+
+
+## Three Model Specifications {#sec-mc-models}
+
+The Monte Carlo evaluates three model specifications, matching the three deconvolution approaches applied to the real data:
+
+| Model Tag | Description | Estimation Call |
+|-----------|-------------|-----------------|
+| `_groupfx0_race` | Baseline (no industry effects) | `estimate_lsqnonlin(data, 0, 'race', 'spline')` |
+| `_groupfx_lognorm_race` | Log-normal parametric prior | `estimate_lsqnonlin(data, 0, 'race', 'lognormal')` |
+| `_groupfx1_race` | Two-level industry effects | `estimate_lsqnonlin(data, 1, 'race', 'spline')` |
+
+: Monte Carlo model specifications {#tbl-mc-models}
+
+The model loop is defined at the top of the script:
+
+```matlab
+models = {
+    '_groupfx0_race',
+    '_groupfx_lognorm_race',
+    '_groupfx1_race',
+}
+```
+
+Each model uses the same set of firms and the same standard errors, but draws its latent parameters from a different estimated prior. The baseline and log-normal models draw $\xi_i$ only; the industry model additionally draws $\eta_j$ and constructs $v_i$ multiplicatively. The estimation call dispatches to the appropriate deconvolution routine --- spline (nonparametric) or log-normal (parametric) --- and, for the industry model, activates the two-level decomposition.
+
+
+## Estimation Pipeline {#sec-mc-estimation}
+
+For each draw $r$ and model $m$, the script executes the full estimation pipeline on the synthetic data.
+
+### Re-estimation of the Prior
+
+The core estimation step re-runs `estimate_lsqnonlin()` on the synthetic data, recovering a new prior $\hat{G}^{(r)}$:
+
+```matlab
+if isequal(models{m},'_groupfx0_race') == 1
+    [results_xi results_psi results_theta tab3 tab4] = ...
+        estimate_lsqnonlin(data, 0, 'race', 'spline');
+elseif isequal(models{m},'_groupfx1_race') == 1
+    [results_xi results_psi results_theta tab3 tab4] = ...
+        estimate_lsqnonlin(data, 1, 'race', 'spline');
+elseif isequal(models{m},'_groupfx_lognorm_race') == 1
+    [results_xi results_psi results_theta tab3 tab4] = ...
+        estimate_lsqnonlin(data, 0, 'race', 'lognormal');
+end;
+```
+
+This is the same `estimate_lsqnonlin` function used on the real data (documented in Chapters 17--18). The function performs GMM estimation with deconvolution, recovering the support and probabilities of the prior distribution along with the precision dependence parameter $\beta$. The outputs include the estimated prior (`results_xi`, `results_psi`), posterior quantities (`results_theta`), and summary tables (`tab3`, `tab4`).
+
+The estimation outputs are saved for each draw:
+
+```matlab
+csvwrite(['mcs/tab3' models{m} num2str(it) '.csv'], tab3);
+csvwrite(['mcs/results_xi' models{m} num2str(it) '.csv'], results_xi);
+csvwrite(['mcs/results_psi' models{m} num2str(it) '.csv'], results_psi);
+csvwrite(['mcs/results_theta' models{m} num2str(it) '.csv'], results_theta);
+```
+
+### Empirical Posterior Computation
+
+After re-estimating the prior, the script computes posteriors and Pi matrices using the re-estimated $\hat{G}^{(r)}$. The call into `get_posteriors` takes one of two forms depending on the model, and these two forms exercise entirely different code paths inside `get_posteriors.m`.
+
+**Branch A --- One-level analytic path** (baseline and log-normal models). For `_groupfx0_race` and `_groupfx_lognorm_race`, `monte_carlos.m` calls `get_posteriors` with `group_fx=0` and `simulate=0`:
+
+```matlab
+[E_theta E_theta2 lci uci E_bar lci_bar uci_bar ...
+    Pi Pi_sq Pi_psi Pi_xi Pi_bar] = ...
+    get_posteriors(data, ...
+        results_xi(:,1), results_xi(:,2)/sum(results_xi(:,2)), ...
+        results_psi(:,1), results_psi(:,2)/sum(results_psi(:,2)), ...
+        results_xi(1,3), results_xi(1,4), ...
+        0, 0, 'race', sims_post);
+```
+
+This dispatches to `get_posteriors.m:22-67`, which is **fully analytic**. It discretizes the posterior over the support grid of the estimated prior, evaluates the (normal) likelihood at each support point, and normalizes to obtain posterior weights. The posterior mean, second moment, and credible interval percentiles are then read off deterministically from the discrete posterior. **No simulation draws are taken on this branch** --- the `sims_post` argument is passed but unused, and the result is exact (up to grid discretization) given the inputs.
+
+**Branch B --- Two-level simulated path** (industry model). For `_groupfx1_race`, `monte_carlos.m:106-112` calls `get_posteriors` with `group_fx=1` and `simulate=1`:
+
+```matlab
+[E_theta E_theta2 lci uci E_bar lci_bar uci_bar ...
+    Pi Pi_sq Pi_psi Pi_xi Pi_bar] = ...
+    get_posteriors(data, ...
+        results_xi(:,1), results_xi(:,2)/sum(results_xi(:,2)), ...
+        results_psi(:,1), results_psi(:,2)/sum(results_psi(:,2)), ...
+        results_xi(1,3), results_xi(1,4), ...
+        1, 1, 'race', sims_post);
+```
+
+This dispatches to `get_posteriors.m:71-203`, the **simulation-based** path. Because the two-level model has a non-product posterior over $(\xi_i, \eta_{j(i)})$, the routine draws $\xi$ and $\eta$ samples from the estimated marginals, computes importance weights against the joint two-level prior and the observed likelihood, and calls `wprctile()` to obtain weighted posterior percentiles. This is the branch on which the `sims_post = 10{,}000{,}000` setting actually matters: the 10M draws are used to integrate the two-level posterior with sufficient effective sample size after importance weighting.
+
+In both branches, `get_posteriors` returns the posterior mean, second moment, credible intervals, and the pairwise probability matrix $\Pi$ where $\Pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data}; \hat{G}^{(r)})$.
+
+The empirical posteriors and Pi matrices are saved as:
+
+- `mcs/posteriors_full_{model}{r}.csv`: posterior means, second moments, credible interval bounds
+- `mcs/pis_full_{model}{r}.csv`: the $97 \times 97$ pairwise probability matrix
+
+### Oracle Posterior Computation
+
+The oracle rule uses the true prior --- the same $G$ that generated the data --- to compute posteriors:
+
+```matlab
+if isequal(models{m},'_groupfx1_race') == 1
+    [E_theta E_theta2 lci uci E_bar lci_bar uci_bar ...
+        Pi Pi_sq Pi_psi Pi_xi Pi_bar] = ...
+        get_posteriors(data, supp_xi, g_xi, supp_psi, g_psi, ...
+            mu, beta, 1, 1, 'race', sims_post);
+else
+    [E_theta E_theta2 lci uci E_bar lci_bar uci_bar ...
+        Pi Pi_sq Pi_psi Pi_xi Pi_bar] = ...
+        get_posteriors(data, supp_xi, g_xi, supp_psi, g_psi, ...
+            mu, beta, 0, 0, 'race', sims_post);
+end;
+
+csvwrite(['mcs/posteriors_oracle' models{m} num2str(it) '.csv'], ...
+    [E_theta E_theta2 lci uci]);
+csvwrite(['mcs/pis_oracle' models{m} num2str(it) '.csv'], Pi);
+```
+
+The key difference is that the oracle call passes `supp_xi`, `g_xi`, `supp_psi`, `g_psi`, `mu`, and `beta` --- all loaded from the original deconvolution output at the top of the script, before any re-estimation. These are the true DGP parameters, not the re-estimated ones. The oracle posteriors represent what a Bayesian decision-maker could achieve if the prior were known exactly.
+
+The branch structure mirrors the empirical case: the industry model passes `group_fx=1, simulate=1` and uses the simulation path in `get_posteriors.m:71-203` (with the 10M draws), while the baseline and log-normal models pass `group_fx=0, simulate=0` and use the analytic path in `get_posteriors.m:22-67` (no draws).
+
+
+## Oracle vs. Empirical Comparison {#sec-oracle-vs-empirical}
+
+The oracle and empirical posteriors differ only in the prior used for Bayesian updating:
+
+| Component | Oracle | Empirical |
+|-----------|--------|-----------|
+| Data | Synthetic $\hat{\theta}_i$ | Same synthetic $\hat{\theta}_i$ |
+| Prior $G$ | True (from DGP) | Re-estimated $\hat{G}^{(r)}$ |
+| $\beta$ | True (from DGP) | Re-estimated $\hat{\beta}^{(r)}$ |
+| Pi matrix | $\Pi^{\text{oracle}}$ | $\Pi^{\text{empirical}}$ |
+
+: Oracle vs. empirical: what differs {#tbl-oracle-empirical}
+
+The regret of the empirical rule relative to the oracle is defined as:
+
+$$
+\text{Regret}^{(r)} = R(\hat{G}^{(r)}) - R(G)
+$$
+
+where $R(\cdot)$ denotes the posterior expected loss under a given prior. The regret is always non-negative because the oracle uses the true $G$, which is by definition the best possible input to the Bayesian decision problem. Small regret across Monte Carlo draws means that the estimation error in $\hat{G}$ has little practical consequence for grading decisions.
+
+Chapter 29 computes this regret for each draw and model, summarizing the distribution of regret across the 250 Monte Carlo replications.
+
+
+## Industry Model Fallback {#sec-industry-fallback}
+
+The industry model (`_groupfx1_race`) has a built-in fallback for degenerate cases. After re-estimation, the script checks whether the within-industry share of variance is nearly 100%, which indicates that the two-level decomposition has collapsed to a one-level model:
+
+```matlab
+tab3 = csvread(['mcs/tab3' models{m} num2str(it) '.csv']);
+if (tab3(16,1) >= .99) && isequal(models{m},'_groupfx1_race')
+    display("estimating one level model")
+    [results_xi results_psi results_theta tab3 tab4] = ...
+        estimate_lsqnonlin(data, 0, 'race', 'spline');
+    % ... re-estimate posteriors with one-level model ...
+end;
+```
+
+When the within-industry share exceeds 99%, the industry effects are negligible and the two-level structure adds parameters without explanatory power. The fallback re-estimates the model as a one-level specification, avoiding numerical instability from near-degenerate industry priors. The results overwrite the original two-level output files, so downstream analysis always uses a well-identified model.
+
+
+## Computational Infrastructure {#sec-mc-computation}
+
+### Scale of Computation
+
+The Monte Carlo involves 250 draws, each requiring re-estimation of 3 models. Each model's estimation involves:
+
+1. GMM deconvolution via `estimate_lsqnonlin` (iterative nonlinear least squares)
+2. Posterior computation via `get_posteriors`. For the baseline and log-normal models this is the analytic path (`get_posteriors.m:22-67`, no simulation draws). For the two-level industry model this is the importance-sampled path (`get_posteriors.m:71-203`), where `sims_post = 10{,}000{,}000` $\xi,\eta$ draws are taken and re-weighted.
+3. Construction of the $97 \times 97$ Pi matrix
+
+This amounts to 750 separate estimation problems, each comparable in cost to the original estimation on real data. The 10M-draw posterior cost dominates only the industry-model arm; the one-level arms are much cheaper at the posterior stage. The total computation time is approximately 5--7 days on a multi-core cluster.
+
+### SLURM Array Parallelization
+
+The computation is parallelized across draws using a SLURM job array. The submission script `run_mcs_decons.sh` launches 250 independent tasks:
+
+```bash
+#!/bin/bash
+#SBATCH --nodes 1
+#SBATCH --ntasks 1
+#SBATCH --cpus-per-task 16
+#SBATCH -t 10-0:00:00
+#SBATCH -p low
+#SBATCH --job-name mc_decon
+#SBATCH -a 1-250
+matlab -nodesktop -nodisplay < code/monte_carlos.m > logs/mc${SLURM_ARRAY_JOB_ID}.mout
+```
+
+Each array task receives its draw index via the `SLURM_ARRAY_TASK_ID` environment variable. The Matlab script reads this at startup:
+
+```matlab
+it = str2num(getenv('SLURM_ARRAY_TASK_ID'))
+if isempty(it);
+    it = str2num(getenv('PBS_ARRAYID'))
+end;
+```
+
+The fallback to `PBS_ARRAYID` provides compatibility with PBS/Torque schedulers. Each task requests 16 CPUs and a 10-day time limit, reflecting the computational intensity of the deconvolution and posterior stages.
+
+### Crash Recovery
+
+The script wraps each computation stage in an `isfile()` check that skips the stage if its output already exists:
+
+```matlab
+if isfile(['mcs/results_xi'  models{m} num2str(it) '.csv'])
+    % Do nothing
+else
+    % Run estimation ...
+end;
+```
+
+This pattern appears three times --- for the DGP generation, prior re-estimation, and posterior computation --- enabling the script to restart after a crash or timeout without re-doing completed work. A draw that completed the DGP and estimation stages but timed out during posterior computation will pick up exactly where it left off on re-submission.
+
+
+## Output File Structure {#sec-mc-outputs}
+
+Each Monte Carlo draw $r$ and model $m$ produces the following files in the `mcs/` directory:
+
+| File Pattern | Contents | Dimensions |
+|-------------|----------|------------|
+| `dgp_{model}{r}.csv` | True $\theta_i$, $\hat{\theta}_i$, $v_i$, $s_i$ | $97 \times 4$ |
+| `tab3_{model}{r}.csv` | GMM parameter estimates | Varies |
+| `results_xi_{model}{r}.csv` | Re-estimated prior $\hat{g}_\xi^{(r)}$ | Support $\times$ 4 |
+| `results_psi_{model}{r}.csv` | Re-estimated industry prior $\hat{g}_\psi^{(r)}$ | Support $\times$ 2 |
+| `results_theta_{model}{r}.csv` | Posterior estimates | $97 \times$ varies |
+| `posteriors_full_{model}{r}.csv` | Empirical posterior means, CIs | $97 \times 4$ |
+| `pis_full_{model}{r}.csv` | Empirical Pi matrix | $97 \times 97$ |
+| `posteriors_oracle_{model}{r}.csv` | Oracle posterior means, CIs | $97 \times 4$ |
+| `pis_oracle_{model}{r}.csv` | Oracle Pi matrix | $97 \times 97$ |
+
+: Output files per Monte Carlo draw {#tbl-mc-outputs}
+
+With 250 draws and 3 models, the simulation produces $250 \times 3 \times 9 = 6{,}750$ CSV files (though the DGP file is model-specific, so the exact count depends on the degenerate-case fallback). The Pi matrices alone --- $97 \times 97$ each, with both oracle and empirical variants --- account for 1,500 files.
+
+
+## Summary {#sec-mc-design-summary}
+
+The Monte Carlo simulation provides a rigorous evaluation of the empirical Bayes grading procedure by testing it in a setting where the ground truth is known. The design has several key properties:
+
+1. **Calibration to real data.** The DGP uses the estimated priors from the actual deconvolution as the true parameter distributions. This avoids the criticism that simulation results depend on arbitrary parametric assumptions.
+
+2. **Full pipeline evaluation.** Each draw re-runs the complete estimation chain --- deconvolution, posterior computation, Pi matrix construction --- so the simulation captures all sources of estimation error, not just prior misspecification.
+
+3. **Oracle benchmark.** The oracle posteriors isolate the cost of prior estimation by holding everything else fixed. The regret metric directly quantifies how much the grading quality degrades when $G$ must be estimated.
+
+4. **Three model specifications.** Running all three models (baseline, log-normal, industry) in parallel tests whether certain specifications are more sensitive to prior estimation error than others.
+
+5. **Crash tolerance.** The `isfile()` guard pattern makes the computation robust to cluster interruptions, which is essential for a job array spanning hundreds of tasks over multiple days.
+
+The results of this simulation are analyzed in Chapter 29, which aggregates the 250 draws to characterize the distribution of regret and assess whether the EB grading procedure's performance degrades meaningfully when the prior is estimated rather than known.

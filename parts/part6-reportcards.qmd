@@ -1,0 +1,5 @@
+# Report Cards
+
+This is where the firm grades are produced and read. Part 6 runs the grade-optimization step over the grid of $\lambda$ values, traces the information--reliability frontier that the grades trace out, presents the baseline and industry-effects report cards, documents the square-weighted loss variant, works through the dependence diagnostics, and closes with a firms-module verification that recomputes every published number against the shipped artifacts at render time.
+
+The grades produced here realize, at the scale of 97 firms, the report-card concepts that Part 3 previewed on names. Part 7 then stress-tests the procedure and steps back to summarize.

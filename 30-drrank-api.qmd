@@ -1,0 +1,453 @@
+---
+title: "DRrank API Reference"
+---
+
+## Overview {#sec-drrank-api}
+
+This chapter is a lookup reference for the `drrank` Python package. It documents every public function and class in both the **pip-installable library** (version 0.1.3) and the **replication archive** bundled with the paper's code. Each entry provides the full signature, parameter types and defaults, return values, and version-specific notes.
+
+For conceptual explanations of what these functions do and how they connect, see @sec-drrank-overview (Chapter 5). For loss function theory, see @sec-loss-overview (Chapter 3). For the optimization formulation, see @sec-optimization (Chapter 4). For the deconvolution theory, see @sec-deconv-theory (Chapter 16).
+
+The six modules documented below are:
+
+1. `drrank.py` -- grade optimization via Gurobi
+2. `drrank_distribution.py` -- the `prior_estimate` class
+3. `drrank_loss.py` -- loss functions as Gurobi linear expressions
+4. `drrank_prior.py` -- penalized likelihood engine
+5. `drrank_utils.py` -- utility function
+6. `simul_pij.py` -- synthetic data generator (library only)
+
+
+## Module: `drrank.py` {#sec-api-drrank}
+
+### `clean_data(pi)` {#sec-api-clean-data}
+
+Prepare a pairwise probability matrix for the Gurobi optimizer.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `pi` | `np.ndarray` | *required* | An $n \times n$ matrix of posterior probabilities $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$. |
+
+**Returns:** `(i_j, Pij)` -- a tuple of Gurobi `tuplelist` keys and `tupledict` values, suitable for passing to `report_cards()`.
+
+**Behavior:**
+
+1. Creates a copy of the input (does not modify in place).
+2. Validates that the input is a numpy array; raises `ValueError` otherwise.
+3. Sets the diagonal to zero via `np.fill_diagonal(p_ij, 0)`.
+4. Checks antisymmetry: whether $\pi_{ij} + \pi_{ji} \approx 1$ for all off-diagonal pairs. Prints a warning (spelled "Warrning" in the source) with the maximum deviation if the check fails.
+5. Flattens the matrix to coordinate representation and constructs a Gurobi `multidict`.
+
+::: {.callout-warning}
+### Version difference in the symmetry check — archive fires a spurious warning
+The archive uses `0.5*np.eye(n)` as the diagonal correction; the library uses `np.eye(n)`. After zeroing the diagonal, only the library correction satisfies the algebraic identity on the diagonal. As a result, the archive's **`clean_data()`** prints a "Warrning" (sic) with a diagonal mismatch of 0.5 on every valid antisymmetric input, even though the matrix is correct and the downstream Gurobi optimization is unaffected. The library fixes this so that a valid matrix produces no warning. See @sec-clean-data in Chapter 5 for the full derivation. **Neither version alters the optimization output** — the check is purely diagnostic, and computed grades are identical in both versions. Treat the archive warning as cosmetic.
+:::
+
+
+### `report_cards(i_j, Pij, lamb, DR, loss, save_controls, save_dir, save_name, warmstart, add_cond, FeasibilityTol, IntFeasTol, OptimalityTol)` {#sec-api-report-cards}
+
+Core integer linear program solver. Assigns ordinal grades to $n$ units.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `i_j` | Gurobi `tuplelist` | *required* | Coordinate keys from `clean_data()`. |
+| `Pij` | Gurobi `tupledict` | *required* | Posterior probability values from `clean_data()`. |
+| `lamb` | `float` or `None` | `None` | Trade-off parameter $\lambda \in [0, 1]$. Exactly one of `lamb` or `DR` must be specified. |
+| `DR` | `float` or `None` | `None` | Discordance rate constraint $\in [0, 1]$. Exactly one of `lamb` or `DR` must be specified. |
+| `loss` | `str` | `'binary'` | Loss type identifier. Present in the signature but not used in the function body; the loss is always constructed from `tau()` and `dp()`. |
+| `save_controls` | `bool` | `False` | If `True`, saves the raw $D_{ij}$ solution to CSV for debugging. |
+| `save_dir` | `str` | `"dump"` | Directory for saved debug files. Created automatically if set to `"dump"`. |
+| `save_name` | `str` | `'_debug'` | Suffix for the debug CSV filename. |
+| `warmstart` | `bool` or `float` | `True` | Whether to warm-start at $\lambda = 1$ before solving the target problem. In the archive, a float value triggers an additional intermediate solve at that $\lambda$. In the library, only `True`/`False` is supported. |
+| `add_cond` | `bool` | `True` | If `True`, appends a `condorcet_rank` column to the output. Reuses the warmstart solution if available; otherwise solves at $\lambda = 1$ separately. |
+| `FeasibilityTol` | `float` | `1e-9` | Gurobi feasibility tolerance. |
+| `IntFeasTol` | `float` | `1e-9` | Gurobi integer feasibility tolerance. |
+| `OptimalityTol` | `float` | `1e-9` | Gurobi optimality tolerance. |
+
+**Returns:** `pd.DataFrame` with columns:
+
+- `obs_idx` -- integer index (1-based) identifying each unit.
+- `grades_lamb{lamb}` (when `lamb` is specified) or `grades_DR{DR}` (when `DR` is specified) -- integer grade assignment.
+- `condorcet_rank` -- integer Condorcet ranking (present only when `add_cond=True`).
+
+**Notes:**
+
+- The `warmstart` parameter behavior differs between versions. In the archive, when `warmstart` is a float (e.g., `0.8`), the solver first solves at $\lambda = 1$, then at the warmstart $\lambda$, then at the target $\lambda$. The archive checks this with `if warmstart is not True`, which passes for float values. The library version checks `if warmstart`, which treats any truthy value (including floats) the same as `True`, so only a single warmstart at $\lambda = 1$ is performed.
+- The constraint loop in the library wraps `range(1, n_firms)` in `tqdm.tqdm` for progress bars; the archive does not.
+- Raises `AssertionError` (sic -- misspelled in source) if both `lamb` and `DR` are specified, if neither is specified, or if values are outside $[0, 1]$.
+
+
+### `fit(Pij, lamb, DR, save_controls, save_dir, save_name, FeasibilityTol, IntFeasTol, OptimalityTol, warmstart, add_cond)` {#sec-api-fit}
+
+Convenience wrapper that chains `clean_data()` and `report_cards()`.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Pij` | `np.ndarray` | *required* | Raw $n \times n$ pairwise probability matrix (not yet processed by `clean_data()`). |
+| `lamb` | `float` | *required* | Trade-off parameter $\lambda$. |
+| `DR` | `float` or `None` | `None` | Discordance rate constraint. |
+| `save_controls` | `bool` | `False` | Pass through to `report_cards()`. |
+| `save_dir` | `str` | `"dump"` | Pass through to `report_cards()`. |
+| `save_name` | `str` | `'_debug'` | Pass through to `report_cards()`. |
+| `FeasibilityTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+| `IntFeasTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+| `OptimalityTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+| `warmstart` | `bool` or `float` | `True` | **Archive only.** Pass through to `report_cards()`. |
+| `add_cond` | `bool` | `True` | **Archive only.** Pass through to `report_cards()`. |
+
+**Returns:** Same as `report_cards()`.
+
+::: {.callout-warning}
+### Version difference in exposed parameters
+The library version of `fit()` does not expose `warmstart` or `add_cond` in its signature. They default to `True` inside `report_cards()` and cannot be overridden by the caller. The archive version exposes both, allowing the caller to disable warmstarting or Condorcet rank computation.
+:::
+
+
+### `fit_multiple(Pij, lamb_list, ncores, save_controls, save_dir, save_name, FeasibilityTol, IntFeasTol, OptimalityTol)` {#sec-api-fit-multiple}
+
+Parallel grade computation across multiple $\lambda$ values.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Pij` | `np.ndarray` | *required* | Raw $n \times n$ pairwise probability matrix. |
+| `lamb_list` | `list[float]` | *required* | List of $\lambda$ values to solve. |
+| `ncores` | `int` | `1` | Number of threads. Set to `-1` to use all available CPUs. |
+| `save_controls` | `bool` | `False` | Pass through to `report_cards()`. |
+| `save_dir` | `str` | `"dump"` | Pass through to `report_cards()`. |
+| `save_name` | `str` | `'_debug'` | Pass through to `report_cards()`. |
+| `FeasibilityTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+| `IntFeasTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+| `OptimalityTol` | `float` | `1e-9` | Pass through to `report_cards()`. |
+
+**Returns:** `pd.DataFrame` with columns `obs_idx` plus one `grades_lamb{lamb}` column per $\lambda$ value. No `condorcet_rank` column (internally sets `add_cond=False`).
+
+**Notes:**
+
+- Calls `clean_data()` once, then dispatches `report_cards()` for each $\lambda$ via `multiprocessing.pool.ThreadPool`.
+- Each individual solve uses `add_cond=False` since the Condorcet solution is identical across $\lambda$ values.
+- Results are merged on `obs_idx` with `validate="1:1"`.
+
+
+### `fig_ranks(ranking, posterior_features, gradecol, ylabels, show_plot, save_path, trans, ylabel_fontsize, reverse_labels, addvline)` {#sec-api-fig-ranks}
+
+Plot report card figure showing posterior means with credible intervals, color-coded by grade group.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `ranking` | `pd.DataFrame` | *required* | Output from `fit()` or `fit_multiple()`. Must contain a `condorcet_rank` column. |
+| `posterior_features` | `pd.DataFrame` | *required* | Posterior features from `prior_estimate.posterior_df`. Must contain `pmean`, `lci`, `uci` (and optionally `pmean_trans`, `lci_trans`, `uci_trans`). |
+| `gradecol` | `str` or `None` | `None` | Column name substring to select the grade column. If `None`, uses the first column matching `'grades_'`. |
+| `ylabels` | `str` or `None` | `None` | Column name in `ranking` to use for y-axis labels. If `None`, uses `obs_idx`. |
+| `show_plot` | `bool` | `True` | Whether to display the plot interactively. |
+| `save_path` | `str` or `None` | `None` | File path to save the figure. If `None`, the figure is not saved. |
+| `trans` | `bool` | `False` | If `True`, plots back-transformed posterior means and credible intervals (`pmean_trans`, `lci_trans`, `uci_trans`). |
+| `ylabel_fontsize` | `int` | `8` | Font size for y-axis tick labels. |
+| `reverse_labels` | `bool` | `False` | **Archive only.** If `True`, reverses the star-label ordering (1 star = best instead of worst). |
+| `addvline` | `bool` | `False` | **Archive only.** If `True`, adds a dashed vertical line at $x = 0$. |
+
+**Returns:** `None`. Produces a matplotlib figure as a side effect.
+
+**Version differences:**
+
+| Aspect | Library | Archive |
+|--------|---------|---------|
+| Markers | Single `'o'` for all groups | Cycles through 14 types (`'o'`, `'^'`, `'P'`, `'x'`, `'D'`, `'s'`, `'d'`, `'h'`, `'v'`, `'<'`, `'>'`, `'p'`, `'H'`, `'+'`) |
+| Contractor coloring | Absent | Grays out non-contractor labels when a `contractor` column is present |
+| Save format | JPG (`format='jpg'`) | PDF (`format='pdf'`) |
+| Extra parameters | None | `reverse_labels`, `addvline` |
+| Y-axis limits | Not set | Sets `ylim` to `[y_range[0]-1, y_range[-1]+1]` |
+
+
+## Module: `drrank_distribution.py` {#sec-api-distribution}
+
+### Class: `prior_estimate` {#sec-api-prior-estimate}
+
+Implements the full statistical pipeline from raw estimates to pairwise probabilities.
+
+#### Constructor: `prior_estimate(thetas, s, transform=lambda x: x)` {#sec-api-constructor}
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `thetas` | `np.ndarray` or `list` | *required* | Vector of $n$ point estimates $\hat{\theta}_i$. Converted to numpy array if passed as a list. |
+| `s` | `np.ndarray` or `list` | *required* | Vector of $n$ standard errors. Converted to numpy array if passed as a list. |
+| `transform` | `callable` | `lambda x: x` | The **inverse** transform function, stored as `self.inv_transform`. Applied when computing back-transformed posterior means and credible intervals. Despite the parameter name suggesting a forward transform, it is used as the inverse (e.g., `lambda x: np.power(np.sin(x), 2)` for the arcsine square-root case). |
+
+**Attributes set by constructor:**
+
+- `self.thetas` -- estimates as numpy array
+- `self.s` -- standard errors as numpy array
+- `self.F` -- number of units ($n$)
+- `self.inv_transform` -- the transform function
+
+#### `estimate_prior(supp_points=5000, spline_order=5, seed=None)` {#sec-api-estimate-prior}
+
+Estimate the prior distribution $G$ via penalized log-spline deconvolution.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `supp_points` | `int` | `5000` | Number of grid points for the support of $\theta$. |
+| `spline_order` | `int` | `5` | Degrees of freedom for the natural cubic spline basis. |
+| `seed` | `int` or `None` | `None` | Random seed for initializing spline coefficients. |
+
+**Returns:** `None`. Sets the following attributes:
+
+- `self.supp_theta` -- the linearly spaced support grid (array of length `supp_points`)
+- `self.P` -- the $n \times M$ likelihood matrix
+- `self.mean_ests` -- bias-corrected mean of estimates
+- `self.sd_ests` -- bias-corrected standard deviation of estimates
+- `self.vcv_ests` -- $2 \times 2$ variance-covariance matrix of the moment estimates
+- `self.prior_g` -- dictionary with keys `'mean_theta'` (float), `'sd_theta'` (float), `'g_theta'` (array of length $M$, sums to 1)
+
+**Notes:**
+
+- Uses R's `ns()` via `rpy2` for the spline basis when available; falls back to `patsy` `cr()` otherwise. The archive prints a warning that results may not replicate exactly when falling back; the library does not include this caveat.
+- Penalty selection searches over $c \in [0, 0.1]$ using `scipy.optimize.minimize_scalar` with method `'bounded'`.
+- Likelihood maximization uses `scipy.optimize.minimize` with method `'CG'` (conjugate gradient).
+
+#### `plot_estimates(g_theta=None, show_plot=True, save_path=None)` {#sec-api-plot-estimates}
+
+Plot the estimated prior density overlaid on a histogram of the raw estimates.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `g_theta` | `np.ndarray` or `None` | `None` | User-supplied prior density. If `None`, uses `self.prior_g['g_theta']`. |
+| `show_plot` | `bool` | `True` | Display the plot interactively. |
+| `save_path` | `str` or `None` | `None` | Path to save the figure (JPG format). |
+
+**Returns:** `None`. Produces a matplotlib/seaborn figure.
+
+**Notes:** The archive version hardcodes `binwidth=0.0025` and `fill=True` with `alpha=0.3` for the histogram. The library version accepts `**kwargs` that are passed through to `sns.histplot()`, allowing flexible customization.
+
+#### `compute_posterior_distributions(g_theta=None)` {#sec-api-compute-post-dist}
+
+Compute the full posterior distribution for each unit via Bayes' rule.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `g_theta` | `np.ndarray` or `None` | `None` | User-supplied prior density. If `None`, uses `self.prior_g['g_theta']`. |
+
+**Returns:** `None`. Sets `self.post_dist`, an $M \times n$ matrix where column $i$ is the posterior distribution over the support grid for unit $i$.
+
+#### `posterior_features(g_theta, alpha=0.05)` {#sec-api-posterior-features}
+
+Compute posterior means and credible intervals from the posterior distributions.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `g_theta` | `np.ndarray` | *required* | Prior density (passed through but only used if `self.post_dist` is `None`). |
+| `alpha` | `float` | `0.05` | Significance level for credible intervals ($\alpha/2$ and $1 - \alpha/2$ quantiles). |
+
+**Returns:** `None`. Sets the following attributes:
+
+- `self.pmean` -- posterior means (array of length $n$)
+- `self.pmean_trans` -- back-transformed posterior means
+- `self.lci`, `self.uci` -- lower and upper credible interval endpoints
+- `self.lci_trans`, `self.uci_trans` -- back-transformed credible interval endpoints
+- `self.posterior_df` -- `pd.DataFrame` with columns `pmean`, `pmean_trans`, `lci`, `uci`, `lci_trans`, `uci_trans`
+
+#### `compute_posteriors(alpha=0.05, g_theta=None)` {#sec-api-compute-posteriors}
+
+Convenience method that calls `compute_posterior_distributions()` followed by `posterior_features()`.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `alpha` | `float` | `0.05` | Significance level for credible intervals. |
+| `g_theta` | `np.ndarray` or `None` | `None` | User-supplied prior density. |
+
+**Returns:** `None`. Sets all attributes from both sub-methods.
+
+#### `compute_pis(g_theta=None, ncores=-1, power=0)` {#sec-api-compute-pis}
+
+Compute the $n \times n$ matrix of pairwise posterior quantities.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `g_theta` | `np.ndarray` or `None` | `None` | User-supplied prior density. |
+| `ncores` | `int` | `-1` | Number of CPU cores. `-1` uses all available cores. |
+| `power` | `int` or `float` | `0` | Cardinal weighting exponent. `0` gives binary ordering probabilities $\Pr(\theta_i > \theta_j \mid \text{data})$. `2` gives square-weighted pairwise losses $E[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]$. Must be non-negative. |
+
+**Returns:** `np.ndarray` of shape $(n, n)$. Also sets `self.pis`.
+
+**Notes:**
+
+- The `gaps` matrix (indicator times power-difference) is precomputed once and reused for all pairs.
+- Parallelization uses `joblib.Parallel` with `delayed` for each row.
+- The library wraps the outer loop in `tqdm.tqdm` for progress bars; the archive uses a plain `range()`.
+- Contains a commented-out symmetry optimization (`if power == 0 and i > j and 0 == 1`) that is always disabled because `0 == 1` evaluates to `False`.
+- Raises `ValueError` if `power < 0`.
+
+
+## Module: `drrank_loss.py` {#sec-api-loss}
+
+This module is identical between the library and archive versions.
+
+### `tau(i_j, Pij, Dij)` {#sec-api-tau}
+
+Compute expected Kendall's $\tau$ as a Gurobi `quicksum` linear expression.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `i_j` | Gurobi `tuplelist` | *required* | Coordinate keys. |
+| `Pij` | Gurobi `tupledict` | *required* | Posterior probability values. |
+| `Dij` | Gurobi `tupledict` | *required* | Binary decision variables from the optimization model. |
+
+**Returns:** `gurobipy.LinExpr` -- the expected concordance minus discordance.
+
+### `dp(i_j, Pij, Dij)` {#sec-api-dp}
+
+Compute expected discordance proportion as a Gurobi `quicksum` linear expression.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `i_j` | Gurobi `tuplelist` | *required* | Coordinate keys. |
+| `Pij` | Gurobi `tupledict` | *required* | Posterior probability values. |
+| `Dij` | Gurobi `tupledict` | *required* | Binary decision variables. |
+
+**Returns:** `gurobipy.LinExpr` -- the expected discordance count.
+
+
+## Module: `drrank_prior.py` {#sec-api-prior}
+
+This module is identical between the library and archive versions.
+
+### `minimgap(c, P, Q, alpha_0, options_fmin, supp_theta, sd_ests, mean_ests, vcv_ests)` {#sec-api-minimgap}
+
+Compute the Wald-statistic gap between estimated prior moments and bias-corrected sample moments, for a given penalty parameter $c$. Used by `estimate_prior()` to select the optimal penalty.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `c` | `float` | *required* | Penalty parameter for the L2 norm penalty. |
+| `P` | `np.ndarray` | *required* | The $n \times M$ likelihood matrix. |
+| `Q` | `np.ndarray` | *required* | The $M \times K$ spline basis matrix (standardized). |
+| `alpha_0` | `np.ndarray` | *required* | Initial spline coefficients (length $K$). |
+| `options_fmin` | `dict` | *required* | Options for `scipy.optimize.minimize` (e.g., `{'disp': False, 'maxiter': 10000}`). |
+| `supp_theta` | `np.ndarray` | *required* | Support grid for $\theta$ (length $M$). |
+| `sd_ests` | `float` | *required* | Bias-corrected standard deviation of estimates. |
+| `mean_ests` | `float` | *required* | Bias-corrected mean of estimates. |
+| `vcv_ests` | `np.ndarray` | *required* | $2 \times 2$ variance-covariance matrix of the moment estimates. |
+
+**Returns:** `float` -- the Wald-statistic gap $\boldsymbol{\delta}^\top \hat{\Sigma}^{-1} \boldsymbol{\delta}$, where $\boldsymbol{\delta}$ is the vector of moment differences.
+
+### `likelihood(alpha, P, Q, c, optimization=True)` {#sec-api-likelihood}
+
+Evaluate the penalized negative log-likelihood and its gradient.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `alpha` | `np.ndarray` | *required* | Spline coefficient vector (length $K$). |
+| `P` | `np.ndarray` | *required* | The $n \times M$ likelihood matrix. |
+| `Q` | `np.ndarray` | *required* | The $M \times K$ spline basis matrix. |
+| `c` | `float` | *required* | Penalty parameter. |
+| `optimization` | `bool` | `True` | If `True`, returns `(logL, dlogL)`. If `False`, returns `(logL, dlogL, g)`. |
+
+**Returns:**
+
+- When `optimization=True`: `(float, np.ndarray)` -- penalized negative log-likelihood and gradient vector.
+- When `optimization=False`: `(float, np.ndarray, np.ndarray)` -- penalized negative log-likelihood, gradient, and estimated prior density $g$.
+
+**Notes:** The penalty term is $c \cdot \|\alpha\|_2$ (the L2 **norm**, not L2 squared). The gradient of the penalty is $c \cdot \alpha / \|\alpha\|_2$, which is undefined at $\alpha = 0$ but never reached in practice.
+
+### `logsumexp(x, axis=None)` {#sec-api-logsumexp}
+
+Numerically stable computation of $\log \sum \exp(x)$.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `x` | `np.ndarray` | *required* | Input array. |
+| `axis` | `int` or `None` | `None` | Axis along which to compute. If `None`, automatically selects the first non-singleton axis. |
+
+**Returns:** `np.ndarray` or `float` -- the log-sum-exp result.
+
+**Notes:** Ported from Michael Chen's MATLAB implementation. Subtracts the column-wise maximum before exponentiating to prevent overflow, then adds it back in log space.
+
+
+## Module: `drrank_utils.py` {#sec-api-utils}
+
+### `isfloat(num)` {#sec-api-isfloat}
+
+Test whether a value can be converted to a float.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `num` | any | *required* | The value to test (typically a string). |
+
+**Returns:** `bool` -- `True` if `float(num)` succeeds, `False` if it raises `ValueError`.
+
+**Notes:** Used by data-loading scripts to parse mixed-type CSV columns. Not used by the core `drrank` machinery.
+
+
+## Module: `simul_pij.py` (Library Only) {#sec-api-simul}
+
+This module is present only in the pip-installable library. It is not included in the replication archive.
+
+### `simul_data(size=25, rng=None)` {#sec-api-simul-data}
+
+Generate a synthetic $n \times n$ pairwise probability matrix for testing.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `size` | `int` | `25` | Number of units $n$. |
+| `rng` | `np.random.Generator` or `None` | `None` | Numpy random number generator. If `None`, creates one with no fixed seed. |
+
+**Returns:** `np.ndarray` of shape $(n, n)$ -- a valid pairwise probability matrix where $\pi_{ij} + \pi_{ji} = 1$ and $\pi_{ii} = 0$.
+
+**Notes:** Draws latent "bias" values from $\text{Uniform}(0, 1)$ and computes probabilities as $\pi_{ij} = \frac{1}{2}\left(1 + \frac{b_i - b_j}{b_i + b_j}\right)$. Enforces antisymmetry by setting $\pi_{ji} = 1 - \pi_{ij}$ on the upper triangle.
+
+
+## Version Comparison Summary {#sec-api-version-table}
+
+The table below collects every documented difference between the pip-installable library (v0.1.3) and the replication archive.
+
+| Aspect | Library (`pip install drrank`) | Replication archive |
+|--------|-------------------------------|---------------------|
+| **`clean_data` symmetry check** | `np.eye(n)` | `0.5*np.eye(n)` |
+| **`warmstart` parameter type** | Boolean only | Boolean or float |
+| **`fit()` exposed parameters** | No `warmstart`, no `add_cond` | Exposes `warmstart` and `add_cond` |
+| **`report_cards()` progress bars** | `tqdm` wraps constraint loop | No progress bars |
+| **`fig_ranks()` output format** | JPG | PDF |
+| **`fig_ranks()` markers** | Single `'o'` for all groups | Cycles through 14 marker types |
+| **`fig_ranks()` contractor coloring** | Absent | Grays out non-contractor labels |
+| **`fig_ranks()` extra parameters** | None | `reverse_labels`, `addvline` |
+| **`fig_ranks()` y-axis limits** | Not explicitly set | Sets `ylim` with 1-unit padding |
+| **`plot_estimates()` histogram** | `**kwargs` passthrough | Hardcoded `binwidth=0.0025`, `alpha=0.3` |
+| **`compute_pis()` progress bars** | `tqdm` wraps outer loop | Plain `range()` |
+| **`estimate_prior()` fallback warning** | No replication caveat | Warns results may not replicate exactly |
+| **`simul_pij.py`** | Present | Absent |
+| **`__init__.py`** | Present (package initialization) | Absent |
+| **Import mechanism** | `pip install drrank`, then `import drrank` | `sys.path.append('code/drrank')` |
+
+: Complete version comparison between the pip-installable library and the replication archive. {#tbl-api-version-comparison}
+
+
+## Package Metadata {#sec-api-metadata}
+
+From the library's `pyproject.toml`:
+
+| Field | Value |
+|-------|-------|
+| **Package name** | `drrank` |
+| **Version** | `0.1.3` |
+| **Author** | Evan K. Rose |
+| **License** | MIT |
+| **Python requirement** | `>=3.8` |
+| **Homepage** | `https://github.com/ekrose/drrank` |
+
+**Dependencies:**
+
+| Package | Version constraint |
+|---------|--------------------|
+| `numpy` | any |
+| `pandas` | any |
+| `scipy` | `>=1.10.1` |
+| `gurobipy` | `>=10.0.1, <11.0.0` |
+| `scikit-learn` | any |
+| `tqdm` | any |
+| `joblib` | `>=1.1.0` |
+| `patsy` | `>=0.5.2` |
+| `rpy2` | `>=3.5.13` |
+| `matplotlib` | any |
+| `seaborn` | any |
+
+: Package dependencies from `pyproject.toml`. {#tbl-api-dependencies}
+
+Note that `gurobipy` requires a Gurobi license (academic licenses are free). The `rpy2` dependency is used for exact replication of the R spline basis; if unavailable, the code falls back to `patsy` with potentially minor numerical differences.

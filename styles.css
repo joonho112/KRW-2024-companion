@@ -1,0 +1,320 @@
+/* Custom styles for KRW 2024 Companion Book */
+
+/* ============================================================
+   1. Math equation overflow handling
+   ============================================================ */
+
+/* Display math: scrollable when wider than container */
+.math.display,
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+
+/* Inline math: prevent line-breaking of MathJax spans */
+mjx-container:not([display="true"]) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+/* Callout math fix (extended from v1) */
+.callout .math.display,
+.callout mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Formula highlight box */
+.formula-highlight {
+  background-color: #f8f9fa;
+  border-left: 4px solid #0d6efd;
+  padding: 1em 1.5em;
+  margin: 1.5em 0;
+  border-radius: 0 4px 4px 0;
+  overflow-x: auto;
+}
+
+/* Highlighted equation */
+.highlighted-eq {
+  background-color: #fff3cd;
+  padding: 0.8em 1.2em;
+  border-radius: 4px;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+/* ============================================================
+   2. Code block overflow handling
+   ============================================================ */
+
+/* Ensure code blocks scroll horizontally, never wrap mid-token */
+pre > code {
+  display: block;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+div.sourceCode {
+  overflow-x: auto;
+}
+
+/* ============================================================
+   3. Figure responsiveness (PNG figures)
+   ============================================================ */
+
+/* All figures scale to container, never exceed natural size */
+.quarto-figure img,
+figure img,
+.cell-output-display img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Center figures within their container */
+.quarto-figure,
+figure {
+  text-align: center;
+}
+
+/* Figure captions */
+.quarto-figure figcaption,
+figure figcaption {
+  font-size: 0.9em;
+  color: #6c757d;
+  margin-top: 0.5em;
+}
+
+/* ============================================================
+   4. paged_table() integration
+      rmarkdown::paged_table() generates:
+        div.pagedtable-wrapper > div.pagedtable
+          > table.pagedtable-table (with thead/tbody)
+          > div.pagedtable-footer (with nav controls)
+   ============================================================ */
+
+/* Wrapper: ensure it respects page width */
+div.pagedtable-wrapper {
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+/* Table body: consistent with book's other tables */
+.pagedtable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.pagedtable-table th {
+  background-color: #e9ecef;
+  padding: 0.5em 0.75em;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.pagedtable-table td {
+  padding: 0.4em 0.75em;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.pagedtable-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* Footer nav: subtle styling */
+.pagedtable-footer {
+  font-size: 0.85em;
+  color: #6c757d;
+  padding: 0.4em 0;
+}
+
+/* Cell output overflow */
+.cell-output,
+.cell-output-stdout {
+  overflow-x: auto;
+}
+
+/* ============================================================
+   5. Comparison table styling
+   ============================================================ */
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.comparison-table th {
+  background-color: #e9ecef;
+  padding: 0.75em;
+  text-align: left;
+  font-weight: 600;
+}
+
+.comparison-table td {
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* ============================================================
+   6. Verification status badges
+   ============================================================ */
+
+.status-match {
+  color: #198754;
+  font-weight: bold;
+}
+
+.status-close {
+  color: #fd7e14;
+  font-weight: bold;
+}
+
+.status-discrepancy {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+/* ============================================================
+   7. Code annotation styling
+   ============================================================ */
+
+.code-annotation {
+  font-size: 0.9em;
+  color: #6c757d;
+  margin-top: 0.5em;
+}
+
+/* ============================================================
+   8. Pipeline flow diagram
+   ============================================================ */
+
+.pipeline-step {
+  display: inline-block;
+  padding: 0.4em 0.8em;
+  margin: 0.2em;
+  background-color: #e7f1ff;
+  border: 1px solid #0d6efd;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.85em;
+}
+
+.pipeline-arrow {
+  display: inline-block;
+  margin: 0 0.3em;
+  color: #6c757d;
+}
+
+/* ============================================================
+   9. Tier badges
+   ============================================================ */
+
+.tier-badge {
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border-radius: 3px;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.tier-1 {
+  background-color: #cfe2ff;
+  color: #084298;
+}
+
+.tier-2 {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.tier-3 {
+  background-color: #e2e3e5;
+  color: #41464b;
+}
+
+/* ============================================================
+   10. Execution status indicator
+   ============================================================ */
+
+.exec-status {
+  padding: 0.3em 0.6em;
+  border-radius: 3px;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.exec-live {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.exec-cached {
+  background-color: #fff3cd;
+  color: #664d03;
+}
+
+.exec-static {
+  background-color: #e2e3e5;
+  color: #41464b;
+}
+
+/* ============================================================
+   11. Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .comparison-table {
+    font-size: 0.85em;
+  }
+
+  .pipeline-step {
+    font-size: 0.75em;
+    padding: 0.3em 0.5em;
+  }
+
+  .formula-highlight,
+  .highlighted-eq {
+    padding: 0.6em 0.8em;
+  }
+
+  .pagedtable-table {
+    font-size: 0.8em;
+  }
+}
+
+/* ============================================================
+   12. Print media
+   ============================================================ */
+
+@media print {
+  .callout {
+    break-inside: avoid;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Figures: avoid page-break mid-figure */
+  .quarto-figure,
+  figure {
+    break-inside: avoid;
+  }
+
+  /* Tables: repeat headers across pages */
+  .comparison-table thead,
+  .pagedtable-table thead {
+    display: table-header-group;
+  }
+
+  /* paged_table nav is meaningless in print */
+  .pagedtable-footer {
+    display: none;
+  }
+}

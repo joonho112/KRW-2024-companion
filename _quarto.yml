@@ -1,0 +1,88 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "A Code-Level Companion to Kline, Rose & Walters (2024)"
+  subtitle: "A Discrimination Report Card"
+  author:
+    name: "JoonHo Lee"
+    email: "jlee296@ua.edu"
+  date: last-modified
+  search: true
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - part: parts/part1-intro.qmd
+      chapters:
+        - 01-overview.qmd
+        - 02-paper-summary.qmd
+    - part: parts/part2-decision.qmd
+      chapters:
+        - 03-loss-risk.qmd
+        - 04-optimization-social-choice.qmd
+        - 05-drrank-package.qmd
+    - part: parts/part3-names.qmd
+      chapters:
+        - 06-names-end-to-end.qmd
+        - 07-names-data.qmd
+        - 08-names-deconvolution.qmd
+        - 09-names-grading.qmd
+        - 10-names-analysis.qmd
+        - 11-names-verification.qmd
+    - part: parts/part4-firmdata.qmd
+      chapters:
+        - 12-firms-data.qmd
+        - 13-firms-sumstats.qmd
+        - 14-precision-dependence.qmd
+        - 15-infrastructure-reference.qmd
+    - part: parts/part5-deconv.qmd
+      chapters:
+        - 16-deconv-theory.qmd
+        - 17-deconv-baseline.qmd
+        - 18-deconv-industry.qmd
+        - 19-posteriors.qmd
+        - 20-npmle-validation.qmd
+    - part: parts/part6-reportcards.qmd
+      chapters:
+        - 21-grade-optimization.qmd
+        - 22-frontier.qmd
+        - 23-report-cards-baseline.qmd
+        - 24-report-cards-industry.qmd
+        - 25-square-weighted.qmd
+        - 26-diagnostics.qmd
+        - 27-firms-verification.qmd
+    - part: parts/part7-mc-conclusion.qmd
+      chapters:
+        - 28-mc-design.qmd
+        - 29-mc-results.qmd
+        - 30-drrank-api.qmd
+        - 31-conclusion.qmd
+    - part: parts/part8-appendices.qmd
+      chapters:
+        - A-machine-checked-facts.qmd
+        - B-discrepancy-register.qmd
+    - references.qmd
+
+bibliography: references.bib
+suppress-bibliography: false
+
+execute:
+  freeze: auto
+  fig-format: png
+  fig-dpi: 300
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    smooth-scroll: true
+    css: styles.css
+    html-math-method: mathjax
+    code-fold: false
+    code-tools: true
+    code-line-numbers: false
+
+engine: knitr

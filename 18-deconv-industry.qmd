@@ -1,0 +1,431 @@
+---
+title: "Deconvolution: Industry Effects"
+---
+
+## Overview {#sec-deconv-industry}
+
+This chapter extends the baseline deconvolution pipeline of Chapter 17 to the two-level model with industry effects. The hierarchical structure decomposes firm-level discrimination parameters into a between-industry component and a within-industry component, enabling the paper to quantify how much of the variation in contact penalties is attributable to the industry a firm belongs to versus idiosyncratic firm-level differences. The theoretical model corresponds to Equation 11 in Section 5.3 of @KRW2024.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/decons.m` (industry section, `group_fx=1`) |
+| Workhorse | `code/matlab_support/estimate_lsqnonlin.m` with `group_fx=1` |
+| Support functions | `moment_conditions.m`, `likelihood.m`, `get_g_theta.m`, `get_moments_gmm.m` |
+| Paper section | Section 5.3 of @KRW2024, Equation 11 |
+| Outputs | Table 3 (industry columns), Table F4, Figure 5 (between/within distributions) |
+| Execution status | `documented-not-rerun` --- Matlab, cluster computation |
+
+: Chapter metadata {#tbl-deconv-industry-meta}
+
+
+## The Hierarchical Model {#sec-hierarchical-model}
+
+The baseline model of Chapter 17 treats every firm's latent discrimination parameter as an independent draw from a single mixing distribution $G_v$. The industry-effects extension introduces a two-level structure that separates between-industry and within-industry heterogeneity.
+
+Each firm $i$ belongs to an industry $k(i)$. The latent parameter $v_i$ is decomposed as:
+
+$$
+v_i = \eta_{k(i)} \cdot \xi_i \quad \text{(race)}, \qquad v_i = \eta_{k(i)} + \xi_i \quad \text{(gender)}
+$$ {#eq-hierarchical}
+
+where $\eta_k$ is the industry-level effect and $\xi_i$ is the within-industry firm-specific effect. The race specification uses a multiplicative structure (consistent with the non-negative support of contact penalties), while the gender specification uses an additive decomposition. Both $\eta_k$ and $\xi_i$ are treated as random effects drawn from their respective distributions $G_\eta$ and $G_\xi$, which are estimated nonparametrically.
+
+The structural parameters expand from three (baseline) to four:
+
+- $\mu_v$: overall mean of the mixing distribution (log scale for race)
+- $\sigma_\xi$: within-industry standard deviation of $\xi_i$
+- $\sigma_\eta$: between-industry standard deviation of $\eta_k$
+- $\beta$: precision dependence parameter
+
+The total variance of $v_i$ combines the two components. For race, where the structure is multiplicative, the total variance is $\text{Var}(v) = (\sigma_\xi^2)(\sigma_\eta^2) + \mu^2 \sigma_\eta^2 + \sigma_\xi^2$. For gender, with the additive structure, it simplifies to $\text{Var}(v) = \sigma_\eta^2 + \sigma_\xi^2$. The within-industry share of total variance is a key summary statistic reported in Table 3.
+
+
+## GMM Estimation with Industry Parameters {#sec-gmm-industry}
+
+### Parameter vector and moment conditions
+
+With `group_fx=1`, the GMM estimation expands from 3 to 4 parameters. The parameter vector is $\delta = [\mu, \log(\sigma_\xi), \beta, \log(\sigma_\eta)]$, where the standard deviations are parameterized on the log scale to enforce positivity:
+
+```matlab
+%GMM estimates;
+n_params=3+group_fx;
+n_moments=length(moment_conditions(zeros(n_params,1),data,0,group_fx,characteristic));
+```
+
+The baseline uses 4 moment conditions derived from the standardized residual $r_i$ and its interactions with the standard error $s_i$ (Chapter 14). The industry model adds 2 between-group conditions based on the industry-mean residual $\bar{v}_k$, bringing the total to 6:
+
+```matlab
+%Form group-level moment conditions;
+if group_fx==1;
+
+    D=dummyvar(d);
+    P_D=D*inv(D'*D)*D';
+    n=D*(sum(D,1)');
+    w=ones(N,1);
+    wsum=(P_D*w).*n;
+    w=w./wsum;
+    v_bar=(P_D*(w.*v_hat)).*n;
+    s_bar=(P_D*(w.*s)).*n;
+
+    if isequal(characteristic,'race')==1;
+        mu_vbar=mu;
+        V_vbar=(((1+(sigma_psi^2))*(sigma_xi^2))*((P_D*(w.^2)).*n)) ...
+               +((sigma_psi^2)*(mu^2))+((P_D*((w.^2).*(s.^(2*(1-beta))))).*n);
+    end;
+    g_i=[g_i (((v_bar-mu_vbar).^2)-V_vbar) ((((v_bar-mu_vbar).^2)-V_vbar).*s_bar)];
+
+end;
+```
+
+The code constructs the projection matrix $P_D = D(D'D)^{-1}D'$ from the industry dummy matrix $D$, then computes industry-level weighted means $\bar{v}_k$. The two additional moments exploit the theoretical variance of $\bar{v}_k$, which depends on both $\sigma_\eta$ and $\sigma_\xi$ (the latter through the within-group sampling variance). The interaction with $\bar{s}_k$ provides a second equation that helps separate the two variance components.
+
+::: {.callout-note}
+### Identification of the two variance components
+With only the 4 baseline moments, $\sigma_\xi$ and $\sigma_\eta$ would be unidentified --- only their combined contribution to the total variance $\sigma_v^2$ enters the individual-level conditions. The between-group moments provide the additional variation needed: the variance of industry means $\bar{v}_k$ is predominantly driven by $\sigma_\eta^2$ (the between component), with $\sigma_\xi^2$ entering only through the within-group sampling noise, which scales inversely with group size $n_k$.
+:::
+
+### Clustered covariance estimation
+
+When `group_fx=1`, the covariance matrix of the moment conditions accounts for within-industry clustering:
+
+```matlab
+if group_fx==1;
+    for i=1:N;
+        for j=1:N;
+            if d(i)==d(j);
+                g_temp_i=g_i(i,:)';
+                g_temp_j=g_i(j,:)';
+                V=V+(1/N)*(g_temp_i*(g_temp_j'));
+            end;
+        end;
+    end;
+end;
+```
+
+The baseline model uses the standard heteroskedasticity-robust covariance (diagonal blocks only). The industry model sums over all pairs $(i,j)$ within the same industry, producing a cluster-robust covariance matrix. This is essential because the between-group moments induce mechanical correlation among observations within the same industry.
+
+### Starting values and two-step estimation
+
+The cluster path uses fixed starting values for the 4-parameter model:
+
+```matlab
+if group_fx == 0
+    startp = [-1.1789, -1.5761, 0.5099]'
+else
+    startp = [-1.1598, -1.9752, 0.5193, -0.7595]'
+end
+```
+
+The fourth element $-0.7595$ initializes $\log(\sigma_\eta)$, implying $\sigma_\eta \approx 0.47$ as a starting value. The two-step efficient GMM procedure is identical to the baseline: first-step with identity weighting, then re-estimation with the optimal weight matrix $W = \text{chol}(\hat{\Omega}^{-1})$.
+
+
+## Two-Level Spline Deconvolution {#sec-two-level-deconvolution}
+
+### Support grids
+
+The industry model estimates two separate densities --- $g_\xi$ (within-industry) and $g_\eta$ (between-industry) --- each on its own support grid. Computational cost forces a reduction in grid resolution:
+
+```matlab
+%Number of points in support grids: 1000 for 1-level, 50 for 2-level;
+supp_pts=200;
+if group_fx==0;
+    supp_pts=1000;
+end;
+```
+
+Each grid uses 200 support points (versus 1000 in the baseline). With two grids, the convolution matrix in the likelihood function has dimension $N \times (M_\xi \times M_\eta)$ per industry group, making the computation substantially more expensive even with the reduced resolution.
+
+The support bounds for $\eta$ (denoted `supp_psi` in the code) follow the same heuristic as $\xi$: the tighter of the data range and $\pm 5\sigma_\eta$, capped at $\pm 7\sigma_\eta$. For race, the $\eta$ support starts at zero (industry effects are non-negative in the multiplicative model, centered around 1). For gender, symmetric bounds around zero are used:
+
+```matlab
+if isequal(characteristic,'race')==1;
+    supp_psi_min_1=0;
+    supp_psi_min_2=0;
+    supp_psi_min_cap=0;
+    supp_psi_max_1=max(psi_hat);
+    supp_psi_max_2=1+5*sigma_psi_hat;
+    supp_psi_max_cap=1+7*sigma_psi_hat;
+end;
+```
+
+### Two penalty parameters
+
+The industry model introduces a second penalty parameter $c_\eta$ (denoted `c_psi` in the code), creating a 2D grid search:
+
+```matlab
+if isequal(characteristic,'race')==1;
+    c_xi_grid=0.08:0.005:0.12;
+    c_psi_grid=0.0025:0.0025:0.02;
+end;
+if (isequal(characteristic,'gender')==1);
+    c_xi_grid=0.01:0.0025:0.03;
+    c_psi_grid=0.0025:0.0025:0.03;
+end;
+```
+
+For race, the grid has $9 \times 8 = 72$ combinations ($c_\xi \in \{0.08, \ldots, 0.12\}$, $c_\eta \in \{0.0025, \ldots, 0.02\}$). For gender, it is $9 \times 12 = 108$ combinations. All combinations are formed via `combvec` and optimized in parallel:
+
+```matlab
+% penalty parameters
+combs = combvec(c_xi_grid,c_psi_grid).';
+
+parfor comb=1:length(combs)
+    c_xi_curr=combs(comb,1);
+    c_psi_curr=combs(comb,2);
+
+    [alpha_curr logL]=fminunc(@(x)likelihood(x,data_decon,Q_xi_curr,...
+        supp_xi,c_xi_curr,Q_psi_curr,supp_psi,c_psi_curr,group_fx,...
+        characteristic),alpha_0,options_fmin);
+end;
+```
+
+The `minimgap` criterion from Chapter 16 extends to match three target moments when `group_fx=1`: the mean and standard deviation of $\xi$, plus the standard deviation of $\eta$:
+
+```matlab
+if group_fx==1;
+    m_psi_curr=get_model_moments(supp_psi,g_psi_curr,0);
+    m_hat_curr=[m_hat_curr' m_psi_curr(2)]';
+end;
+Js(comb)=((m_hat - m_hat_curr)')*inv(V_m)*(m_hat - m_hat_curr);
+```
+
+### The likelihood function with two levels
+
+When `group_fx=1`, the `likelihood.m` function constructs both densities from the spline coefficient vector $\omega$. The coefficients are split into $\alpha_\xi$ (within-industry) and $\alpha_\eta$ (between-industry) blocks, each constrained to have the correct mean (the mean of $\eta$ is constrained via `fsolve` --- to 1 for race and 0 for gender):
+
+```matlab
+alpha_psi=omega(l:end);
+mean_target=0;
+if isequal(characteristic,'race')==1;
+    mean_target=1;
+end;
+alpha_star=fsolve(@(x)mean_xi(alpha_psi,x,Q_psi,supp_psi)-mean_target,...
+    0,optimset('Display','off','TolFun',1e-11));
+alpha_psi=[alpha_psi' alpha_star]';
+```
+
+For race, the mean of $\eta$ is constrained to 1 (so that $E[v] = E[\eta] \cdot E[\xi] = 1 \cdot \mu_\xi$). For gender, it is constrained to 0.
+
+The likelihood itself integrates over both levels. For each industry $j$, the code loops over the $\eta$ support grid, computes the within-industry likelihood conditional on each $\eta_l$, and then integrates out $\eta$:
+
+```matlab
+for j=1:J;
+    y_j=y(d==j);
+    s_j=s(d==j);
+    n_j=length(y_j);
+
+    P_hat=zeros(M_psi,1);
+    for l=1:M_psi;
+        psi=supp_psi(l);
+        xi=repmat(supp_xi',[n_j 1]);
+        Y=repmat(y_j,[1 M_xi]);
+        S=repmat(s_j,[1 M_xi]);
+        if isequal(characteristic,'race')==1;
+            P=(1./S).*normpdf((Y-(psi*xi))./S);
+        end;
+        L=P*g_xi;
+        P_hat(l,1)=prod(L);
+    end;
+    P_tilde(j,1)=P_hat'*g_psi;
+end;
+```
+
+For each $\eta$ support point, the conditional likelihood of industry $j$'s data is the product of individual observation likelihoods $\prod_{i \in j} \sum_m g_\xi(m) \phi(\hat{v}_i; \eta_l \cdot \xi_m, s_{v,i}^2)$ (race) or the additive analogue (gender). The outer sum integrates over $g_\eta$, giving the marginal industry likelihood. The final penalty applies to both coefficient vectors:
+
+```matlab
+logL=-(sum(log(P_tilde)) - c_xi*sqrt(alpha_xi'*alpha_xi) ...
+      - c_psi*sqrt(alpha_psi'*alpha_psi));
+```
+
+::: {.callout-important}
+### Computational cost of the two-level model
+The nested loop structure --- $J$ industries $\times$ $M_\eta$ between-industry support points $\times$ $M_\xi$ within-industry support points --- makes the two-level model far more expensive than the baseline. With 200 support points for each grid, each likelihood evaluation involves $J \times 200$ inner products of size $n_j \times 200$. This is why the support grid is reduced from 1000 to 200 points, and the penalty grids are narrower (72--108 combinations versus 200 in the baseline).
+:::
+
+
+### Spline basis construction
+
+The code constructs separate spline bases for $\xi$ and $\eta$:
+
+```matlab
+%Calculate Q matrix using R natural spline basis command;
+T_xi_curr=T_xi_grid(k);
+T_psi_curr=T_psi_grid(m);
+spline_info=[supp_xi T_xi_curr*ones(M_xi,1) ones(M_xi,1)];
+csvwrite(['code/matlab_support/spline_info' num2str(it) '.csv'],spline_info);
+status=system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout');
+Q_xi_curr=csvread(['code/matlab_support/Q' num2str(it) '.csv']);
+if group_fx==1;
+    spline_info=[supp_psi T_psi_curr*ones(M_psi,1) ones(M_psi,1)];
+    csvwrite(['code/matlab_support/spline_info' num2str(it) '.csv'],spline_info);
+    status=system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout');
+end;
+Q_psi_curr=csvread(['code/matlab_support/Q' num2str(it) '.csv']);
+```
+
+Both basis matrices use $T = 5$ degrees of freedom. The R batch call is invoked twice when `group_fx=1` --- once for the $\xi$ grid and once for the $\eta$ grid --- producing $Q_\xi$ ($200 \times 5$) and $Q_\eta$ ($200 \times 5$).
+
+
+## Original SIC Robustness Check {#sec-sic-robustness}
+
+After the main estimation, `decons.m` repeats the industry-effects model using original (pre-update) SIC industry classifications:
+
+```matlab
+% Original industry codings
+group_fx = 1;
+data = csvread('data/theta_estimates_matlab_race_orig_sic.csv');
+[results_xi results_psi results_theta tab3 tab4 grid_results] = ...
+    estimate_lsqnonlin_altsupp(data,group_fx,'race','spline');
+[E_theta E_theta2 lci uci E_bar lci_bar uci_bar Pi Pi_sq Pi_psi Pi_xi Pi_bar] = ...
+    get_posteriors(data,results_xi(:,1),results_xi(:,2)/sum(results_xi(:,2)),...
+    results_psi(:,1),results_psi(:,2)/sum(results_psi(:,2)),results_xi(1,3),...
+    results_xi(1,4),group_fx,group_fx,'race',sims_post);
+csvwrite(['dump/posteriors_groupfx' num2str(group_fx) '_race_orig_sic.csv'],[E_theta E_theta2 lci uci]);
+csvwrite(['dump/Pi_groupfx' num2str(group_fx) '_race_orig_sic.csv'],Pi);
+```
+
+This robustness check uses `estimate_lsqnonlin_altsupp.m` (an alternative-support variant of the main estimator) and operates on the `_orig_sic` data files, which contain the same firm-level estimates but with industry indicators mapped to the original SIC codes rather than the updated classification. The outputs --- posteriors and $\Pi$ matrices --- carry the `_orig_sic` suffix for both race and gender. The purpose is to verify that the decomposition into between-industry and within-industry components is not an artifact of a particular industry classification scheme.
+
+
+## Table 3 --- Industry Effects Columns {#sec-table3-industry}
+
+Table 3 of @KRW2024 reports the GMM estimates for both the baseline and industry-effects models. The industry columns correspond to `group_fx=1`. The code assembles Table 3 from the `get_moments_gmm` function with `extra_moments=1`, which computes the within-industry variance share in addition to the standard parameter estimates:
+
+```matlab
+if group_fx==1;
+    sigxi = m_hat_full(l);
+    sigxi_se = m_hat_se(l);
+    l=l+1;
+    sigeta = m_hat_full(l);
+    sigeta_se = m_hat_se(l);
+    l=l+1;
+    mean_theta = m_hat_full(l);
+    mean_theta_se = m_hat_se(l);
+    l=l+1;
+    sd_theta = m_hat_full(l);
+    sd_theta_se = m_hat_se(l);
+    l=l+1;
+    within_share = m_hat_full(l);
+    within_share_se = m_hat_se(l);
+end;
+```
+
+```{r}
+#| label: tbl-table3-industry
+#| tbl-cap: "Table 3 from @KRW2024 (pre-computed). Columns 2 and 4 are the industry-effects estimates for race and gender respectively."
+#| echo: false
+
+tab3 <- read.csv("tables/table3.csv", header = FALSE)
+
+row_labels <- c(
+  "beta", "SE(beta)",
+  "mu", "SE(mu)",
+  "sigma_v", "SE(sigma_v)",
+  "sigma_eta", "SE(sigma_eta)",
+  "sigma_xi", "SE(sigma_xi)",
+  "J statistic",
+  "E[theta]", "SE(E[theta])",
+  "SD(theta)", "SE(SD(theta))",
+  "Within share", "SE(Within share)"
+)
+
+df <- data.frame(
+  Parameter = row_labels,
+  `Race baseline` = round(tab3[, 1], 4),
+  `Race industry` = round(tab3[, 2], 4),
+  `Gender baseline` = round(tab3[, 3], 4),
+  `Gender industry` = round(tab3[, 4], 4)
+)
+
+knitr::kable(df, col.names = c("Parameter", "Race (baseline)", "Race (industry)",
+                                "Gender (baseline)", "Gender (industry)"),
+             align = "lrrrr")
+```
+
+The key results from the industry columns are:
+
+- **Within-industry share.** For race, the within-industry share of total variance is less than 50%, meaning that industry explains more than half of the between-firm variation in racial contact penalties. For gender, the within-industry share is larger, indicating that gender discrimination is more idiosyncratic at the firm level.
+- **Precision dependence ($\beta$).** The estimates are similar to the baseline, confirming that the precision dependence structure is stable across specifications.
+- **Between-industry SD ($\sigma_\eta$).** A non-negligible between-industry component is estimated for both race and gender, justifying the two-level decomposition.
+- **$J$ statistic.** With 6 moments and 4 parameters, the model has 2 overidentifying restrictions. The $J$ statistics remain small, indicating no rejection.
+
+::: {.callout-note}
+### Within-industry share formula
+For race (multiplicative), the within-industry share is $\frac{(\sigma_\eta^2 + 1)\sigma_\xi^2}{\sigma_\xi^2 \sigma_\eta^2 + \mu^2 \sigma_\eta^2 + \sigma_\xi^2}$. For gender (additive), it simplifies to $\frac{\sigma_\xi^2}{\sigma_\xi^2 + \sigma_\eta^2}$. These formulas are implemented in `get_moments_gmm.m` and their standard errors are computed via the delta method.
+:::
+
+
+## Table F4 --- Moments of Estimated Distributions {#sec-tableF4}
+
+Table F4 reports the moments (mean, standard deviation, skewness, kurtosis) of the estimated $\xi$ and $\eta$ distributions, with delta method and bootstrap standard errors. The pre-computed results are stored in `tables/tableF4.csv`.
+
+```{r}
+#| label: tbl-tableF4
+#| tbl-cap: "Table F4 from @KRW2024 (pre-computed). Moments of the estimated within-industry (xi) and between-industry (eta) distributions for both race and gender specifications."
+#| echo: false
+
+tabf4 <- read.csv("tables/tableF4.csv", header = FALSE)
+
+# The table has 12 rows x 12 columns
+# Rows: mean/SD/skew/kurt for xi (baseline, industry, industry) and eta
+# Columns: estimate, delta-method SE, bootstrap SE for race baseline, race industry, gender baseline, gender industry
+
+row_labels <- c(
+  "Mean(xi)", "SD(xi)", "Skew(xi)", "Kurt(xi)",
+  "Mean(eta)", "SD(eta)", "Skew(eta)", "Kurt(eta)",
+  "Mean(eta)", "SD(eta)", "Skew(eta)", "Kurt(eta)"
+)
+
+col_labels <- c(
+  "Race base: est", "Race base: delta SE", "Race base: bs SE",
+  "Race ind: est", "Race ind: delta SE", "Race ind: bs SE",
+  "Gender base: est", "Gender base: delta SE", "Gender base: bs SE",
+  "Gender ind: est", "Gender ind: delta SE", "Gender ind: bs SE"
+)
+
+df <- data.frame(
+  Moment = row_labels,
+  round(tabf4, 4)
+)
+
+knitr::kable(df, col.names = c("Moment", col_labels), align = "l")
+```
+
+The bootstrap standard errors are computed via parametric bootstrap (500 replications). Each bootstrap draw simulates from the estimated two-level model --- drawing industry effects $\eta_k$ from $\hat{g}_\eta$, within-industry effects $\xi_i$ from $\hat{g}_\xi$, combining them according to @eq-hierarchical, and adding normal noise with the observed standard errors --- then re-estimates the spline densities at the selected penalty values.
+
+
+## Figure 5 --- Between and Within Industry Distributions {#sec-figure5}
+
+Figure 5 of @KRW2024 displays the estimated densities for the between-industry ($\eta$) and within-industry ($\xi$) components, illustrating the decomposition enabled by the hierarchical model.
+
+::: {#fig-figure5 layout-ncol=2}
+
+![Race](figures/figure5a.png){#fig-figure5a}
+
+![Gender](figures/figure5b.png){#fig-figure5b}
+
+Pre-computed Figure 5 from @KRW2024. Each panel shows the estimated between-industry density $g_\eta$ and within-industry density $g_\xi$ for the respective specification. The between-industry density captures systematic differences across industries, while the within-industry density captures firm-level idiosyncratic variation.
+:::
+
+The key features visible in Figure 5 are:
+
+- **Race.** The between-industry density $g_\eta$ is concentrated near 1 (the normalization point) but has non-trivial spread, confirming that industries differ meaningfully in their average contact penalties. The within-industry density $g_\xi$ is right-skewed and qualitatively similar to the baseline $g_v$ from Chapter 17, but with reduced variance (the between-industry component has been separated out).
+- **Gender.** The between-industry density $g_\eta$ is centered at 0 (the additive normalization) with moderate spread. The within-industry density $g_\xi$ retains the bulk of the total variance, consistent with the higher within-industry share for gender.
+- **Decomposition quality.** The fact that the two-level model can separate the total distribution into recognizable between and within components --- with the between component being more concentrated and the within component carrying the tail behavior --- provides visual confirmation that the hierarchical structure is informative.
+
+
+## Summary {#sec-deconv-industry-summary}
+
+This chapter documented the industry-effects extension of the deconvolution pipeline --- the `group_fx=1` path through `decons.m` and `estimate_lsqnonlin.m`. The key elements are:
+
+1. **Hierarchical model.** The two-level decomposition $v_i = \eta_{k(i)} \cdot \xi_i$ (race) or $v_i = \eta_{k(i)} + \xi_i$ (gender) separates between-industry and within-industry heterogeneity. The GMM estimation expands from 3 to 4 parameters and from 4 to 6 moment conditions, with the additional between-group conditions identifying the industry variance component.
+
+2. **Two-level deconvolution.** The `likelihood.m` function jointly estimates $g_\xi$ and $g_\eta$ via nested integration over the two support grids. Two penalty parameters $(c_\xi, c_\eta)$ are selected by 2D grid search using the extended `minimgap` criterion. The support grids use 200 points each (reduced from 1000 in the baseline) to manage computational cost.
+
+3. **Industry explains substantial racial discrimination variation.** The within-industry variance share for race is less than 50%, meaning that more than half of the between-firm variation in racial contact penalties is attributable to systematic industry differences. For gender, the within-industry share is higher, indicating more firm-level idiosyncrasy.
+
+4. **Finer-grained report cards.** The two-level model enables a richer grading structure: with separate between-industry and within-industry distributions, the posterior computations of Chapter 19 can produce 4-grade report cards (versus 3 in the baseline), leveraging both the firm's absolute level and its position relative to industry peers.
+
+5. **Robustness to industry classification.** The original SIC robustness check confirms that the decomposition results are stable across alternative industry coding schemes, ruling out classification artifacts.
+
+Chapter 19 uses the estimated priors $g_\xi$ and $g_\eta$ from both the baseline and industry-effects models to compute firm-level posterior distributions and the pairwise probability matrices that feed into the grading optimization of Chapter 21.

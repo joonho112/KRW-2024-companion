@@ -1,0 +1,5 @@
+# Ranking Firms: Data and Estimation
+
+With the names pipeline validated, this part assembles the firm-level inputs. It prepares the experimental data and the 97-firm estimation sample and computes the firm summary statistics (Table 2 and the industry breakdown of Table F3). It then develops the precision-dependence model that lets shrinkage cope with a correlation between a firm's bias $\theta_i$ and the precision $s_i$ of its estimate, and collects the Matlab support functions and shell scripts into an infrastructure reference.
+
+The product of this part is the set of firm estimates $\hat\theta_i, s_i$ --- the same kind of input the names module used, now for firms. Part 5 deconvolves these estimates into a prior distribution.

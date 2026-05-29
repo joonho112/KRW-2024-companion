@@ -1,0 +1,5 @@
+# The Decision Problem
+
+Part 1 left you with noisy estimates $\hat\theta$ and their standard errors. This part builds the machinery that turns them into grades: the compound loss function and its Bayes risk, the integer program that minimizes that risk subject to transitivity, the social-choice criteria the solution satisfies, and the `drrank` package that implements all of it.
+
+The recurring dial is $\lambda$, which trades the reliability of the grades (a low discordance rate) against their informativeness (high rank correlation). Every downstream module --- names and firms alike --- pushes its estimates through this same optimizer. Part 3 runs the whole pipeline end to end on the smaller, self-contained names data.

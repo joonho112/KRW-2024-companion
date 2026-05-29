@@ -1,0 +1,380 @@
+---
+title: "DRrank: Core Concepts and Archive-Specific Differences"
+---
+
+## Overview {#sec-drrank-overview}
+
+This chapter provides a conceptual walkthrough of the `drrank` Python package that implements the methodology of @KRW2024. The package is compact---roughly 837 lines across five modules---but it encodes the full pipeline from raw estimates to printed report cards. Understanding its architecture is essential before diving into the application-specific chapters that follow.
+
+The five modules are:
+
+1. **`drrank.py`** -- Grade optimization via Gurobi (the core solver).
+2. **`drrank_distribution.py`** -- The `prior_estimate` class: deconvolution, posteriors, and pairwise probabilities.
+3. **`drrank_loss.py`** -- Loss functions (expected Kendall's $\tau$ and discordance proportion) as Gurobi linear expressions.
+4. **`drrank_prior.py`** -- Penalized log-likelihood maximization and penalty selection for the prior.
+5. **`drrank_utils.py`** -- A single utility function (`isfloat()`).
+
+Two versions of the package exist: the **replication archive** bundled with the paper's code, and the **pip-installable library** published separately. They share the same algorithmic core but differ in interface details, default behaviors, and---in one case---correctness. This chapter documents both versions and flags every difference that matters for replication.
+
+::: {.callout-note}
+### Terminology: *conceptual analogue* vs. *implemented analogue*
+
+Throughout this book, when we compare the Python and Matlab code paths we distinguish two senses of "analogue":
+
+- A **conceptual analogue** is a module or function that targets the same mathematical object (e.g., the same posterior, the same estimator) but may differ in computational details (discrete grid vs. simulation, analytic vs. numerical gradient, etc.). Two conceptual analogues can agree on outputs without sharing a single line of code.
+- An **implemented analogue** is a module or function that is meant to be a drop-in replacement for another across the full pipeline it supports --- same inputs, same outputs, same edge-case handling --- so that a user could reasonably swap one for the other in practice.
+
+We use *conceptual analogue* when comparing algorithm families (e.g., the Python one-level posterior is a conceptual analogue of the Matlab one-level analytical branch) and *implemented analogue* only when the two paths are genuinely interchangeable on the scope of interest. The phrase "Python has no implemented analogue of the Matlab two-level simulation posterior" is the most important application of this distinction in the book; see @sec-python-comparison in Chapter 19.
+:::
+
+**Scope boundary.** The goal here is conceptual: what each module does, how the pieces connect, and where the versions diverge. Exhaustive function-by-function API documentation with full parameter tables lives in @sec-drrank-api (Chapter 30).
+
+**How it fits.** The loss functions from `drrank_loss.py` were already covered in depth in @sec-loss-overview (Chapter 3). The optimization formulation and Gurobi implementation from `drrank.py` were treated in @sec-optimization (Chapter 4). The deconvolution theory behind `drrank_distribution.py` and `drrank_prior.py` is developed in @sec-deconv-theory (Chapter 16) and the posterior computations in Chapter 19. This chapter ties those threads together at the code level.
+
+
+## A Concrete Workflow {#sec-workflow}
+
+Before examining individual modules, it helps to see the complete pipeline. The script `results_names.py` (documented in Chapter 6) processes the names-based discrimination estimates through all five steps. Here is the conceptual flow:
+
+```python
+import numpy as np
+import drrank_distribution as ddist
+from drrank import fit_multiple, fit
+
+# --- Step 1: Create prior_estimate object ---
+# thetas: vector of variance-stabilized estimates
+# s: corresponding standard errors
+# transform: arcsine square-root inverse (back-transforms posteriors)
+G = ddist.prior_estimate(
+    thetas, s,
+    transform=lambda x: np.power(np.sin(x), 2)
+)
+
+# --- Step 2: Estimate prior distribution G ---
+G.estimate_prior(supp_points=5000, spline_order=5, seed=123)
+
+# --- Step 3: Compute posteriors ---
+G.compute_posteriors(alpha=0.05)
+
+# --- Step 4: Compute pairwise probabilities pi_ij ---
+pis = G.compute_pis(ncores=-1, power=0)
+
+# --- Step 5: Assign grades ---
+grades = fit_multiple(pis, list(np.arange(0, 1, 0.01)) + [1], ncores=-1)
+```
+
+Step 1 stores the raw data and the back-transformation function. Step 2 runs the deconvolution (penalized log-spline MLE) to recover the prior density $g(\theta)$. Step 3 applies Bayes' rule to obtain posterior means and credible intervals. Step 4 computes the $n \times n$ matrix of pairwise posterior probabilities $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$. Step 5 solves the integer linear program from Chapter 4 to assign ordinal grades.
+
+The rest of this chapter walks through each module in the order a reader would encounter them.
+
+
+## `drrank_loss.py`: Loss Functions (Recap) {#sec-loss-recap}
+
+This module was covered in detail in @sec-loss-overview. A brief recap suffices here.
+
+The file contains exactly two functions, totaling about 35 lines:
+
+- **`tau(i_j, Pij, Dij)`** returns the expected Kendall's $\tau$ as a Gurobi `quicksum` linear expression. It sums concordant minus discordant pair contributions weighted by the posterior probabilities $\pi_{ij}$.
+- **`dp(i_j, Pij, Dij)`** returns the expected discordance proportion, again as a Gurobi `quicksum`. It sums only the discordant contributions.
+
+Both functions take the same three arguments: `i_j` (the coordinate index set), `Pij` (the Gurobi multidict of posterior probabilities), and `Dij` (the Gurobi binary decision variables). They return Gurobi `LinExpr` objects that plug directly into the optimizer's objective function. The combined loss used in `report_cards()` is:
+
+$$
+\text{loss} = (1 - \lambda) \cdot \text{dp} - \lambda \cdot \tau
+$$
+
+This is the Bayes-risk objective of Equation (3) of the paper --- the same quantity the integer program of Equation (5) minimizes --- rewritten in terms of the two functions. The archive and library versions of `drrank_loss.py` are identical.
+
+
+## `drrank.py`: Grade Optimization {#sec-drrank-main}
+
+This is the core module. It takes a matrix of pairwise probabilities and returns ordinal grades. Four public functions handle different entry points and use cases.
+
+### `clean_data(pi)` {#sec-clean-data}
+
+The `clean_data()` function preprocesses the $n \times n$ numpy matrix of pairwise probabilities before it enters the optimizer. It performs three operations:
+
+1. **Zero the diagonal.** Sets $\pi_{ii} = 0$ for all $i$, since ranking a firm against itself carries no information.
+2. **Symmetry check.** Verifies that $\pi_{ij} + \pi_{ji} \approx 1$ for all off-diagonal pairs.
+3. **Format conversion.** Flattens the matrix into coordinate representation and constructs a Gurobi `multidict` (the `(i_j, Pij)` pair that all downstream functions expect).
+
+::: {.callout-warning}
+### Diagonal discrepancy in the symmetry check
+
+The symmetry check is where the archive and library versions diverge. After zeroing the diagonal, the check tests whether `pi + correction` equals `(1 - pi).T`. The correction must account for the fact that the diagonal entries are now zero, not 0.5.
+
+**Library version (mathematically correct):**
+```python
+if not np.allclose(p_ij + np.eye(p_ij.shape[0]), (1-p_ij).T):
+```
+
+**Archive version (mathematically wrong and does produce spurious warnings):**
+```python
+if not np.allclose(p_ij + 0.5*np.eye(p_ij.shape[0]), (1-p_ij).T):
+```
+
+After `np.fill_diagonal(p_ij, 0)`, the diagonal of `p_ij` is 0 and the diagonal of `(1 - p_ij).T` is 1. For the check `p_ij + c*I == (1 - p_ij).T` to hold on the diagonal, we need $0 + c = 1$, so $c = 1.0$. The library's **`np.eye(n)`** is therefore the mathematically correct identity correction.
+
+The archive's **`0.5*np.eye(n)`** is wrong, and on a perfectly antisymmetric input matrix it produces a diagonal mismatch of $|0.5 - 1.0| = 0.5$ that `np.allclose` will not tolerate under its default tolerances. In other words, every valid antisymmetric $\Pi$ matrix passed through the archive `clean_data()` will *fail* the diagonal portion of the symmetry check and print the (misspelled) "Warrning" message, along with a maximum deviation of 0.5.
+
+**No output is affected.** The check is a pure diagnostic: it prints a warning and continues. The subsequent Gurobi ILP uses `p_ij` (with zeroed diagonal) directly, and the computed grades, pairwise probabilities, and all downstream outputs are identical to what the library version produces. The only practical consequence is that users running the archive code on any valid input see a warning that appears to indicate corrupted data when in fact the matrix is fine.
+
+**For replication:** use the archive code as-is to match published results --- the spurious warning is cosmetic. If you see it, check that the off-diagonal entries satisfy $\pi_{ij} + \pi_{ji} \approx 1$ (they will) and then ignore the diagonal complaint. The library version eliminates the warning on valid input.
+:::
+
+The function also prints a "Warrning" (sic) message if the check fails, along with the maximum deviation.
+
+### `report_cards(i_j, Pij, lamb, ...)` {#sec-report-cards}
+
+This is the main solver, documented in detail in @sec-gurobi (Chapter 4). Here we summarize its structure from the code perspective.
+
+**Model construction.** The function creates a Gurobi model with two sets of variables: binary indicators `Dij` (one per ordered pair) and integer grade variables `grades[i]` (one per firm, bounded between 1 and $n-1$). It adds indicator constraints linking the two:
+
+- `Dij[(i,j)] == 1` implies `grades[i] - grades[j] >= 1`
+- `Dij[(i,j)] == 0` implies `grades[j] - grades[i] >= 0`
+
+These enforce transitivity without explicit triple constraints, as discussed in @sec-transitivity.
+
+**Warmstart strategy.** Solving the MIP at a target $\lambda$ can be expensive. The warmstart approach provides the solver with a good initial feasible solution:
+
+1. First, solve at $\lambda = 1$ (the Condorcet/Kemeny problem). This is computationally easier because the objective collapses to maximizing pairwise concordance, which is the simplest of the family. **Note:** the resulting solution is **not** guaranteed to be a strict full ranking. Transitivity constraints can force ties even at $\lambda = 1$ when the posterior pairwise probabilities are exactly balanced for some triple — the paper itself flags this in `aer_v3.tex:251-257`. Empirically, the race baseline file `dump/ranking_results_log_dif_binary_race.csv` has 97 unique `grades_lamb1` values for its 97 firms (a complete ordering), but the gender baseline file `dump/ranking_results_log_dif_binary_gender.csv` has only 96 unique values for its 97 firms — one residual tie. Treat the $\lambda = 1$ output as the **finest** grade assignment the optimizer returns, not as a guaranteed permutation.
+2. Optionally, if `warmstart` is a float value (archive only), solve at that intermediate $\lambda$ to produce a solution closer to the target.
+3. Finally, solve at the target $\lambda$, using the previous solution as a warm start.
+
+::: {.callout-note}
+### Warmstart differences between versions
+In the replication archive, the `warmstart` parameter accepts `True`, `False`, or a **float** (an intermediate $\lambda$ value). The code checks `if warmstart is not True` to detect the float case and runs an additional intermediate solve. In the library version, `warmstart` is boolean only---it either warm-starts at $\lambda = 1$ or does not warm-start at all. The intermediate-$\lambda$ warm-start option is not available.
+:::
+
+**Objective specification.** When `lamb` is provided, the objective is the combined loss $(1-\lambda)\text{dp} - \lambda\tau$. When `DR` is provided instead, the objective is the Condorcet loss $-\tau$ subject to a constraint that the discordance proportion does not exceed `DR`. This dual interface corresponds to the primal and constrained formulations discussed in the paper.
+
+**Grade extraction.** After optimization, grades are recovered from the binary indicators by computing, for each firm $i$, the sum
+
+$$
+S_i \;=\; \sum_{j} D_{ij}
+$$
+
+i.e. summing the **second** index $j$ while holding the **first** index $i$ fixed. This is what `df.groupby('obs_idx').D_ij.sum()` produces in `drrank.py:182-186`, since `obs_idx` is the first element of the tuple $(i,j)$. Note that this sum is **not** $\sum_j D_{ji}$: $D_{ij}$ and $D_{ji}$ are independent Gurobi binary variables, related only by the logical-consistency constraint $D_{ij} + D_{ji} + E_{ij} = 1$, so the two sums differ in general. The code then applies `rank(method='dense', ascending=False)` to $S_i$, which assigns the smallest exported label (grade $\mathbf{1}$) to the firm (or name) with the **largest** $S_i$ — i.e. the most discriminatory firm in the firms application or the name with the highest posterior contact rate in the names application. See the canonical notation callout in @sec-notation-vs-csv (Chapter 4) for the full mapping between paper notation, the code-level $\sum_j D_{ij}$, and the exported `grades_lamb*` labels, including the firms-versus-names sign-flip.
+
+**Condorcet ranks.** If `add_cond` is `True` (the default in the archive), the function also extracts the Condorcet ranking---the solution at $\lambda = 1$---and merges it into the output. If warmstart was enabled, the Condorcet solution was already computed in the warmstart phase, so it is reused without an additional solve.
+
+### `fit(Pij, lamb, ...)` {#sec-fit}
+
+The `fit()` function is a convenience wrapper that chains `clean_data()` and `report_cards()`. It accepts a raw numpy matrix `Pij`, preprocesses it, and returns the grade dataframe.
+
+The two versions differ in exposed parameters:
+
+- **Archive:** exposes `warmstart` (with float support) and `add_cond` parameters, passing them through to `report_cards()`.
+- **Library:** does not expose `warmstart` or `add_cond`. These default to `True` internally but cannot be overridden by the caller.
+
+### `fit_multiple(Pij, lamb_list, ncores, ...)` {#sec-fit-multiple}
+
+This function computes grades across a list of $\lambda$ values in parallel. It calls `clean_data()` once, then dispatches `report_cards()` for each $\lambda$ via a `ThreadPool`. The results are merged into a single dataframe with one column per $\lambda$.
+
+Setting `ncores=-1` uses all available CPU cores. The function always sets `add_cond=False` for the individual solves (since the Condorcet solution is the same for all $\lambda$ values and would be redundant).
+
+### `fig_ranks(ranking, posterior_features, ...)` {#sec-fig-ranks}
+
+The visualization function produces the report card figures (e.g., Figure 2 in the paper). It takes the grade dataframe from `fit()` and the posterior features from the `prior_estimate` class, sorts firms by Condorcet rank, and plots posterior means with credible intervals, color-coded by grade group.
+
+The archive and library versions differ in several cosmetic details:
+
+- **Markers:** The archive cycles through 14 distinct marker types (`'o'`, `'^'`, `'P'`, `'x'`, `'D'`, etc.) to distinguish grade groups. The library uses the same `'o'` marker for all groups.
+- **Federal contractor coloring:** The archive checks for a `contractor` column and grays out non-contractor firm labels. The library omits this feature.
+- **Output format:** The archive saves as PDF (`format='pdf'`); the library saves as JPG (`format='jpg'`).
+- **Additional parameters:** The archive accepts `reverse_labels` and `addvline` arguments not present in the library.
+
+
+## `drrank_distribution.py`: Deconvolution and Posteriors {#sec-distribution}
+
+This module contains the `prior_estimate` class, which implements the entire statistical pipeline from raw estimates to pairwise probabilities. It is the longest module in the package and the most conceptually rich.
+
+### Constructor: `prior_estimate(thetas, s, transform)` {#sec-constructor}
+
+The constructor stores three inputs:
+
+- **`thetas`**: the vector of $n$ point estimates $\hat{\theta}_i$.
+- **`s`**: the vector of $n$ standard errors.
+- **`transform`**: a function applied to posterior quantities for back-transformation. Despite the parameter name suggesting a forward transform, the stored attribute is named `self.inv_transform`, and it is used to map from the (possibly transformed) estimation space back to the original scale.
+
+::: {.callout-note}
+### The transform parameter in the names application
+For the names-based analysis, the estimates are variance-stabilized via the arcsine square-root transformation: $\tilde{\theta} = \arcsin(\sqrt{\hat{\theta}})$. The `transform` argument receives the *inverse*: `lambda x: np.power(np.sin(x), 2)`, which maps $\tilde{\theta}$ back to the original probability scale $\theta = \sin^2(\tilde{\theta})$. This inverse is applied when computing posterior means and credible intervals so that the final output is on the interpretable scale.
+:::
+
+### `estimate_prior(supp_points, spline_order, seed)` {#sec-estimate-prior}
+
+This method implements the nonparametric deconvolution of @Efron2016. The full theory is developed in @sec-deconv-theory (Chapter 16); here we describe the computational steps.
+
+**Step 1: Support grid.** A linearly spaced grid of `supp_points` (default 5000) values $\theta_1, \ldots, \theta_M$ is created spanning $[\min(\hat{\theta}), \max(\hat{\theta})]$.
+
+**Step 2: P matrix.** The likelihood matrix $P$ is constructed with entries:
+
+$$
+P_{im} = \frac{1}{s_i} \varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right)
+$$
+
+where $\varphi$ is the standard normal density. Each row corresponds to a firm, each column to a support point. $P_{im}$ is the likelihood of observing $\hat{\theta}_i$ if the true parameter were $\theta_m$.
+
+**Step 3: Bias-corrected moments.** The method computes the bias-corrected mean and standard deviation of the $\theta$ distribution:
+
+$$
+\bar{\theta} = \frac{1}{n}\sum_i \hat{\theta}_i, \qquad \hat{\sigma}_\theta = \sqrt{\text{Var}(\hat{\theta}) - \frac{1}{n}\sum_i s_i^2}
+$$
+
+The second term subtracts the average estimation variance to obtain an estimate of the true dispersion. The variance-covariance matrix of these moment estimates is also computed for use in penalty selection.
+
+**Step 4: Spline basis.** A natural cubic spline basis $Q$ with `spline_order` degrees of freedom is constructed on the support grid. The code first attempts to use R's `ns()` function via `rpy2` for exact replication; if `rpy2` is unavailable, it falls back to `patsy.dmatrix("cr(x, df=T)-1", ...)` --- a cubic-regression-spline basis from `patsy.cr()`, not `patsy.BSpline` (`drrank_distribution.py:117`). Chapter 30's API documentation describes the same fallback. The basis is then standardized (centered and scaled so each column has unit norm).
+
+**Step 5: Penalty selection.** The penalization parameter $c$ is selected by minimizing the Wald-statistic gap between the moments of the estimated prior and the bias-corrected sample moments. This is handled by `minimgap()` in `drrank_prior.py` (described below), called via `scipy.optimize.minimize_scalar` with bounded search over $[0, 0.1]$.
+
+**Step 6: Likelihood maximization.** With $c$ fixed, the penalized negative log-likelihood is minimized over the spline coefficients $\alpha$ using conjugate gradient (`method='CG'`). The estimated prior density is:
+
+$$
+g(\theta_m) = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}
+$$
+
+This log-spline parameterization ensures $g \geq 0$ and $\sum g = 1$ automatically. The result is stored in `self.prior_g`.
+
+### `compute_posteriors(alpha)` {#sec-compute-posteriors}
+
+This method wraps two internal steps:
+
+1. **`compute_posterior_distributions()`** applies Bayes' rule to obtain the full posterior distribution for each firm:
+
+$$
+\Pr(\theta = \theta_m \mid \hat{\theta}_i) = \frac{\frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_m}{s_i}\right) g(\theta_m)}{\sum_{m'} \frac{1}{s_i}\varphi\left(\frac{\hat{\theta}_i - \theta_{m'}}{s_i}\right) g(\theta_{m'})}
+$$
+
+The result is an $M \times n$ matrix of posterior weights stored in `self.post_dist`.
+
+2. **`posterior_features()`** extracts summary statistics from the posterior distributions:
+   - **Posterior means**: $E[\theta_i \mid \text{data}] = \sum_m \theta_m \cdot \Pr(\theta = \theta_m \mid \hat{\theta}_i)$
+   - **Back-transformed posterior means**: applying `self.inv_transform` to the support before computing the weighted sum.
+   - **Credible intervals**: the $\alpha/2$ and $1 - \alpha/2$ quantiles of the posterior CDF.
+   - **Back-transformed credible intervals**: applying `self.inv_transform` to the quantile endpoints.
+
+The results are assembled into a pandas DataFrame (`self.posterior_df`) with columns `pmean`, `pmean_trans`, `lci`, `uci`, `lci_trans`, `uci_trans`.
+
+### `compute_pis(ncores, power)` {#sec-compute-pis}
+
+This method computes the $n \times n$ matrix of pairwise posterior quantities. The `power` parameter controls what is computed:
+
+- **`power=0`**: $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$ --- the binary ordering probabilities used in the standard report card.
+- **`power=2`**: $E[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]$ --- the square-weighted pairwise loss components used in the extension of @sec-square-weighted (Chapter 25).
+
+The computation uses outer products of posterior distributions. For each pair $(i, j)$:
+
+$$
+\pi_{ij} = \sum_{m} \sum_{m'} \mathbf{1}\{\theta_m > \theta_{m'}\} \cdot (\theta_m - \theta_{m'})^{\text{power}} \cdot \Pr(\theta_i = \theta_m \mid \text{data}) \cdot \Pr(\theta_j = \theta_{m'} \mid \text{data})
+$$
+
+The `gaps` matrix (the indicator-times-power-difference component) is precomputed once and reused for all pairs. Parallelization over columns uses `joblib.Parallel` with `n_jobs=ncores`.
+
+::: {.callout-note}
+### Symmetry exploitation (commented out)
+The code contains a commented-out optimization: when `power=0`, $\pi_{ij} = 1 - \pi_{ji}$, so only the upper triangle needs to be computed. The condition `if power == 0 and i > j and 0 == 1` is always false (since `0 == 1` is `False`), effectively disabling this shortcut. The full matrix is computed for all powers. After `compute_pis()` returns, the calling script (`results_names.py`) manually enforces symmetry: `pis.T[np.triu_indices(...)] = 1 - pis[np.triu_indices(...)]`.
+:::
+
+### `plot_estimates()` {#sec-plot-estimates}
+
+This method plots the estimated prior density overlaid on a histogram of the raw estimates. The archive version hardcodes histogram parameters (`binwidth=0.0025`, `stat='probability'`). The library version accepts `**kwargs` for more flexible customization, though the specific parameters accepted are not documented.
+
+
+## `drrank_prior.py`: Penalized Likelihood Engine {#sec-prior-module}
+
+This module contains the mathematical core of the deconvolution: three functions that implement the penalized maximum likelihood estimation.
+
+### `minimgap(c, P, Q, alpha_0, ...)` {#sec-minimgap}
+
+For a given penalty parameter $c$, this function:
+
+1. Solves the penalized MLE by calling `likelihood()` with CG optimization.
+2. Extracts the estimated prior density $g(\theta)$.
+3. Computes the implied mean and standard deviation of the prior.
+4. Returns the Wald-statistic gap between the estimated and bias-corrected moments:
+
+$$
+\text{gap} = (\boldsymbol{\delta})^\top \hat{\Sigma}^{-1} (\boldsymbol{\delta})
+$$
+
+where $\boldsymbol{\delta} = (\hat{\mu}_G - \bar{\theta},\; \hat{\sigma}_\theta - \hat{\sigma}_G)$ and $\hat{\Sigma}$ is the estimated variance-covariance matrix of the bias-corrected moments. The scalar minimizer in `estimate_prior()` searches over $c$ to minimize this gap, selecting the penalty that best matches the prior's moments to the data's moments.
+
+### `likelihood(alpha, P, Q, c, optimization=True)` {#sec-likelihood}
+
+This function evaluates the penalized negative log-likelihood and its gradient. The prior is parameterized as a log-spline:
+
+$$
+g_m = \frac{\exp(Q_m \cdot \alpha)}{\sum_{m'} \exp(Q_{m'} \cdot \alpha)}
+$$
+
+The objective is:
+
+$$
+\ell(\alpha) = -\sum_{i=1}^{n} \log\left(\sum_m P_{im} g_m\right) + c \cdot \|\alpha\|_2
+$$
+
+::: {.callout-important}
+### L2 norm, not L2 squared
+The penalty term is $c \cdot \sqrt{\alpha^\top \alpha}$, the L2 **norm** of $\alpha$. This is not the more common L2 squared penalty ($c \cdot \alpha^\top \alpha$) used in ridge regression. The L2 norm penalty is non-differentiable at $\alpha = 0$, but in practice the optimizer never reaches that point. The gradient of the penalty is $c \cdot \alpha / \|\alpha\|_2$, which the code computes explicitly.
+:::
+
+When `optimization=True`, the function returns the tuple `(logL, dlogL)` for use by the CG optimizer. When `optimization=False`, it additionally returns the prior density vector `g` for inspection.
+
+### `logsumexp(x, axis)` {#sec-logsumexp}
+
+A numerically stable implementation of $\log\sum\exp(x)$, ported from Michael Chen's MATLAB code. It subtracts the column-wise maximum before exponentiating to avoid overflow, then adds it back in log space. This is used in the log-spline normalization to prevent numerical issues when the spline coefficients produce large values.
+
+
+## `drrank_utils.py` {#sec-utils}
+
+This module contains a single function:
+
+```python
+def isfloat(num):
+    try:
+        float(num)
+        return True
+    except ValueError:
+        return False
+```
+
+It tests whether a value can be converted to a float. This utility is used by data-loading scripts to parse mixed-type CSV columns, not by the core drrank machinery.
+
+
+## Archive vs. Library: Complete Comparison {#sec-version-comparison}
+
+The replication archive and the pip-installable library share the same algorithmic foundation but differ in interface, defaults, and a few implementation details. The table below collects every difference documented in this chapter.
+
+| Aspect | Library (`pip install drrank`) | Replication archive |
+|--------|-------------------------------|---------------------|
+| `clean_data` symmetry check | `np.eye(n)` | `0.5*np.eye(n)` |
+| `warmstart` parameter type | Boolean only | Boolean or float |
+| `fit()` exposed parameters | Fewer (no `warmstart`, `add_cond`) | Full (`warmstart`, `add_cond`) |
+| `fig_ranks()` output format | JPG | PDF |
+| `fig_ranks()` markers | Single marker type for all groups | Cycling through 14 marker types |
+| `fig_ranks()` contractor coloring | Absent | Grays out non-contractor labels |
+| `fig_ranks()` extra parameters | None | `reverse_labels`, `addvline` |
+| `plot_estimates()` | `**kwargs` passthrough | Hardcoded histogram parameters |
+| `tqdm` progress bars | Yes (constraint building loop) | No |
+| `simul_pij.py` | Present (simulation utilities) | Absent |
+| `__init__.py` | Present (package initialization) | Absent |
+| Import mechanism | `pip install drrank` then `import drrank` | `sys.path.append('code/drrank')` |
+
+: Differences between the pip-installable library and the replication archive. {#tbl-version-comparison}
+
+For replication of the published results, the archive version should be used. For new projects that do not require exact replication, either version works, but users should be aware of the `warmstart` limitation in the library version.
+
+
+## Summary {#sec-drrank-summary}
+
+The `drrank` package implements the full @KRW2024 pipeline in five modules totaling roughly 837 lines of Python. The workflow proceeds through a well-defined sequence: construct the `prior_estimate` object, estimate the prior via penalized deconvolution, compute posteriors and pairwise probabilities, and solve the grade optimization problem via Gurobi.
+
+Key architectural points to carry forward:
+
+- The **log-spline parameterization** with L2 norm penalty in `drrank_prior.py` ensures a smooth, non-negative prior density. The penalty is selected by matching moments, not by cross-validation.
+- The **indicator-constraint formulation** in `drrank.py` avoids explicit transitivity constraints by linking binary indicators directly to integer grade variables.
+- The **warmstart strategy** dramatically reduces solve times by providing a good initial feasible solution from the $\lambda = 1$ (Condorcet) problem.
+- The `transform`/`inv_transform` mechanism allows the deconvolution to operate in a variance-stabilized space while reporting results on the original scale.
+
+The deconvolution theory behind `estimate_prior()` is developed formally in @sec-deconv-theory (Chapter 16). The posterior computation details appear in Chapter 19. The grade optimization formulation is covered in @sec-optimization (Chapter 4). The full API reference with parameter tables for every function is in @sec-drrank-api (Chapter 30).

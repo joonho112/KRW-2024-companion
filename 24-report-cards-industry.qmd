@@ -1,0 +1,164 @@
+---
+title: "Industry Effects Report Cards"
+---
+
+## Overview {#sec-industry-overview}
+
+This chapter documents the industry effects report cards --- the main empirical output of the two-level hierarchical model developed in Chapter 18 and estimated through the posterior machinery of Chapter 19. Where the baseline report cards of Chapter 23 used only firm-level variation to assign grades, the industry model incorporates between-industry information, yielding finer grade partitions and substantially higher explanatory power. The results correspond to Section 6.1 of @KRW2024 and represent the paper's recommended specification for applied use.
+
+| Item | Detail |
+|------|--------|
+| Script | `generate_figures.py` (industry effects sections) |
+| Paper section | Section 6.1 of @KRW2024 |
+| Outputs | Figures 8, 9, 11, 12, 15, 16 (industry model report cards) |
+| Execution status | `generated-from-precomputed` |
+
+: Chapter metadata {#tbl-industry-meta}
+
+The industry model produces report cards for both race and gender, grades industries themselves via the between-industry model, and provides density plots of the contact penalty distributions. The `generate_figures.py` script renders these from the pre-computed posterior distributions and pairwise probability matrices documented in Chapters 18 and 19.
+
+
+## How Industry Effects Change the Report Card {#sec-industry-effects-impact}
+
+Incorporating industry random effects improves the report card along nearly every dimension. The hierarchical model shrinks firm-level posteriors toward industry-specific means, reducing posterior uncertainty for firms in industries where peers provide informative benchmarks. This additional precision allows the grade optimization (Chapter 21) to support finer distinctions among firms at the same reliability threshold.
+
+For the **race** specification at $\lambda = 0.25$, the industry model produces:
+
+- **4 grades** (versus 3 in the baseline), adding a distinction that the baseline data could not support at the 80% posterior confidence threshold.
+- **$R^2 = 70\%$** (versus 25%), meaning the four-grade partition explains 70% of the between-firm variation in posterior mean discrimination --- nearly three times the explanatory power of the baseline's three grades.
+- **$\bar{\tau} = 0.46$** (versus 0.21), indicating the grades capture roughly 46% of the posterior Kendall rank correlation, more than doubling the informativeness metric.
+
+These improvements come with a modest increase in the aggregate discordance rate: **DR = 5.6%** (versus 3.9% in the baseline). The higher DR is a direct consequence of attempting finer distinctions --- more grade boundaries mean more opportunities for misranking. The trade-off is favorable: the industry model operates at a point on the information--reliability frontier (Chapter 22) that dominates the baseline model's frontier, meaning it achieves strictly better informativeness at any given reliability level.
+
+A notable consequence of the industry model is that it identifies **9 firms** receiving the worst grade, compared to only 2 in the baseline. The additional precision from industry-level shrinkage separates firms that previously could not be distinguished from the broad middle group. In the baseline model, many firms with moderately high discrimination estimates were pooled into the large grade-2 block because their credible intervals overlapped extensively. The industry model narrows those intervals by leveraging within-industry comparisons, pushing some firms definitively into the worst grade. This pattern underscores an important substantive point: the baseline model's conservative three-grade structure is not evidence that most firms are similar --- it reflects limited statistical power, which the industry model partially resolves.
+
+
+## Race Industry Report Card --- Figure 8 {#sec-race-industry-card}
+
+Figure 8 presents the industry random effects report card for race at $\lambda = 0.25$. The visualization follows the same format as Figure 7 (Chapter 23): firms are sorted vertically by their Condorcet rank ($\lambda = 1$ assignment), horizontal bars display posterior credible intervals, and background shading distinguishes the four grade groups. Firm labels now include the grouped SIC industry code in parentheses, facilitating cross-industry comparisons within each grade. For the nominal interval level and the branch-dependent inconsistency in the archive, see the callout in @sec-race-baseline (Chapter 23) and the master table in @sec-credible-interval-levels (Chapter 19); we continue to use the "95%" label in captions below for consistency with the paper.
+
+```python
+data['firm_code'] = data.apply(
+    lambda x: "{} ({})".format(x.firm_code, x.sic_grouped_code), axis=1)
+
+fig_ranks(ranking = ranking.drop(['lci','uci'], axis=1),
+          posterior_features = posteriors,
+          gradecol='grades_lamb0.25', trans=None,
+          ylabels='firm_name', ylabel_fontsize=6,
+          reverse_labels=True, addvline=vline,
+          save_path='figures/figure8.pdf')
+```
+
+::: {#fig-8-industry}
+![Generated by `code/generate_figures.py`.](figures/figure8.png){width=90%}
+
+Figure 8 --- Industry random effects report card for race. Firms sorted by Condorcet rank, colored by optimal grade at $\lambda = 0.25$. Four grades emerge, one more than the baseline, reflecting the additional precision gained from industry-level shrinkage.
+:::
+
+Several patterns stand out in Figure 8. The 9 worst-grade firms have posterior means in the range of approximately 20--25 percentage points of White preference, similar in magnitude to the 2 worst-grade firms in the baseline. However, the industry model separates these 9 firms from the next tier with sufficient confidence because the industry-level information narrows their credible intervals. The best-grade firms cluster at the bottom with very small estimated racial biases --- posterior means near 2--4 percentage points --- and credible intervals that do not extend far into the moderate-discrimination range.
+
+The middle grades (grades 2 and 3) contain the majority of firms, but the partition between them is substantively meaningful. Grade-2 firms have posterior means roughly in the 12--20 percentage point range, while grade-3 firms fall in the 4--12 percentage point range. This distinction was impossible in the baseline model, where the entire middle mass was collapsed into a single grade. Non-contractor firms continue to be displayed with gray labels, and as in the baseline, several worst-grade firms are federal contractors subject to OFCCP oversight.
+
+
+## Industry-Level Rankings --- Figure 9 {#sec-industry-rankings}
+
+The between-industry model grades industries rather than individual firms. Using the industry-level pairwise probability matrix ($\sim$19 $\times$ 19, one row per grouped SIC code) and the industry posterior means, the grade optimization produces an industry-level report card. The `generate_figures.py` script scales the industry posteriors by the mean firm component from Table 3 of @KRW2024 to convert from the normalized $\eta$ scale back to interpretable contact-penalty units:
+
+```python
+posteriors = pd.read_csv('dump/posteriors_industry_{}.csv'.format(grp), header=None)
+if grp == 'race':
+    mean_v = 0.320
+else:
+    mean_v = 1
+posteriors = posteriors * mean_v
+```
+
+::: {#fig-9-industry}
+![Generated by `code/generate_figures.py`.](figures/figure9.png){width=90%}
+
+Figure 9 --- Industry-level report card for race. Industries sorted by posterior mean contact penalty, colored by optimal grade at $\lambda = 0.25$. Some industries are systematically more discriminatory than others.
+:::
+
+Figure 9 reveals that industries differ meaningfully in their average level of racial discrimination. Some industries systematically show higher average contact penalties, while others cluster near the bottom of the distribution. Because the industry-level matrix is small (roughly 19 units), the ILP solves nearly instantaneously, but the credible intervals are wider relative to the range of posterior means than in the firm-level report card. The coarser granularity limits the number of distinguishable grades at the industry level. Nonetheless, the between-industry report card confirms the variance decomposition from Chapter 18: industry affiliation carries substantial information about a firm's likely discrimination level, justifying the hierarchical model structure.
+
+
+## Gender Industry Report Card --- Figures 15 and 16 {#sec-gender-industry-card}
+
+The industry model for gender at $\lambda = 0.25$ produces **5 grades**, one more than the baseline's 4. The summary statistics are:
+
+- **$R^2 = 38\%$**: the five-grade partition explains 38% of the between-firm variation in posterior mean gender discrimination.
+- **$\bar{\tau} = 0.16$**: grades capture 16% of the posterior rank correlation, modest but meaningful given the small magnitude of gender discrimination in the sample.
+- **DR = 1.0%**: the discordance rate is very low, even lower than the baseline's 1.8%, reflecting the fact that the few firms with detectable gender gaps are well separated from the mass of firms near zero.
+
+::: {#fig-15-industry}
+![Generated by `code/generate_figures.py`.](figures/figure15.png){width=90%}
+
+Figure 15 --- Industry random effects report card for gender. Five grades emerge, reflecting industry-level precision gains. Most firms cluster in the middle grades with negligible estimated gender preferences.
+:::
+
+The dominant feature of Figure 15 is the same as in the baseline (Figure 14, Chapter 23): the overwhelming majority of firms show negligible gender contact-rate differences. The large middle block contains firms whose posterior means are clustered near zero, with credible intervals crossing zero in both directions. The outlier firms --- those receiving the worst or best grades --- are separated by the same logic as in the race model, but the magnitudes are smaller and the distribution is two-sided.
+
+One substantive finding from the gender industry model is the role of the apparel industry. Firms in apparel-related industries show a distinctive pattern of bias against male-named applicants, standing out from the general pattern of negligible gender preferences. This industry-specific concentration of gender discrimination illustrates why the hierarchical model adds value: the between-industry component captures systematic gender preferences that vary across sectors, even when most individual firms show little detectable bias.
+
+::: {#fig-16-industry}
+![Generated by `code/generate_figures.py`.](figures/figure16.png){width=90%}
+
+Figure 16 --- Industry-level report card for gender. Industries ranked by posterior mean gender contact penalty at $\lambda = 0.25$.
+:::
+
+Figure 16 grades industries by their average gender discrimination. The pattern is less differentiated than the race industry report card (Figure 9): most industries cluster near zero, with only a few showing detectable systematic gender preferences. The apparel industry's distinctiveness is visible here as well, consistent with the firm-level results in Figure 15.
+
+
+## Baseline vs. Industry Comparison {#sec-baseline-industry-comparison}
+
+@tbl-comparison-metrics summarizes the key metrics across the baseline and industry specifications for both race and gender, consolidating the findings from Chapters 23 and 24.
+
+| Metric | Race (baseline) | Race (industry) | Gender (baseline) | Gender (industry) |
+|--------|:-:|:-:|:-:|:-:|
+| Number of grades | 3 | 4 | 4 | 5 |
+| $R^2$ | 25% | 70% | --- | 38% |
+| $\bar{\tau}$ | 0.21 | 0.46 | 0.12 | 0.16 |
+| DR | 3.9% | 5.6% | 1.8% | 1.0% |
+| Worst-grade firms | 2 | 9 | 1 | --- |
+
+: Comparison of report card metrics across baseline and industry specifications at $\lambda = 0.25$. {#tbl-comparison-metrics}
+
+The improvement from baseline to industry is more dramatic for race than for gender. This asymmetry mirrors the variance decomposition in Table 3 of @KRW2024 (documented in Chapter 18): industry explains more than half of the between-firm variation in racial contact penalties, but a smaller share of gender variation. When the between-industry component is large, conditioning on industry substantially narrows firm-level posteriors, enabling finer grading. When the between-industry component is small (as for gender), the industry model adds less precision and the improvement is correspondingly modest.
+
+The additional information from industry effects primarily captures **between-industry variation** --- the systematic differences in average discrimination across sectors. Once this component is absorbed into industry-specific shrinkage targets, what remains is **within-industry variation** among firms in the same sector. The within-industry firms are harder to distinguish from one another because their posteriors are shrunk toward a common industry mean. This is why the industry model's DR is slightly higher for race: the finer grading attempts to separate firms within industries where the residual variation is more compressed, making some pairwise comparisons less reliable.
+
+
+## Contact Penalty Density Plots --- Figures 4 and 11 {#sec-density-plots}
+
+Figures 4 and 11 display the estimated distributions of contact penalties from the deconvolution pipeline (Chapter 17), providing the distributional foundation for the report cards. Figure 4 shows the race contact penalty distribution, and Figure 11 shows the gender analogue. Both are generated by the Stata script `plot_densities.do` and have been discussed in Chapter 17 in the context of the deconvolution estimation. They are referenced here for completeness, as they illustrate the underlying heterogeneity that the grading framework must summarize.
+
+::: {#fig-4-density layout-ncol=2}
+
+![Spline density (transformed scale) (Generated by `code/plot_densities.do`)](figures/figure4ai.png){#fig-figure4ai-ref}
+
+![Spline density (original scale) (Generated by `code/plot_densities.do`)](figures/figure4aii.png){#fig-figure4aii-ref}
+
+Figure 4 --- Race contact penalty distributions. Left: estimated density on the precision-adjusted $v$ scale. Right: density transformed back to the original $\theta$ scale. Generated by `plot_densities.do`.
+:::
+
+::: {#fig-11-density layout-ncol=2}
+
+![Spline density (transformed scale) (Generated by `code/plot_densities.do`)](figures/figure11ai.png){#fig-figure11ai-ref}
+
+![Spline density (original scale) (Generated by `code/plot_densities.do`)](figures/figure11aii.png){#fig-figure11aii-ref}
+
+Figure 11 --- Gender contact penalty distributions. Left: estimated density on the precision-adjusted $v$ scale. Right: density transformed back to the original $\theta$ scale. Generated by `plot_densities.do`.
+:::
+
+The race distribution (Figure 4) is right-skewed and strictly positive, consistent with the finding that all firms show at least some estimated preference for White applicants. The mode is well below the mean, with a long right tail extending to firms with large contact penalties. The gender distribution (Figure 11) is centered near zero and approximately symmetric, reflecting the finding that most firms show negligible gender preferences and the few firms with detectable gaps are roughly balanced between male and female preference.
+
+These distributional shapes directly determine the grade structure of the report cards. The right-skewed race distribution creates a natural separation between the high-discrimination tail and the compressed mode, which the grading algorithm exploits by placing grade boundaries at points of relatively low posterior density. The symmetric, concentrated gender distribution makes it difficult to draw sharp grade boundaries in the interior, which explains why gender grades are less informative ($\bar{\tau} = 0.16$) despite having more grade categories.
+
+
+## Summary {#sec-industry-summary}
+
+The industry effects report cards represent a substantial improvement over the baseline specification. For race, the hierarchical model nearly triples $R^2$ (from 25% to 70%), more than doubles $\bar{\tau}$ (from 0.21 to 0.46), and adds a fourth grade that separates 9 firms into the worst category --- up from only 2 in the baseline. The price is a modest increase in the discordance rate from 3.9% to 5.6%, a trade-off that is favorable on the information--reliability frontier documented in Chapter 22.
+
+For gender, the improvements are more muted, consistent with the smaller between-industry variance component. The industry model adds one grade (5 versus 4) and increases $\bar{\tau}$ from 0.12 to 0.16, while the DR actually decreases from 1.8% to 1.0%. Gender discrimination remains rare and concentrated in specific industries --- most notably apparel --- with the vast majority of firms showing negligible estimated gender preferences.
+
+The comparison between baseline and industry models isolates the informational value of conditioning on industry affiliation. The additional precision from industry-level shrinkage primarily helps distinguish firms in the tails of the within-industry distribution, where idiosyncratic firm-level behavior deviates from the industry norm. The grading framework translates this statistical gain into concrete policy-relevant output: more grade categories, better explained variation, and a more comprehensive identification of the most and least discriminatory firms in the audit sample [@KRW2024; @KRW2022].

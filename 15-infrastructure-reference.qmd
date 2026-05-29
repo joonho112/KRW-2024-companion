@@ -1,0 +1,317 @@
+---
+title: "Infrastructure Reference"
+---
+
+## Overview {#sec-infrastructure-overview}
+
+::: {.callout-tip}
+### Skip on first reading
+This chapter is a lookup reference for supporting infrastructure. It documents 16 Matlab files in `code/matlab_support/` (15 utility functions plus one orphan setup script, `launch.m`) and the shell scripts that form the execution pipeline. None of these files are the actual deconvolution entry point --- the entry point is `code/decons.m`, which `run_decons.sh:10` invokes via `matlab -nodesktop -nodisplay < code/decons.m`. `launch.m` is a small setup script (clear workspace, seed RNG, set characteristic, read data) that is not referenced from anywhere else in the current archive; it appears to be an archival/development scaffold rather than a live entry point. Refer back to this chapter when you encounter an unfamiliar function name or want to trace the execution flow from raw data to final outputs.
+:::
+
+The chapter is organized into two parts. Part A catalogs the Matlab support files by category: estimation core, likelihood, moments, posteriors, inference, and utilities. Part B documents the eight-part execution pipeline and its associated SLURM/PBS job scripts.
+
+
+## Part A: Matlab Support Functions {#sec-matlab-support}
+
+The 16 files in `code/matlab_support/` provide the computational building blocks for the deconvolution and posterior computation pipeline. Two of these --- `estimate_lsqnonlin.m` and `get_posteriors.m` --- are Tier 1 functions with deep coverage in Chapters 17 and 19, respectively. The remaining 13 functions and one orphan setup script (`launch.m`, not referenced from elsewhere in the archive) are Tier 2/3 files documented here at signature level.
+
+All function signatures below are reproduced **verbatim from line 1 of the source files** (including the original Matlab syntax, which in several cases omits commas between output arguments). Where a file is a script rather than a function, that is noted explicitly.
+
+
+### Estimation Core {#sec-estimation-core}
+
+#### `estimate_lsqnonlin.m` --- Main Deconvolution {#sec-estimate-lsqnonlin}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [results_xi results_psi results_theta tab3 tabf4 grid_results] = estimate_lsqnonlin(data,group_fx,characteristic,model);` |
+| Purpose | Main deconvolution driver. Implements a two-stage procedure: (i) a GMM/moment stage that fits the mixing-distribution support points by nonlinear least squares on moment residuals, and (ii) a penalized log-spline likelihood stage that estimates the density on that support. Returns the $\xi$, $\psi$, and $\theta$ result structures plus the objects used to populate Table 3 and Figure F4. |
+| Optimizers | `lsqnonlin` for the GMM/moment stage of `estimate_lsqnonlin.m` (called at lines ~69, 75, 88, 93, 104, 110, 450); `fminunc` for the penalized log-spline likelihood stage (called at lines ~366, 428, 431, 536). |
+| Bootstrap | `B = 500;` at line 50 (bootstrap-replication count for the standard errors stored in the result structures). |
+| Called by | `code/decons.m` lines 23, 47, 63 (Chapter 17); `code/monte_carlos.m` lines 87, 89, 91, 121 (Chapter 28) |
+| Coverage | **Tier 1** --- see Chapter 17 for full annotation |
+
+: Metadata for `estimate_lsqnonlin.m` {#tbl-estimate-lsqnonlin}
+
+This function is the computational engine of the deconvolution step. It calls an R subprocess (`spline_basis.R`) to construct the natural cubic spline basis matrix (`splines::ns()`, not a B-spline despite the historical naming); the R subprocess reads its array-task index from `SLURM_ARRAY_TASK_ID` (with a `PBS_ARRAYID` fallback already wired into the R script at lines 2--4). See @sec-slurm-adaptation for notes on adapting this for non-cluster environments.
+
+
+#### `estimate_lsqnonlin_altsupp.m` --- Alternative Support {#sec-estimate-lsqnonlin-altsupp}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [results_xi results_psi results_theta tab3 tabf4 grid_results] = estimate_lsqnonli_altsupp(data,group_fx,characteristic,model);` |
+| Purpose | Alternative-support variant for the original SIC robustness check. Functionally parallel to `estimate_lsqnonlin.m` but uses a different support grid for the mixing distribution. Note the source-file typo in the function name (`estimate_lsqnonli_altsupp`, missing the final `n` in `lsqnonlin`); this is preserved verbatim from the archive. |
+| Called by | `code/decons.m` (robustness path) |
+
+: Metadata for `estimate_lsqnonlin_altsupp.m` {#tbl-estimate-lsqnonlin-altsupp}
+
+
+### Likelihood {#sec-likelihood-functions}
+
+#### `likelihood.m` --- Log-Spline Penalized Likelihood {#sec-likelihood}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [logL g_xi g_psi] = likelihood(omega,data,Q_xi,supp_xi,c_xi,Q_psi,supp_psi,c_psi,group_fx,characteristic);` |
+| Purpose | Computes the penalized log-likelihood of the log-spline model given the stacked spline-coefficient vector `omega`, the natural cubic spline bases `Q_xi` and `Q_psi`, the supports `supp_xi` and `supp_psi`, and the L2 penalty weights `c_xi` and `c_psi`. Also returns the implied component densities `g_xi` and `g_psi` on their respective supports. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` lines 366, 369, 428, 431, 536 (Stage 2 `fminunc` log-spline likelihood step); `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 358, 361, 417, 420 |
+
+: Metadata for `likelihood.m` {#tbl-likelihood}
+
+The log-spline density on each component is $g = \exp(Q\omega) / \sum \exp(Q\omega)$, and the penalized log-likelihood has the form
+
+$$
+\mathcal{L} = -\sum_i \log(P \cdot g)_i + c_\xi \|\omega_\xi\|_2 + c_\psi \|\omega_\psi\|_2.
+$$
+
+Note the penalty is the L2 norm, not the squared L2 norm. This distinction matters for the gradient returned to `fminunc`.
+
+
+#### `gmm_obj.m` --- GMM Objective {#sec-gmm-obj}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [J] = gmm_obj(delta,data,W,group_fx,characteristic);` |
+| Purpose | GMM objective $J = N \cdot g' W g$, where $g$ is the moment-condition vector returned by `moment_conditions.m` evaluated at parameter vector `delta`, and `W` is the GMM weighting matrix. |
+| Called by | **Defined in the archive but not directly called from elsewhere in the current source tree** (a repo-wide grep over `code/` finds zero call sites outside its own definition). The Stage 1 GMM step in `estimate_lsqnonlin.m` does not invoke `gmm_obj` --- it calls `lsqnonlin(@(x)moment_conditions_w(x, ...))` directly (lines 69, 75, 88), which bypasses `gmm_obj.m` entirely. The file appears to be retained as an archival/development scaffold or for direct interactive use. |
+
+: Metadata for `gmm_obj.m` {#tbl-gmm-obj}
+
+This function is documented in detail in Chapter 14 as part of the precision-dependence estimation.
+
+
+### Moments {#sec-moment-functions}
+
+#### `get_moments.m` --- Sample Moments {#sec-get-moments}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [m] = get_moments(y,s);` |
+| Purpose | Returns a vector of sample moments from the observed signal `y` and the known standard-error vector `s`. The returned moments include the sample mean and the bias-corrected second moment $\sqrt{\text{mean}((y - \bar y)^2 - s^2)}$ that subtracts the known noise variance. |
+| Called by | **Defined in the archive but not directly called from elsewhere in the current source tree** (a repo-wide grep over `code/` finds zero call sites outside its own definition; do not confuse with `get_moments_gmm` and `get_model_moments`, which are distinct functions). The file appears to be retained as a generic helper alongside `get_moments_gmm.m`, but the GMM pipeline uses `get_moments_gmm` rather than `get_moments`. |
+
+: Metadata for `get_moments.m` {#tbl-get-moments}
+
+
+#### `get_moments_gmm.m` --- GMM Moment Computation {#sec-get-moments-gmm}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [m] = get_moments_gmm(delta,data,group_fx,characteristic,extra_moments);` |
+| Purpose | Five-argument GMM variant of sample moment computation. Takes the parameter vector `delta`, the data, the group fixed-effects flag, the characteristic, and an `extra_moments` toggle. When `extra_moments=1`, the function additionally returns the higher-order moments `mean_theta` and `sd_theta` used to populate Table 3's $E[\theta]$ and $SD(\theta)$ entries. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` lines 103, 104, 109, 110; `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 103, 104, 109, 110 |
+
+: Metadata for `get_moments_gmm.m` {#tbl-get-moments-gmm}
+
+
+#### `get_model_moments.m` --- Model-Implied Moments {#sec-get-model-moments}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [m] = get_model_moments(supp,g,higher_moments);` |
+| Purpose | Computes model-implied moments given a discrete support grid `supp` and a probability vector `g` on that support. The `higher_moments` flag controls whether third and fourth moments are appended to the returned moment vector. Used for comparing fitted moments to sample moments as a diagnostic. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` lines 370, 375; `code/matlab_support/delta_method.m` lines 58, 63, 69; `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 362, 367 |
+
+: Metadata for `get_model_moments.m` {#tbl-get-model-moments}
+
+
+#### `moment_conditions.m` --- GMM Moment Conditions {#sec-moment-conditions}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [g V] = moment_conditions(delta,data,get_cov,group_fx,characteristic);` |
+| Purpose | Constructs the GMM moment-condition vector `g` for precision-dependence estimation, and (when `get_cov=1`) the empirical variance matrix `V` used to form the optimal weight matrix. Four base conditions target the mean, variance, and their independence from $s_i$; two additional conditions target industry-level variance when `group_fx=1`. |
+| Called by | `code/matlab_support/gmm_obj.m` line 6 (the body of `gmm_obj.m` itself, even though `gmm_obj.m` has no upstream callers); `code/matlab_support/estimate_lsqnonlin.m` lines 58, 84, 92, 93; `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 58, 84, 92, 93 |
+| Coverage | Documented in detail in Chapter 14 |
+
+: Metadata for `moment_conditions.m` {#tbl-moment-conditions}
+
+
+#### `moment_conditions_w.m` --- Weighted Moment Conditions {#sec-moment-conditions-w}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [g V] = moment_conditions_w(delta,data,get_cov,group_fx,characteristic,W);` |
+| Purpose | Weighted variant of `moment_conditions.m`. Accepts an additional weighting matrix `W` so that the returned moment vector and its covariance are computed under a user-supplied weighting scheme; used by the efficient two-step GMM iteration inside `estimate_lsqnonlin.m`. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` lines 69, 75, 88 (Stage 1 GMM `lsqnonlin` calls); `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 69, 75, 88 |
+
+: Metadata for `moment_conditions_w.m` {#tbl-moment-conditions-w}
+
+
+### Posteriors {#sec-posterior-functions}
+
+#### `get_posteriors.m` --- Posterior Computation {#sec-get-posteriors}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [E_theta E_theta2 lci uci E_sbar_psi lci_sbar_psi uci_sbar_psi Pi_theta Pi_sq_theta Pi_psi Pi_xi Pi_sbar_psi]=get_posteriors(data,supp_xi,g_xi,supp_psi,g_psi,mu,beta,group_fx,simulate,characteristic,R);` |
+| Inputs | 11 arguments: `data`, the $\xi$ support/density pair `(supp_xi, g_xi)`, the $\psi$ support/density pair `(supp_psi, g_psi)`, the precision-dependence parameters `mu` and `beta`, the industry-fixed-effect flag `group_fx`, the `simulate` flag (selects between analytic and simulation-based computation), the `characteristic` label, and the number of simulation draws `R`. |
+| Outputs | 12 values: posterior means `E_theta`, second moments `E_theta2`, lower/upper credible bounds `lci`/`uci`, the analogous objects for the between-industry component $\bar s \cdot \psi$ (`E_sbar_psi`, `lci_sbar_psi`, `uci_sbar_psi`), and five pairwise-ranking matrices: `Pi_theta`, `Pi_sq_theta`, `Pi_psi`, `Pi_xi`, and `Pi_sbar_psi`. The last output `Pi_sbar_psi` --- on the two-level industry-effects branch --- is what gets exported as the `Pi_bar_*.csv` files consumed by the `btwn` grading model in Chapter 21. |
+| Called by | `code/decons.m` lines 24, 48, 64, 94, 100 (Chapter 17); `code/monte_carlos.m` lines 107, 109, 111, 125, 136, 138 (Chapter 28) |
+| Coverage | **Tier 1** --- see Chapter 19 for full annotation |
+
+: Metadata for `get_posteriors.m` {#tbl-get-posteriors}
+
+All intermediate storage in this function is in-memory Matlab state; no temporary-directory environment variable is read.
+
+
+#### `get_g_theta.m` --- Theta Distribution Extraction {#sec-get-g-theta}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [supp_theta g_theta] = get_g_theta(supp_xi,g_xi,supp_psi,g_psi,s,mu,beta,characteristic);` |
+| Purpose | Recovers the marginal support and density of $\theta$ from its $\xi$ (within-firm) and $\psi$ (between-industry) components in the industry-effects model, evaluated at a given precision level `s` and precision-dependence parameters `(mu, beta)`. Convolves the within-firm and between-industry distributions to return the implied $(\text{supp}_\theta, g_\theta)$ pair. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` line 464; `code/matlab_support/delta_method.m` line 68; `code/matlab_support/estimate_lsqnonlin_altsupp.m` line 454 |
+
+: Metadata for `get_g_theta.m` {#tbl-get-g-theta}
+
+
+### Inference {#sec-inference-functions}
+
+#### `delta_method.m` --- Delta Method Standard Errors {#sec-delta-method}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [f] = delta_method(omega,data,Q_xi,supp_xi,Q_psi,supp_psi,mu,beta,group_fx,characteristic);` |
+| Purpose | Returns the scalar functional `f` of the stacked log-spline coefficient vector `omega` whose gradient with respect to `omega` implements the delta-method standard error: $\text{SE} = \sqrt{f'(\omega)' \cdot V \cdot f'(\omega)}$, where $V$ is the sandwich variance from the penalized likelihood. The other arguments supply the $\xi$ and $\psi$ bases, supports, the precision-dependence parameters `(mu, beta)`, the group fixed-effects flag, and the characteristic label. This is the second delta-method use in the archive --- the first is Stata's `nlcom` command in the names analysis. |
+| Called by | `code/matlab_support/estimate_lsqnonlin.m` lines 447, 450, 539; `code/matlab_support/estimate_lsqnonlin_altsupp.m` lines 436, 439 |
+
+: Metadata for `delta_method.m` {#tbl-delta-method}
+
+
+### Utilities {#sec-utility-functions}
+
+#### `mean_xi.m` --- Truncated Mean of Xi Distribution {#sec-mean-xi}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function [E] = mean_xi(alpha_minus,alpha_star,Q,supp);` |
+| Purpose | Computes the conditional mean of $\xi$ over the interval $[\alpha^{-},\alpha^{\ast}]$, given the log-spline basis `Q` and support `supp`. Used by the posterior routines to evaluate group-conditional expectations. |
+| Called by | `code/matlab_support/likelihood.m` lines 27, 37; `code/matlab_support/delta_method.m` lines 27, 37 |
+
+: Metadata for `mean_xi.m` {#tbl-mean-xi}
+
+
+#### `logsumexp.m` --- Numerically Stable Log-Sum-Exp {#sec-logsumexp}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function s = logsumexp(x, dim)` |
+| Purpose | Computes $\log \sum \exp(x_i)$ along dimension `dim` in a numerically stable way by factoring out the maximum: $\text{LSE}(x) = m + \log \sum \exp(x_i - m)$ where $m = \max(x)$. Generic numerical helper ported from Michael Chen's public implementation. |
+| Called by | `code/matlab_support/likelihood.m` lines 43, 49; `code/matlab_support/mean_xi.m` line 9; `code/matlab_support/delta_method.m` lines 42, 48 |
+
+: Metadata for `logsumexp.m` {#tbl-logsumexp}
+
+
+#### `wprctile.m` --- Weighted Percentiles {#sec-wprctile}
+
+| Item | Detail |
+|------|--------|
+| Signature | `function y = wprctile(X,p,varargin)` |
+| Purpose | Returns weighted percentiles of `X` at the probability levels `p`; optional arguments in `varargin` supply the weight vector and interpolation method (six algorithm options are available). Used to compute credible intervals from posterior distributions, where the probability mass on each support point serves as the weight. Generic third-party routine. |
+| Called by | `code/matlab_support/get_posteriors.m` lines 161, 162 (the two-level simulated branch's credible-interval computation) |
+
+: Metadata for `wprctile.m` {#tbl-wprctile}
+
+
+#### `launch.m` --- Orphan Setup Script {#sec-launch}
+
+| Item | Detail |
+|------|--------|
+| File type | **Matlab script, not a function.** Line 1 is a comment banner (`%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%`), and the file has no `function` declaration anywhere. |
+| Header comment | `%%% Chris Walters %%% Dec 2023 %%% This program launches the hierarchical log spline estimator` |
+| Body | Lines 14--27: `clear all; rng(1234); characteristic='race';` followed by `data=csvread(['ests_matlab' characteristic '.csv'])` and three column extractions (`d`, `theta_hat`, `s`). The file ends after the data import on line 27. |
+| Purpose (intent vs. reality) | The header comment ("This program launches the hierarchical log spline estimator") describes the intended role, but the body **does not actually call `estimate_lsqnonlin` or `get_posteriors`** --- those calls would have to be added to make `launch.m` a working entry point. As shipped, the file only sets up a workspace and reads input data; it then ends. |
+| Called by | **Not referenced from anywhere else in the archive** (a repo-wide grep over `code/`, `*.sh`, and Python/Stata code finds zero occurrences of `launch.m` or `launch'`/`launch"` outside the file itself). The file appears to be an archival or development scaffold rather than a live entry point. |
+| Actual deconvolution entry point | `code/decons.m`, invoked by `run_decons.sh:10` via `matlab -nodesktop -nodisplay < code/decons.m`. The Tier 1 functions `estimate_lsqnonlin` and `get_posteriors` are called from `decons.m` (Chapter 17), not from `launch.m`. |
+
+: Metadata for `launch.m` {#tbl-launch}
+
+Because `launch.m` is a script rather than a function, it has no input or output arguments --- it operates entirely on the Matlab base workspace. Treat it as an archival stub: a partial scaffolding of an alternative entry point that was either never finished or was superseded by `decons.m`.
+
+
+## Part B: Execution Pipeline {#sec-execution-pipeline}
+
+The replication archive is organized as an eight-part sequential pipeline, where each part is a shell script (`execute-part1.sh` through `execute-part8.sh`) that calls one or more analysis scripts. Four of the eight parts submit jobs to a SLURM cluster and block until those jobs complete.
+
+
+### Pipeline Overview {#sec-pipeline-overview}
+
+| Part | Script | Scripts Called | Key Outputs | SLURM? |
+|:----:|--------|---------------|-------------|:------:|
+| 1 | `execute-part1.sh` | `generate_estimates_names.do`, `results_names.py`, `plot_densities_names.do`, `analyze_names.do` | Table 1, Figures 1--3, F1--F2 | No |
+| 2 | `execute-part2.sh` | `generate_estimates.do`, `sumstats.do` | Table 2, Figure F3, estimate CSVs | No |
+| 3 | `execute-part3.sh` | `run_decons.sh` ($\to$ `decons.m`), `npmle.R`, `plot_densities.do` | Tables 3--4, Figure F4, Figures 4, 11 | **Yes** |
+| 4 | `execute-part4.sh` | `run_grades.sh` ($\to$ `generate_grades.py`) | Per-$\lambda$ grade files | **Yes** |
+| 5 | `execute-part5.sh` | `combine_grades.py`, `generate_figures.py`, diagnostics | Figures 5--17, F3--F12 | No |
+| 6 | `execute-part6.sh` | `print_results.do`, `rsquared.do` | Tables F5--F6 | No |
+| 7 | `execute-part7.sh` | `run_mcs_decons.sh` ($\to$ `monte_carlos.m`) | MC priors, $\Pi$ matrices | **Yes** |
+| 8 | `execute-part8.sh` | `run_mcs_grades.sh` ($\to$ `monte_carlos_grades.py`), `analyze_mcs.py` | Table E1 | **Yes** |
+
+: Eight-part execution pipeline {#tbl-pipeline}
+
+Parts 1--2 and 5--6 run entirely on the local machine using Stata and Python. Parts 3--4 and 7--8 submit compute-intensive jobs to a SLURM cluster and call `squeue` in a wait loop until the jobs complete before proceeding. The pipeline is designed to be run sequentially --- each part depends on the outputs of prior parts.
+
+
+### Pipeline Details {#sec-pipeline-details}
+
+**Part 1** covers the names experiment end-to-end (Chapters 6--11). It generates the callback rate estimates, runs the names-only deconvolution and grading, and produces all names-related tables and figures.
+
+**Part 2** generates the firm-level discrimination estimates for the main correspondence experiment (Chapter 12) and computes the summary statistics (Chapter 13).
+
+**Part 3** is the main deconvolution step. It submits `decons.m` as a single SLURM job via `run_decons.sh`, waits for completion, then runs the NPMLE validation (Chapter 20) and plots the estimated densities.
+
+**Part 4** submits the grade optimization as a SLURM array job. Each array task (indexed 0--100) optimizes the grade assignment for a different value of $\lambda$, the loss function parameter from Chapter 3.
+
+**Part 5** combines the per-$\lambda$ grade files into the final report cards (Chapters 23--24), generates all main figures, and runs diagnostic checks (Chapter 26).
+
+**Part 6** prints regression results and $R^2$ statistics to supplement tables.
+
+**Parts 7--8** run the Monte Carlo simulations (Chapters 28--29). Part 7 submits 250 deconvolution replications as a SLURM array job; Part 8 submits 250 grading replications and then analyzes the combined results.
+
+
+### SLURM Job Scripts {#sec-slurm-scripts}
+
+Six shell scripts handle cluster job submission. Each configures resource requests (memory, time limits, partition) and either runs a single job or a SLURM array:
+
+| Script | Job Type | Array Range | Target Script |
+|--------|----------|:-----------:|---------------|
+| `run_decons.sh` | Single job | --- | `decons.m` |
+| `run_grades.sh` | Array job | 0--100 | `generate_grades.py` |
+| `run_mcs_decons.sh` | Array job | 1--250 | `monte_carlos.m` |
+| `run_mcs_decons_pbs.sh` | PBS Pro alternative | 1--250 | `monte_carlos.m` |
+| `run_mcs_grades.sh` | Array job | 1--250 | `monte_carlos_grades.py` |
+| `run_mcs_grades_pbs.sh` | PBS Pro alternative | 1--250 | `monte_carlos_grades.py` |
+
+: SLURM and PBS job submission scripts {#tbl-slurm-scripts}
+
+The `_pbs.sh` variants provide PBS Pro equivalents for clusters that use PBS rather than SLURM. They are functionally identical to their SLURM counterparts but use `qsub` syntax and PBS environment variables (`PBS_ARRAY_INDEX` / `PBS_ARRAYID` instead of `SLURM_ARRAY_TASK_ID`).
+
+
+### SLURM/PBS Adaptation {#sec-slurm-adaptation}
+
+The only cluster-environment dependency in the source code is the **array-task index** --- the integer that identifies which replication (or which $\lambda$ value) the current job should handle. A grep across `code/`, `code/matlab_support/`, and `code/drrank/` returns **zero occurrences of `SLURM_TMPDIR`**; any earlier claim that the Matlab support functions read `SLURM_TMPDIR` is a ghost reference and should be ignored. Intermediate files (e.g., the spline-basis CSVs written by `spline_basis.R`) are written into the working directory rather than a cluster-managed scratch path, so no temporary-directory remapping is needed.
+
+The array-task index is read in **four files**, and **all four already provide an explicit `PBS_ARRAYID` fallback in source** --- no edits are required to run the pipeline on a PBS cluster:
+
+| File | Lines | Environment variable | Fallback | Purpose |
+|------|-------|----------------------|----------|---------|
+| `code/matlab_support/spline_basis.R` | 2--4 | `SLURM_ARRAY_TASK_ID` | `PBS_ARRAYID` (explicit) | Selects which `spline_info<it>.csv` to read when building the natural cubic spline basis |
+| `code/matlab_support/estimate_lsqnonlin.m` | 4--7 | `SLURM_ARRAY_TASK_ID` | `PBS_ARRAYID` (explicit) | Indexes the bootstrap replication (the `it` integer used throughout the deconvolution loop) |
+| `code/monte_carlos.m` | 9--12 | `SLURM_ARRAY_TASK_ID` | `PBS_ARRAYID` (explicit) | Monte Carlo deconvolution replication index |
+| `code/monte_carlos_grades.py` | 8--10 | `SLURM_ARRAY_TASK_ID` | `PBS_ARRAYID` (explicit) | Monte Carlo grading replication index |
+
+: Files that read a cluster array-task index {#tbl-slurm-adaptation}
+
+For local execution, set `SLURM_ARRAY_TASK_ID` in the shell before launching the script (e.g., `SLURM_ARRAY_TASK_ID=1 R CMD BATCH --no-save code/matlab_support/spline_basis.R`), or wrap the call in a shell loop that iterates over the desired range. Because every reader already falls through to `PBS_ARRAYID` automatically, the same scripts run unmodified on PBS clusters. Note that `estimate_lsqnonlin.m` itself reads `SLURM_ARRAY_TASK_ID` directly at the top of the file (lines 4--7), in addition to the indirect dependency on `spline_basis.R` through the R subprocess call; `get_posteriors.m` does not read any cluster environment variable directly.
+
+
+## Summary {#sec-infrastructure-summary}
+
+This chapter serves as a lookup reference for the 16 Matlab files (15 utility functions plus the orphan `launch.m` setup script) and the shell scripts that form the computational infrastructure of the replication archive.
+
+The two Tier 1 functions --- `estimate_lsqnonlin.m` (deconvolution engine) and `get_posteriors.m` (posterior computation) --- receive full line-by-line annotation in Chapters 17 and 19. `estimate_lsqnonlin.m` is a two-stage routine: `lsqnonlin` drives the GMM/moment stage and `fminunc` drives the penalized log-spline likelihood stage. `get_posteriors.m` takes 11 inputs and returns 12 outputs, including the `Pi_sbar_psi` matrix that is exported as `Pi_bar_*.csv` on the two-level branch and consumed by Chapter 21's `btwn` grading model. The remaining 13 Matlab functions are compact utilities (moment computation, likelihood evaluation, numerical helpers) that plug into the main pipeline. `launch.m` is *not* a driver: it is a small setup script that clears the workspace, seeds the RNG, sets `characteristic='race'`, and reads `cleaned_data.csv`, but is not referenced from anywhere else in the archive. The actual deconvolution entry point is `code/decons.m`, which `run_decons.sh:10` invokes via `matlab -nodesktop -nodisplay < code/decons.m`.
+
+The shell scripts organize execution into an eight-part pipeline that progresses from data preparation through estimation, grading, and Monte Carlo validation. Four parts require SLURM cluster access for compute-intensive array jobs. The only cluster-environment dependency is the array-task index (`SLURM_ARRAY_TASK_ID`), which is read in **four files** (`spline_basis.R`, `estimate_lsqnonlin.m`, `monte_carlos.m`, `monte_carlos_grades.py`); all four already provide an explicit `PBS_ARRAYID` fallback in source, so the pipeline runs unmodified on PBS clusters. See @tbl-slurm-adaptation.

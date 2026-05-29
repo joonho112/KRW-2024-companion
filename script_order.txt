@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# NB: Required R packages to run npmle scripts
+# "REBayes" and "Rmosek", which requires Mosek to be installed
+
+# Activate python venv if installed (with python 3.11.0)
+source .venv/bin/activate
+
+# Install python packages from requirements.txt (pip list --format=freeze > requirements.txt)
+pip install -r requirements.txt
+source .venv/bin/activate # Activate again to ensure symlinks work
+
+# Load Gurobi
+module load gurobi/9.0.1
+
+
+#### Names analysis
+# Prepare and summarize names data (Table 1)
+stata do code/generate_estimates_names.do
+
+# Execute deconvolutions (do not install drrank from pip to 
+# use source code in repo) and grades for names (Figures 2 and 3)
+ipython code/results_names.py
+
+# Plot densities for name results (Figure 1)
+stata do code/plot_densities_names.do 
+
+# Create appendix Figures (Figure F1, F2)
+stata do code/analyze_names.do
+
+
+
+#### Firms analysis
+# Prepare and summarize firm data (Table 2)
+stata do code/generate_estimates.do
+stata do code/sumstats.do
+
+# Execute deconvolutions (Table 3, F4)
+sbatch run_decons.sh # wait till complete before proceeding
+R CMD BATCH --no-save code/npmle.R logs/npmle.Rout
+
+# Plot resulting distributions (Figure 4, 5)
+stata do code/plot_densities.do
+
+# Compute grades
+sbatch run_grades.sh 	# wait till complete before proceeding
+ipython code/combine_grades.py # combine results
+
+# Generate figures related to grade results (Figure 6-10, 12-17, F7-F12)
+ipython code/generate_figures.py
+
+# Genereate dependence diagnostics (Figure F3, F4)
+stata do code/dependence_diagnostics.do
+
+# Decision frontier figures (Figure F5, F6)
+stata do code/decision_frontiers.do
+
+# Print final grade results (Tables F5, F6)
+stata do code/print_results.do
+
+# Reprot R2 calculations
+stata do code/rsquared.do
+
+# Monte Carlo evaluations
+sbatch run_mcs_decons.sh # Deconvolutions
+sbatch run_mcs_grades.sh  # Grades
+
+# Synthesize MC results (Table E1)
+ipython code/analyze_mcs.py

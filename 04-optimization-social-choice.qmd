@@ -1,0 +1,406 @@
+---
+title: "Optimization, Transitivity, and Social Choice"
+---
+
+## Overview {#sec-optimization}
+
+This chapter develops the optimization formulation that converts posterior beliefs into ordinal grades. Chapter 3 defined the Bayes risk objective; here we address the combinatorial problem of finding the grade assignment $\mathbf{d}^*$ that minimizes it. The core difficulty is **transitivity**: pairwise optimal decisions can conflict, and a globally consistent grading must resolve those conflicts.
+
+The material corresponds to Sections 3.5--3.6 and Appendix A of @KRW2024. We cover the pairwise indicators and their transitivity constraints (the paper's Equations 5--6), the integer linear programming formulation solved by Gurobi, the connection to Kemeny distances and Condorcet voting from social choice theory, and the extension to weighted loss functions.
+
+**Scripts documented.** The central script is `drrank.py`, specifically the `report_cards()` function, which constructs and solves the mixed-integer program using Gurobi. The loss functions `dp()` and `tau()` from `drrank_loss.py` (covered in Chapter 3) provide the objective.
+
+**How it fits.** The deconvolution machinery of Chapters 16--20 produces the posterior pairwise probabilities $\pi_{ij}$. Those probabilities enter the objective function defined in Chapter 3. This chapter describes how the optimizer finds the grade assignment that minimizes that objective subject to consistency constraints. The resulting grades appear in the report card tables of Chapters 23--24.
+
+
+## Transitivity Constraints {#sec-transitivity}
+
+### Pairwise indicators
+
+The grade assignment problem operates on pairwise indicators derived from the grades $\mathbf{d} = (d_1, \ldots, d_n)$. For each pair of firms $(i, j)$, define:
+
+- $d_{ij} = \mathbf{1}\{d_i > d_j\}$: firm $i$ is ranked strictly worse than firm $j$ (receives a higher grade, indicating more discrimination).
+- $e_{ij} = \mathbf{1}\{d_i = d_j\}$: firms $i$ and $j$ are tied (receive the same grade).
+
+These indicators are not free: they must be **logically consistent** and **transitive**. Logical consistency requires that for every pair $(i, j)$, exactly one of the three possibilities holds:
+
+$$
+e_{ij} + d_{ij} + d_{ji} = 1
+$$ {#eq-logical-consistency}
+
+That is, either $i$ is ranked above $j$, $j$ is ranked above $i$, or they are tied. There is no fourth option.
+
+### Transitivity constraints (Equation 6)
+
+Transitivity requires that the pairwise comparisons are mutually consistent across all triples. For any three firms $(i, j, k)$, the strict ordering indicators must satisfy:
+
+$$
+d_{ij} + d_{jk} \leq 1 + d_{ik}
+$$ {#eq-transitivity}
+
+This says: if $i$ is ranked worse than $j$ ($d_{ij} = 1$) and $j$ is ranked worse than $k$ ($d_{jk} = 1$), then $i$ must also be ranked worse than $k$ ($d_{ik} = 1$). Analogous constraints apply to the other orderings and to the tie indicators:
+
+$$
+d_{ik} + (1 - d_{jk}) \leq 1 + d_{ij}
+$$
+
+$$
+e_{ij} + e_{jk} \leq 1 + e_{ik}
+$$
+
+The last constraint ensures that ties are transitive: if $i$ is tied with $j$ and $j$ is tied with $k$, then $i$ must be tied with $k$.
+
+::: {.callout-note}
+### Why transitivity is non-trivial
+Without transitivity constraints, the pairwise optimal rule from Chapter 3---rank $i$ above $j$ whenever $\pi_{ij} > 1/(1+\lambda)$---can produce cycles. Firm $A$ might be confidently above $C$, but $A$ vs. $B$ and $B$ vs. $C$ might each fall below the threshold, producing a tie for both pairs while simultaneously requiring $A > C$. The transitivity constraints force a globally consistent resolution of such conflicts. Section @sec-three-firm-example below gives an explicit example.
+:::
+
+### LP reformulation (Equation 5)
+
+Using the pairwise indicators, the Bayes risk minimization becomes a linear program over the binary variables $\{d_{ij}, e_{ij}\}$. The objective (Equation 5 in the paper) is:
+
+$$
+\min_{\{d_{ij}, e_{ij}\}} \sum_{i=2}^{n}\sum_{j=1}^{i-1}\left[\pi_{ji}d_{ij} + \pi_{ij}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ji}(1 - e_{ij} - d_{ij}) - \lambda\pi_{ij}d_{ij}\right]
+$$ {#eq-LP-objective}
+
+subject to the transitivity constraints (@eq-transitivity) and the logical consistency constraint (@eq-logical-consistency) for every pair and triple. Each term in the summation accounts for the expected cost of the pairwise decision between firms $i$ and $j$: the first two terms capture discordance losses and the last two capture the concordance reward scaled by $\lambda$.
+
+### Grade reconstruction
+
+Once the optimal pairwise indicators $\{d_{ij}^*, e_{ij}^*\}$ are found, the paper recovers the ordinal grade for each firm $i$ via
+
+$$
+d_i^* = 1 + \sum_{j \in [n]} d_{ji}^*
+$$ {#eq-grade-reconstruction}
+
+This is the **paper's ordinal notation**. We treat it carefully and quarantine it from the code-level discussion below: the replication code uses a different index order (it computes $\sum_j D_{ij}$, not $\sum_j D_{ji}$), and the two sums are not equal in general because $D_{ij}$ and $D_{ji}$ are independent binary variables in the Gurobi model. The next callout is the canonical reference for resolving this distinction.
+
+### Notation vs. exported CSV labels {#sec-notation-vs-csv}
+
+::: {.callout-important}
+Three distinct objects circulate under the umbrella term "grade." They are related but not identical, and conflating them produces sign errors that propagate downstream. **This callout is the single source of truth for grade direction in the companion**; later chapters cross-reference it via `@sec-notation-vs-csv` rather than re-deriving the mapping.
+
+#### Object 1 — Paper ordinal notation
+
+The paper writes the integer grade as @eq-grade-reconstruction above. Under the paper's convention $d_{ji}^* \in \{0,1\}$ is an indicator that the optimal partial order ranks $j$ strictly above $i$, so $d_i^* = 1$ corresponds to the *top* of the partial order. We use this notation **only when explicitly attributing a quantity to KRW (2024)**, and never mix it with the code-level expressions below.
+
+#### Object 2 — Archive `D_ij` win counts
+
+The replication code (`drrank.py:182-186`) materializes the Gurobi solution as a DataFrame indexed by tuples `(i,j)` with column `D_ij`, then computes
+
+```python
+df['obs_idx']  = df.i_j.apply(lambda x: x[0])      # FIRST tuple element = i
+df_groups      = df.groupby('obs_idx').D_ij.sum()  # sum over j with i fixed
+```
+
+Because `obs_idx` is the **first** element of the tuple $(i,j)$, the `groupby(...).D_ij.sum()` step computes
+
+$$
+S_i \;=\; \sum_{j} D_{ij},
+$$ {#eq-code-sum}
+
+i.e. it sums the **second** index $j$ while holding the **first** index $i$ fixed. Crucially, this is **not** $\sum_j D_{ji}$. The two sums are distinct because $D_{ij}$ and $D_{ji}$ are **independent** Gurobi binary variables, tied together only by the logical-consistency constraint $D_{ij} + D_{ji} + E_{ij} = 1$ (where $E_{ij}$ is the tie indicator). When chapters elsewhere in this book write $\sum_j D_{ij}$, they refer to the code's actual computation; when they write $\sum_j d_{ji}^*$ (with a star and lowercase $d$), they refer to the paper's @eq-grade-reconstruction.
+
+The constraint `Dij[(i,j)] == 1 ⟹ grades[i] > grades[j]` means $D_{ij} = 1$ encodes "the integer Gurobi grade of $i$ is strictly larger than that of $j$." Combined with the loss function $(1-\lambda)\,\mathrm{dp} - \lambda\,\tau$ on the pairwise posterior $P_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$, the optimizer is rewarded for setting $D_{ij} = 1$ when $P_{ij}$ is large. Therefore:
+
+> **Larger `grades[i]` in the integer Gurobi scale corresponds to larger $\theta_i$.**
+
+For firms, $\theta_i$ is discrimination intensity (large = more discriminatory). For names, $\theta_i$ is the posterior contact rate (large = higher callback probability for that name).
+
+Equivalently, $S_i$ counts the number of firms (or names) $j$ for which $i$ has a strictly larger $\theta$. Most-extreme units have the **largest** $S_i$.
+
+#### Object 3 — Exported dense ranks `grades_lamb*`
+
+The final line of the extraction block applies
+
+```python
+df_groups['groups'] = df_groups.D_ij.rank(method='dense', ascending=False).astype(int)
+```
+
+so the unit with the **largest** $S_i$ receives the **smallest** exported label, namely grade $\mathbf{1}$. Exported grade $1$ therefore labels the most-extreme unit in whichever direction the application's underlying $\theta$ points.
+
+#### Domain interpretation
+
+| Application | $\theta_i$ direction | Exported grade $1$ means | Empirical check ($\lambda = 0.25$) |
+|---|---|---|---|
+| **Firms (race)** | larger $\theta_i$ = more discriminatory | **worst** firms | Grade 1: 2 firms, Grade 2: 81, Grade 3: 14 (best) |
+| **Names** | larger $\theta_i$ = higher posterior contact rate | **best-treated** names | Grade 1: 53 names (35 W + 18 B), posterior $p = 0.244$ (probability scale) or $\theta = 0.516$ (arcsine scale); Grade 2: 23 names (3 W + 20 B), posterior $p = 0.231$ or $\theta = 0.501$ |
+
+The two domains assign **opposite welfare meaning** to the same numeric label `1`: for firms it is the worst outcome for workers (most discrimination), and for names it is the best outcome for the bearer (highest callback rate). The optimization machinery is identical; only the welfare interpretation of $\theta$ flips. See `@tbl-grades-race` in @sec-demographics (Chapter 9) for the full names cross-tab and posterior values.
+
+#### Style rules for the rest of the book
+
+When discussing grade direction in any later chapter or appendix:
+
+- Say "**more discriminatory**" or "**higher posterior contact rate**" or "ranks higher in the integer `grades[i]` scale." **Avoid** "beats", "wins against", or "dominates," which are ambiguous about direction.
+- When citing the code-level sum, write $\sum_j D_{ij}$, **never** $\sum_j D_{ji}$. The replication code computes the former.
+- When citing @eq-grade-reconstruction, attribute it explicitly to KRW (2024) and do **not** mix it with code-level $D_{ij}$ expressions in the same line.
+- Cross-reference this callout with `@sec-notation-vs-csv` instead of restating the definition.
+
+**Policy**. This callout is canonical. Any future change to grade-direction notation must be made here first and propagated outward via `@sec-notation-vs-csv` references; chapter-local redefinitions are not permitted.
+:::
+
+
+## Gurobi Implementation {#sec-gurobi}
+
+### Decision variables
+
+The `report_cards()` function in `drrank.py` implements the optimization using Gurobi. The decision variables are defined at lines 97--100:
+
+```python
+# Control variables (lines 97-100)
+Dij = model.addVars(i_j, vtype=GRB.BINARY, name="Dij")
+grades = model.addVars(list(range(1, n_firms)),
+        lb=1, ub=n_firms-1,
+        vtype=GRB.INTEGER, name="grades")
+```
+
+Two sets of variables are created:
+
+- **`Dij`**: Binary variables indexed by all pairs $(i, j)$. `Dij[(i,j)] = 1` means firm $i$ is ranked strictly worse than firm $j$ (i.e., $d_i > d_j$).
+- **`grades`**: Integer variables, one per firm, with bounds $[1, n-1]$. These represent the ordinal grades directly.
+
+### Indicator constraints instead of explicit transitivity
+
+A key implementation insight is that the code does **not** write out the $O(n^3)$ explicit transitivity constraints from @eq-transitivity. Instead, it uses Gurobi's **indicator constraints** (lines 106--109):
+
+```python
+# Indicator constraints (lines 104-109)
+for i in range(1, n_firms):
+    for j in range(1, n_firms):
+        model.addConstr(
+            (Dij[(i,j)] == 1) >> (grades[i] - grades[j] >= 1))
+        model.addConstr(
+            (Dij[(i,j)] == 0) >> (grades[j] - grades[i] >= 0))
+```
+
+The `>>` operator in Gurobi is the indicator constraint syntax. The two constraints say:
+
+- If `Dij[(i,j)] == 1` (firm $i$ ranked worse than firm $j$), then `grades[i] >= grades[j] + 1`. The integer grade of $i$ must be strictly higher.
+- If `Dij[(i,j)] == 0` (firm $i$ is *not* ranked strictly worse than $j$), then `grades[j] >= grades[i]`. Firm $j$'s grade is at least as high as $i$'s, meaning either they are tied or $j$ is ranked worse.
+
+::: {.callout-important}
+### Equivalence of the two formulations
+The indicator-constraint formulation is **equivalent** to the explicit transitivity formulation in the paper but more computationally efficient. Transitivity is automatically enforced because the `grades` variables are integers: if `grades[i] >= grades[j] + 1` and `grades[j] >= grades[k] + 1`, then necessarily `grades[i] >= grades[k] + 2 >= grades[k] + 1`, so the corresponding transitivity constraint holds. The tie indicator $e_{ij}$ is implicitly defined by $e_{ij} = 1 - d_{ij} - d_{ji}$, which holds whenever `grades[i] == grades[j]`. This reformulation replaces $O(n^3)$ explicit transitivity constraints with $O(n^2)$ indicator constraints plus $n$ integer variables.
+:::
+
+### Objective function
+
+The objective is assembled from the `dp()` and `tau()` functions defined in `drrank_loss.py`:
+
+```python
+# Objective (lines 113-119)
+loss_condorcet = -tau(i_j, Pij, Dij)
+if lamb is not None:
+    loss = (1-lamb)*dp(i_j, Pij, Dij) - lamb*tau(i_j, Pij, Dij)
+elif DR is not None:
+    loss = loss_condorcet
+```
+
+When $\lambda$ is supplied, the code directly minimizes the Bayes risk $(1-\lambda) \cdot DP - \lambda \cdot \tau$, matching @eq-bayes-risk from Chapter 3. When a target discordance rate `DR` is supplied instead, the code minimizes $-\tau$ (the Condorcet objective) subject to a constraint that $DP \leq DR \cdot n_{\text{pairs}}$.
+
+The Condorcet loss `loss_condorcet` is always computed because it serves double duty: as the warmstart objective and, optionally, as the Condorcet ranking that is reported alongside the $\lambda$-optimal grades.
+
+### Warmstart strategy
+
+Solving a mixed-integer program (MIP) from scratch can be slow, especially for large $n$. The code employs a **warmstart** strategy to provide good initial solutions:
+
+```python
+# Warmstart (lines 122-134)
+if warmstart is not False:
+    # Step 1: solve at lambda=1 (Condorcet solution)
+    model.setObjective(loss_condorcet, GRB.MINIMIZE)
+    model.update()
+    model.optimize()
+    D_ij_hat_cond = model.getAttr('x', Dij)
+
+    if warmstart is not True:
+        # Step 2 (optional): solve at intermediate lambda
+        loss_tmp = (1-warmstart)*dp(i_j, Pij, Dij) \
+                   - warmstart*tau(i_j, Pij, Dij)
+        model.setObjective(loss_tmp, GRB.MINIMIZE)
+        model.update()
+        model.optimize()
+```
+
+The warmstart proceeds in stages:
+
+1. **Solve at $\lambda = 1$** (the Condorcet solution). This maximizes expected Kendall's $\tau$ without any discordance penalty, and is typically the cheapest sub-problem to solve (see callout below). The resulting assignment provides an initial feasible point for the next step.
+2. **Optionally solve at an intermediate $\lambda$**. If `warmstart` is set to a float (e.g., 0.5) rather than `True`, the code solves at that intermediate value, further refining the initial point.
+3. **Solve at the target $\lambda$**. The final optimization uses the solution from the previous stage as a warmstart. Gurobi retains the incumbent solution and branching information from earlier solves, significantly reducing solve time.
+
+::: {.callout-note}
+### Why warmstart helps
+The Condorcet solution ($\lambda = 1$) is the finest grade assignment the optimizer returns --- usually close to a complete ordering, though transitivity constraints can leave some firms tied even at this endpoint. As $\lambda$ decreases, the optimal grading collapses further distinctions into ties. Starting from the $\lambda = 1$ solution gives the solver a high-quality feasible point from which to search for the optimal coarsening. Without warmstart, the solver must discover both the ranking and the coarsening simultaneously.
+:::
+
+### Grade extraction
+
+After optimization, grades are reconstructed from the pairwise indicators following @eq-grade-reconstruction:
+
+```python
+# Grade extraction (lines 183-186)
+df['obs_idx'] = df.i_j.apply(lambda x: x[0])
+df_groups = df.groupby('obs_idx').D_ij.sum().to_frame().reset_index()
+df_groups['groups'] = df_groups.D_ij.rank(
+        method='dense', ascending=False).astype(int)
+```
+
+For each firm $i$, the code sums $\sum_j D_{ij}$ — the number of firms $j$ for which the integer Gurobi grade `grades[i]` is strictly larger than `grades[j]`, equivalently the number of firms that $i$ is more discriminatory than. The `rank(method='dense', ascending=False)` step then assigns the smallest exported label (grade $1$) to the firm with the **largest** $S_i$, i.e. the most discriminatory firm. See the canonical notation callout in @sec-notation-vs-csv for the full mapping between paper notation, code-level $D_{ij}$, and exported `grades_lamb*` labels, and for the domain-specific interpretation in firms versus names data.
+
+
+## Kemeny Distance and Condorcet Voting {#sec-kemeny}
+
+### Kemeny distance
+
+The Kemeny distance between two rankings measures how many pairwise comparisons they disagree on. For a true parameter ordering $\boldsymbol{\theta}$ and a grade assignment $\mathbf{d}$, the Kemeny distance is:
+
+$$
+K(\boldsymbol{\theta}, \mathbf{d}) = \sum_{i > j} \mathbf{1}\{\text{$\boldsymbol{\theta}$ and $\mathbf{d}$ disagree on the ordering of $i, j$}\}
+$$ {#eq-kemeny-distance}
+
+This counts the number of discordant pairs---pairs where the grades say $i$ is ranked above $j$ but the true parameters say otherwise, or vice versa.
+
+### Connection to the Bayes risk at $\lambda = 1$
+
+When $\lambda = 1$, the Bayes risk from @eq-bayes-risk reduces to $-\bar{\tau}(\mathbf{d})$, the negative expected Kendall's tau. Minimizing this is equivalent to minimizing the **expected Kemeny distance** between the grades and the true ranking:
+
+$$
+\mathbf{d}^*(1) = \arg\min_{\mathbf{d}} \; \mathbb{E}[K(\boldsymbol{\theta}, \mathbf{d}) \mid \text{data}]
+$$ {#eq-kemeny-minimizer}
+
+This is precisely the **Kemeny rule** from social choice theory [@Kemeny1959]. Given a "profile" of pairwise comparisons (here, the posterior probabilities $\pi_{ij}$), the Kemeny rule selects the ranking that minimizes the total number of disagreements. The problem is known to be NP-hard in general, which is why the integer programming formulation and Gurobi solver are essential.
+
+### Condorcet voting
+
+The connection runs deeper. @YoungLevenglick1978 proved that the Kemeny rule is the unique ranking rule satisfying several desirable axioms, including the **Condorcet criterion**: if one candidate (firm) beats every other candidate in pairwise majority voting, it should be ranked first. In the report card context, if $\pi_{ij} > 0.5$ for all $j \neq i$, then firm $i$ should receive the highest (worst) grade.
+
+When $\lambda = 1$, the @KRW2024 optimization is therefore equivalent to finding the Condorcet-consistent ranking, which is why the code calls this solution the "Condorcet solution" and stores it in the `condorcet_rank` column.
+
+::: {.callout-note}
+### Condorcet vs. Borda
+An alternative aggregation rule is **Borda voting**, where each candidate's score is its average rank across all pairwise comparisons. In the report card context, the Borda score of firm $i$ would be the posterior mean rank $\sum_j \pi_{ij}$. Borda voting is simpler to compute (no integer program needed) but does not satisfy the Condorcet criterion. @Young1995 provides an accessible overview of these voting rules and their axiomatic foundations. The Kemeny/Condorcet approach used by @KRW2024 has stronger theoretical properties but requires solving an NP-hard optimization.
+:::
+
+
+## Example: Three Firms with Normal Posteriors {#sec-three-firm-example}
+
+This worked example corresponds to Example 1 ("Three Firms," independent normal beliefs) in @KRW2024: it shows how thresholding the pairwise probabilities at $\lambda < 1$ can yield an intransitive, Condorcet-style cycle that the integer program must resolve.
+
+### Setup
+
+Consider three firms with latent discrimination parameters $\theta_i \sim N(\omega_i, 1)$, independently distributed. The posterior pairwise probabilities take a simple closed form:
+
+$$
+\pi_{ij} = \Phi\left(\frac{\omega_i - \omega_j}{\sqrt{2}}\right)
+$$ {#eq-normal-pairwise}
+
+where $\Phi$ is the standard normal CDF. This follows because $\theta_i - \theta_j \sim N(\omega_i - \omega_j, 2)$ under the posterior, and $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data}) = \Pr(\theta_i - \theta_j > 0 \mid \text{data})$.
+
+### A Condorcet-like cycle in indifferences
+
+Fix $\lambda = 1/4$, so the threshold for separating two firms is $1/(1 + 1/4) = 0.8$. Fix the extreme firms at $(\omega_1, \omega_3) = (2, 0)$. Then:
+
+$$
+\pi_{13} = \Phi\left(\frac{2}{\sqrt{2}}\right) = \Phi(\sqrt{2}) \approx 0.921 > 0.8
+$$
+
+The pairwise rule says firm 1 should be ranked strictly above firm 3. Now consider the middle firm with $\omega_2 \in (0.81, 1.19)$. In this range:
+
+$$
+\pi_{12} = \Phi\left(\frac{2 - \omega_2}{\sqrt{2}}\right) < 0.8, \qquad \pi_{23} = \Phi\left(\frac{\omega_2 - 0}{\sqrt{2}}\right) < 0.8
+$$
+
+The pairwise rule says: tie firms 1 and 2, and tie firms 2 and 3. But we also have $d_1 > d_3$. This produces a **contradiction**: if $d_1 = d_2$ and $d_2 = d_3$, then by transitivity $d_1 = d_3$, contradicting $d_1 > d_3$.
+
+::: {.callout-important}
+### The transitivity constraints bind
+This example illustrates the fundamental problem that the optimization must solve. The unconstrained pairwise optimal decisions are **intransitive**: the tie relation is not transitive. The LP formulation resolves this by finding the globally optimal assignment that satisfies all transitivity constraints simultaneously. The solution must either separate firms 1 and 2, separate firms 2 and 3, or (less likely) pool firms 1 and 3---whichever deviation from the pairwise optimum incurs the smallest increase in Bayes risk.
+
+This is directly analogous to a **Condorcet cycle** in voting theory, where majority preferences are intransitive. The difference is that here the cycle arises in the indifference relation rather than the strict preference relation. The Kemeny-distance minimization framework resolves these cycles in a principled way.
+:::
+
+
+## Propositions 1--3: Axiomatic Properties {#sec-propositions}
+
+Section III of @KRW2024 states three propositions that characterize the optimal grading, with the proofs given in the paper's **Online Appendix B**. (Online Appendix A is a separate object --- the extended family of power-weighted loss functions, discussed in @sec-weighted-loss.) These results connect the optimization to axiomatic social choice theory by showing that the $\lambda$-optimal grades satisfy natural analogs of classical voting criteria. We state each proposition without proof.
+
+### Proposition 1: $\lambda$-Condorcet Criterion
+
+::: {.callout-tip}
+### Proposition 1 ($\lambda$-Condorcet Criterion)
+If $\pi_{ij} > \frac{1}{1+\lambda}$ for all $j \neq i$, then firm $i$ receives a strictly higher grade than every other firm: $d_i^* > d_j^*$ for all $j \neq i$.
+:::
+
+This is the analog of the classical Condorcet criterion adapted to the grading context. If firm $i$ beats every other firm with posterior probability exceeding the $\lambda$-threshold, then $i$ must be separated from all others. At $\lambda = 1$, the threshold is 0.5, recovering the standard Condorcet winner. At the paper's baseline $\lambda = 0.25$, the threshold is 0.800, so a firm must beat every other firm with at least 80% posterior confidence to guarantee separation.
+
+The paper's statement of Proposition 1 carries two further parts that the callout above abbreviates. First, a **second-place analogue**: if a firm $k$ in turn dominates all firms other than $i$ at the $\lambda$-threshold, then $d_i^* > d_k^* > d_j^*$ for the remaining $j$ --- the criterion extends to the runner-up. Second, by the symmetry of objective (5) under sign reversal of the ranked estimand, a **Condorcet *loser*** --- a firm $i$ with $\pi_{ji} > (1+\lambda)^{-1}$ for all $j \neq i$ --- must receive the *lowest* grade. The same symmetry underlies the loser-set version of Proposition 2.
+
+### Proposition 2: $\lambda$-Smith Criterion
+
+::: {.callout-tip}
+### Proposition 2 ($\lambda$-Smith Criterion)
+Let $S \subseteq \{1, \ldots, n\}$ be a set of firms such that $\pi_{ij} > \frac{1}{1+\lambda}$ for all $i \in S$ and $j \notin S$. Then the top-graded firms are contained in $S$: every firm receiving the highest grade belongs to $S$.
+:::
+
+The Smith criterion generalizes the Condorcet criterion from a single winner to a set. If there is a group of firms $S$ that collectively dominates all outsiders at the $\lambda$-threshold, then the best grades must go to firms in $S$. This ensures that the grading respects dominant coalitions, not just dominant individuals.
+
+### Proposition 3: Unordered $\lambda$-Smith Candidates
+
+::: {.callout-tip}
+### Proposition 3 (Unordered $\lambda$-Smith Candidates)
+Under the conditions of Proposition 2, if additionally $\pi_{ij} < \frac{1}{1+\lambda}$ for all $i, j \in S$, then all firms in $S$ receive the same grade.
+:::
+
+This complements Proposition 2: if the dominant set $S$ also has the property that no firm within $S$ dominates any other at the $\lambda$-threshold, then all firms in $S$ should be tied. The dominant set collectively beats the outsiders, but the evidence is insufficient to distinguish among its members. This is precisely what conservative grading should do---separate groups when the evidence is strong, pool within groups when it is not.
+
+::: {.callout-note}
+### The three propositions together
+Propositions 1--3 provide a hierarchical characterization. Proposition 1 handles the strongest case (a single dominant firm). Proposition 2 handles the intermediate case (a dominant set). Proposition 3 handles the internal structure of the dominant set. Together, they show that the $\lambda$-optimal grading inherits the axiomatic structure of well-studied voting rules, adapted to the report card setting where ties are a central feature of the solution rather than an edge case.
+:::
+
+
+## Weighted Loss Extension {#sec-weighted-loss}
+
+### Square-weighted loss (Equation 12)
+
+Section 3.6 of @KRW2024 extends the baseline framework by allowing the loss to depend on the **magnitude** of the discrimination differences, not just their sign. The square-weighted compound loss is:
+
+$$
+L^2(\mathbf{d}, \boldsymbol{\theta}; \lambda) = \binom{n}{2}^{-1}\sum_{i>j}|\theta_i - \theta_j|^2\left[\mathbf{1}\{\text{discordant}\} - \lambda \cdot \mathbf{1}\{\text{concordant}\}\right]
+$$ {#eq-square-weighted}
+
+Compared with the binary loss in @eq-compound-loss, each pairwise term is now weighted by $|\theta_i - \theta_j|^2$. Misranking two firms that are far apart in true discrimination is more costly than misranking two firms that are close together. This is intuitively appealing: confusing a highly discriminatory firm with a nearly non-discriminatory one is a worse error than confusing two firms with similar discrimination levels.
+
+### Connection to the code
+
+The weighting enters through the `compute_pis()` method in `drrank_distribution.py`, which accepts a `power` parameter:
+
+- **`power=0`** (default): Computes binary pairwise probabilities $\pi_{ij} = \Pr(\theta_i > \theta_j \mid \text{data})$. This is the baseline used throughout the paper.
+- **`power=2`**: Computes weighted pairwise quantities $\mathbb{E}[\max(\theta_i - \theta_j, 0)^2 \mid \text{data}]$. These serve as the $\pi_{ij}$ inputs when using the square-weighted loss.
+
+The optimization code itself is unchanged---only the inputs differ. The same `report_cards()` function solves the same ILP structure; the weighting is entirely absorbed into the $\pi_{ij}$ matrix.
+
+::: {.callout-note}
+### Where the results appear
+The paper's baseline results use `power=0` (binary loss). The weighted-loss extension appears in Online Appendix A, and the square-weighted case ($\text{power}=2$) is discussed in Chapter 25 of this companion. The binary and square-weighted results are qualitatively similar for the discrimination application, which is why the paper foregrounds the simpler binary version.
+:::
+
+### Transitivity under weighted loss
+
+A natural concern is whether the optimal grading under weighted loss still satisfies transitivity. It does, but the guarantee comes from the optimization itself rather than from any special property of the weights: the indicator-constraint formulation in @sec-gurobi imposes transitivity directly, so the power-weighted $\pi_{ij}$ values enter exactly the same constraint structure and the optimal grades remain transitive regardless of the weighting. The broader question of which loss functions yield well-behaved ranking procedures is treated in the decision-theoretic ranking literature [@Sobel1990].
+
+
+## Summary {#sec-optimization-summary}
+
+The grade assignment problem is a **mixed-integer program** solved by Gurobi. The key elements are:
+
+1. **Transitivity constraints.** The pairwise optimal decisions from Chapter 3 can produce intransitive cycles, especially in the tie relation. The optimization enforces global consistency through indicator constraints that link binary pairwise variables to integer grade variables. This is equivalent to the explicit transitivity constraints in the paper but computationally more efficient, replacing $O(n^3)$ constraints with $O(n^2)$ indicator constraints plus $n$ integer variables.
+
+2. **Social choice connections.** At $\lambda = 1$, the optimization is equivalent to minimizing the expected Kemeny distance---the Condorcet voting rule characterized by @YoungLevenglick1978. At general $\lambda$, the $\lambda$-threshold analogs of the Condorcet criterion (Proposition 1), the Smith criterion (Proposition 2), and the pooling of unordered Smith candidates (Proposition 3) provide axiomatic foundations for the grading.
+
+3. **Warmstart strategy.** The code solves the easier $\lambda = 1$ problem first, then uses that solution as a starting point for the target $\lambda$. This multi-stage warmstart significantly accelerates convergence for the more constrained problems.
+
+4. **Weighted loss extension.** The square-weighted loss (@eq-square-weighted) penalizes misrankings in proportion to the squared distance between true discrimination parameters. The implementation requires only a change in the $\pi_{ij}$ inputs (`compute_pis(power=2)`); the optimization machinery is identical.
+
+With the optimization framework in place, the next chapter describes the `drrank` package architecture and the end-to-end pipeline from raw data to report cards.

@@ -1,0 +1,425 @@
+---
+title: "Replication Package Overview"
+---
+
+This chapter is the reference map for the entire replication archive of @KRW2024. It catalogs every script, dataset, and intermediate artifact; describes the 8-part execution pipeline; documents software requirements at three tiers; and flags the differences between the two versions of the `drrank` package that coexist in the archive. Readers working through any later chapter should be able to return here to locate a file, trace a dependency, or identify the pipeline stage that produced a given output.
+
+## Complete Script Inventory {#sec-script-inventory}
+
+The replication archive contains 53 scripts in five languages plus a 5-module Python package. Each script is assigned an **annotation tier** reflecting its treatment in this companion:
+
+- **Tier 1 (Deep):** Line-by-line annotation with equation-to-code mappings.
+- **Tier 2 (Summary):** Block-level commentary on logic and data flow.
+- **Tier 3 (Brief):** Purpose, inputs, outputs, and cross-references only.
+
+### Stata (11 scripts)
+
+| # | File | Purpose | Paper Link | Tier |
+|:-:|:-----|:--------|:-----------|:----:|
+| 1 | `setup.do` | Installs required Stata packages (`estout`, `distinct`, `egenmore`) | --- | 3 |
+| 2 | `generate_estimates_names.do` | Constructs name-level callback estimates and Table 1 inputs | Table 1, S4 | 1 |
+| 3 | `generate_estimates.do` | Constructs firm-level race/gender contact-rate estimates and Matlab-ready CSVs | S5.1 | 1 |
+| 4 | `sumstats.do` | Produces summary statistics | Table 2 | 2 |
+| 5 | `plot_densities_names.do` | Plots estimated prior densities for names | Fig 1 | 2 |
+| 6 | `plot_densities.do` | Plots estimated prior densities for firms | Figs 4, 11 | 2 |
+| 7 | `analyze_names.do` | Analyzes grade results for names | Figs F1--F2 | 2 |
+| 8 | `dependence_diagnostics.do` | Examines dependence between firm contact penalties and standard errors | Figs F3--F4 | 2 |
+| 9 | `decision_frontiers.do` | Plots grade assignment as function of estimates and SEs | Figs F5--F6 | 2 |
+| 10 | `print_results.do` | Summarizes all grading results | Tables F5--F6 | 2 |
+| 11 | `rsquared.do` | Computes $R^2$ of assigned grades | S6, Online Appendix C.2 | 2 |
+
+: Stata scripts in `code/`. {#tbl-stata-scripts}
+
+### Python (7 scripts)
+
+| # | File | Purpose | Paper Link | Tier |
+|:-:|:-----|:--------|:-----------|:----:|
+| 1 | `results_names.py` | Runs deconvolution and grading for names; produces Figs 2--3 | S4 | 1 |
+| 2 | `generate_grades.py` | Computes firm-level grades for each $\lambda$ value (SLURM array job) | S3, S6 | 1 |
+| 3 | `combine_grades.py` | Combines grade results across $\lambda$ values into single files | S6 | 2 |
+| 4 | `generate_figures.py` | Generates report-card figures from prior estimates and grades | S5.4, S6 | 1 |
+| 5 | `monte_carlos_grades.py` | Computes grades for each Monte Carlo trial (SLURM array job) | App E | 2 |
+| 6 | `analyze_mcs.py` | Analyzes Monte Carlo performance; produces Table E1 | App E | 2 |
+| 7 | `scrap.py` | Scratch/development file (not part of main pipeline) | --- | 3 |
+
+: Python scripts in `code/`. {#tbl-python-scripts}
+
+### Matlab (18 files: 2 main + 16 support)
+
+| # | File | Purpose | Paper Link | Tier |
+|:-:|:-----|:--------|:-----------|:----:|
+| 1 | `decons.m` | Estimates log-spline deconvolution priors and posteriors for firms | S5.2--5.3 | 1 |
+| 2 | `monte_carlos.m` | Runs deconvolution for each MC trial (SLURM array job) | App E | 2 |
+
+: Main Matlab scripts in `code/`. {#tbl-matlab-main}
+
+The `code/matlab_support/` directory contains 16 support functions:
+
+| # | File | Purpose | Tier |
+|:-:|:-----|:--------|:----:|
+| 1 | `estimate_lsqnonlin.m` | Nonlinear least-squares estimation of spline coefficients | 1 |
+| 2 | `get_posteriors.m` | Computes posterior means, variances, and credible intervals | 1 |
+| 3 | `launch.m` | Orphan setup script (clears workspace, seeds RNG, sets `characteristic='race'`, reads `cleaned_data.csv`); not referenced from elsewhere in the archive. The actual deconvolution entry point is `code/decons.m`, invoked by `run_decons.sh:10` via `matlab -nodesktop -nodisplay < code/decons.m`. | 3 |
+| 4 | `likelihood.m` | Evaluates the log-spline mixture likelihood | 3 |
+| 5 | `get_g_theta.m` | Constructs the prior density $g(\theta)$ on a grid | 3 |
+| 6 | `get_model_moments.m` | Computes model-implied moments for GMM | 3 |
+| 7 | `get_moments.m` | Computes empirical moments from data | 3 |
+| 8 | `get_moments_gmm.m` | GMM moment-condition wrapper | 3 |
+| 9 | `gmm_obj.m` | GMM objective function | 3 |
+| 10 | `moment_conditions.m` | Moment conditions for precision-dependence model | 3 |
+| 11 | `moment_conditions_w.m` | Weighted moment conditions | 3 |
+| 12 | `mean_xi.m` | Computes mean of industry effects $\xi$ | 3 |
+| 13 | `delta_method.m` | Delta-method standard errors | 3 |
+| 14 | `logsumexp.m` | Numerically stable log-sum-exp | 3 |
+| 15 | `wprctile.m` | Weighted percentile computation | 3 |
+| 16 | `estimate_lsqnonlin_altsupp.m` | Alternative-support variant of spline estimation | 3 |
+
+: Matlab support functions in `code/matlab_support/`. {#tbl-matlab-support}
+
+::: {.callout-note}
+### spline_basis.R
+The file `spline_basis.R` resides in `code/matlab_support/` despite being an R script. It generates the natural cubic spline basis matrix (built with `splines::ns()`, not a B-spline despite the historical "B-spline" label that appears in some of the original archive's variable names) that Matlab reads as a CSV input. This cross-language handoff is documented in @sec-execution-pipeline, Part 2.
+:::
+
+### R (3 scripts)
+
+| # | File | Purpose | Paper Link | Tier |
+|:-:|:-----|:--------|:-----------|:----:|
+| 1 | `npmle.R` | NPMLE prior estimation for firms via REBayes/Mosek | S5.2 | 2 |
+| 2 | `npmle_names.R` | NPMLE prior estimation for names | S4 | 2 |
+| 3 | `spline_basis.R` | Generates natural cubic spline basis matrix (`splines::ns()`, not B-spline) for Matlab; lives in `matlab_support/` | --- | 3 |
+
+: R scripts. {#tbl-r-scripts}
+
+### Shell (14 scripts)
+
+| # | File | Purpose | Tier |
+|:-:|:-----|:--------|:----:|
+| 1--8 | `execute-part1.sh` through `execute-part8.sh` | Orchestrate the 8-part pipeline (see @sec-execution-pipeline) | 3 |
+| 9 | `run_decons.sh` | SLURM wrapper for `decons.m` | 3 |
+| 10 | `run_grades.sh` | SLURM array (0--100) for `generate_grades.py` | 3 |
+| 11 | `run_mcs_decons.sh` | SLURM array (1--250) for `monte_carlos.m` | 3 |
+| 12 | `run_mcs_decons_pbs.sh` | PBS Pro variant of MC deconvolution | 3 |
+| 13 | `run_mcs_grades.sh` | SLURM array (1--250) for `monte_carlos_grades.py` | 3 |
+| 14 | `run_mcs_grades_pbs.sh` | PBS Pro variant of MC grading | 3 |
+
+: Shell scripts in the replication root. {#tbl-shell-scripts}
+
+### DRrank Package (5 modules) {#sec-drrank-inventory}
+
+The archive ships a frozen copy of the `drrank` package in `code/drrank/`. This is not identical to the pip-installable library (see @sec-drrank-versions).
+
+| # | Module | Purpose | Tier |
+|:-:|:-------|:--------|:----:|
+| 1 | `drrank.py` | Core API: `fit()`, `report_cards()`, `fig_ranks()`, data cleaning | 1 |
+| 2 | `drrank_distribution.py` | `Distribution` class: prior/posterior density objects, `compute_pis`, plotting | 1 |
+| 3 | `drrank_loss.py` | Loss-function definitions ($\tau$, discordance, DP) and Bayes-risk computation | 2 |
+| 4 | `drrank_prior.py` | Prior construction helpers: `minimgap`, NPMLE interface | 2 |
+| 5 | `drrank_utils.py` | Plotting and data-cleaning utilities | 3 |
+
+: DRrank modules in `code/drrank/`. {#tbl-drrank-modules}
+
+
+## Execution Pipeline (8-Part) {#sec-execution-pipeline}
+
+The replication archive is designed to run as eight sequential shell scripts. Three boundaries require SLURM job-scheduler waits: between Parts 2 and 3 (wait for deconvolution), between Parts 4 and 5 (wait for grading), and between Parts 6--7 and 8 (Parts 6 and 7 may run in parallel, but Part 8 requires both to have completed).
+
+::: {.callout-important}
+### Sequential Dependency
+The parts must execute in order. Parts 2, 4, 6, and 7 submit cluster jobs whose outputs are consumed by the subsequent parts. Starting a downstream part before the upstream SLURM jobs complete will produce errors or missing-file failures.
+:::
+
+### Part 1 --- Names Analysis and Firm Data Preparation
+
+**Shell script:** `execute-part1.sh`
+
+| Step | Script | Language | Purpose |
+|:----:|:-------|:---------|:--------|
+| 1 | `generate_estimates_names.do` | Stata | Name-level callback estimates from `data.dta` (Table 1) |
+| 2 | `results_names.py` | Python | Deconvolution and grading for names (Figs 2--3) |
+| 3 | `plot_densities_names.do` | Stata | Prior density plots for names (Fig 1) |
+| 4 | `analyze_names.do` | Stata | Appendix name figures (Figs F1--F2) |
+| 5 | `generate_estimates.do` | Stata | Firm-level contact-rate estimates |
+| 6 | `sumstats.do` | Stata | Summary statistics (Table 2) |
+
+**Outputs:** `data/theta_estimates_*.csv`, `data/theta_names_estimates.csv`, `dump/` name-level intermediates, Table 1, Figs 1--3, Figs F1--F2, Table 2.
+
+**Requirements:** Stata, Python, Gurobi, Mosek (via R/REBayes for `npmle_names.R` called within `results_names.py`).
+
+### Part 2 --- Firm Deconvolution (SLURM)
+
+**Shell script:** `execute-part2.sh`
+
+Submits `run_decons.sh`, which calls `decons.m` via Matlab in batch mode.
+
+**Outputs:** Approximately 40 CSV files in `dump/`: `g_xi_*.csv`, `g_theta_*.csv`, `posteriors_*.csv`, `Pi_*.csv`, `Pi_sq_*.csv`, `grid_results_*.csv` across race/gender and baseline/industry/lognormal specifications.
+
+**SLURM wait.** Part 2 submits a batch job; do not proceed to Part 3 until it completes. (`execute-part2.sh` prints a reminder but does not enforce the wait programmatically.)
+
+### Part 3 --- NPMLE Validation and Density Plots
+
+**Shell script:** `execute-part3.sh`
+
+| Step | Script | Language | Purpose |
+|:----:|:-------|:---------|:--------|
+| 1 | `npmle.R` | R | NPMLE prior estimation via REBayes (Tables 3, F4) |
+| 2 | `plot_densities.do` | Stata | Firm prior density plots (Figs 4, 11) |
+
+**Outputs:** `dump/npmle_*.csv`, `dump/marg_theta_*.csv`, `dump/supp_theta_*.csv`, Figs 4, 11.
+
+**Requirements:** R with REBayes and Mosek; Stata.
+
+### Part 4 --- Grade Computation (SLURM)
+
+**Shell script:** `execute-part4.sh`
+
+Submits `run_grades.sh`, which launches `generate_grades.py` as a SLURM array job (indices 0--100). Each task index `it` is mapped to a value of the loss-function parameter $\lambda = \mathtt{it}/100$ (see Chapter 3), so the array sweeps the grid $\lambda \in \{0.00, 0.01, \ldots, 1.00\}$ rather than running bootstrap iterations.
+
+**Outputs:** 606 files in `dump/rankresults/` (3 models x 2 demographics x 101 $\lambda$-grid points).
+
+**SLURM wait.** Part 4 submits a batch job; do not proceed to Part 5 until all 101 array tasks complete.
+
+### Part 5 --- Figures, Diagnostics, and Results
+
+**Shell script:** `execute-part5.sh`
+
+| Step | Script | Language | Purpose |
+|:----:|:-------|:---------|:--------|
+| 1 | `combine_grades.py` | Python | Aggregate per-iteration results into ranking files |
+| 2 | `generate_figures.py` | Python | Report-card figures (Figs 6--10, 12--17, F7--F12) |
+| 3 | `dependence_diagnostics.do` | Stata | Precision-dependence diagnostics (Figs F3--F4) |
+| 4 | `decision_frontiers.do` | Stata | Decision frontier plots (Figs F5--F6) |
+| 5 | `print_results.do` | Stata | Grade summary tables (Tables F5--F6) |
+| 6 | `rsquared.do` | Stata | $R^2$ calculations (S6, Online Appendix C.2) |
+
+**Outputs:** Figs 6--10, 12--17, F3--F12, Tables F5--F6, consolidated `dump/ranking_results_*.csv`.
+
+### Part 6 --- Monte Carlo Deconvolution (SLURM)
+
+**Shell script:** `execute-part6.sh`
+
+Submits `run_mcs_decons.sh`, which launches `monte_carlos.m` as a SLURM array job (indices 1--250).
+
+**Outputs:** Monte Carlo deconvolution results (priors and Pi matrices) stored in `dump/`.
+
+### Part 7 --- Monte Carlo Grading (SLURM)
+
+**Shell script:** `execute-part7.sh`
+
+Submits `run_mcs_grades.sh`, which launches `monte_carlos_grades.py` as a SLURM array job (indices 1--250).
+
+**Outputs:** Monte Carlo grade files in `dump/`.
+
+**SLURM wait.** Parts 6 and 7 both submit batch jobs (they may run in parallel if the cluster has capacity); Part 8 must not run until both complete.
+
+### Part 8 --- Monte Carlo Analysis
+
+**Shell script:** `execute-part8.sh`
+
+Runs `analyze_mcs.py`, which synthesizes MC results into Table E1.
+
+**Outputs:** Table E1.
+
+::: {.callout-tip}
+### Runtime
+The full pipeline requires approximately 3 days. Parts 2 and 4 (deconvolution and grading) account for roughly 1.5 days each. All other parts run in minutes. Monte Carlo parts (6--8) depend on cluster capacity and may take additional time.
+:::
+
+
+## Data Description {#sec-data-description}
+
+### Main Dataset: `data/data.dta`
+
+The core experimental dataset contains **83,643 observations** and **38 variables** from the correspondence experiment of @KRW2022. Each row is a fictitious job application sent to a Fortune 500 employer. There are zero missing values across all 38 variables. Variables are grouped as follows:
+
+**Identifiers (4):** `app_id`, `job_id`, `firm_id`, `pair` --- uniquely identify each application, the job posting it targeted, the firm, and the paired application sent to the same posting.
+
+**Demographics (9):** `race`, `gender`, `firstname`, `lastname`, `black`, `white`, `female`, `male`, `over40` --- the randomized applicant characteristics. `race` and `gender` are string-valued; their indicator counterparts are numeric.
+
+**Experimental Design (6):** `wave` (1--5), `order`, `state`, `st` (categorical state), `region4`, `submitted_date`, `age_at_sub` --- the wave of the experiment, application order within pair, geographic identifiers, and timing.
+
+**Outcomes (7):** `cb` (main callback indicator), `email_cb`, `call_cb`, `text_cb`, `days_to_cb`, `any_cb_0_14`, `any_cb_15_30` --- callback responses across modes and time windows.
+
+**Resume Features (6):** `associates`, `lgbtq_club`, `political_club`, `academic_club`, `gender_neutral_pronouns`, `same_gender_pronouns` --- randomized resume characteristics.
+
+**Firm/Industry (5):** `sic_combined`, `soc3`, `nwaves`, `balanced`, `intermed` --- industry classification, occupation code, panel balance, and intermediary/staffing status.
+
+### CSV Files in `data/`
+
+| File | Rows | Cols | Description |
+|:-----|:----:|:----:|:-----------|
+| `theta_estimates_race.csv` | 97 | 17 | Firm-level race contact-rate estimates |
+| `theta_estimates_gender.csv` | 97 | 17 | Firm-level gender contact-rate estimates |
+| `theta_names_estimates.csv` | 76 | 11 | Name-level callback-rate estimates |
+| `theta_estimates_matlab_race.csv` | 97 | 3 | Matlab-format race estimates (headerless) |
+| `theta_estimates_matlab_gender.csv` | 97 | 3 | Matlab-format gender estimates (headerless) |
+| `theta_estimates_matlab_race_orig_sic.csv` | 97 | 3 | Matlab race estimates, original SIC codes (headerless) |
+| `theta_estimates_matlab_gender_orig_sic.csv` | 97 | 3 | Matlab gender estimates, original SIC codes (headerless) |
+
+: Data files produced by Stata and consumed by downstream scripts. {#tbl-data-files}
+
+::: {.callout-note}
+### Headerless Matlab CSVs
+The four `theta_estimates_matlab_*.csv` files are written out by Stata with `outsheet ..., nonames` (the Stata equivalent of Matlab's `csvwrite` convention), so the files have **no header row**. The first line of each file is the first data row, not column names. The replication code handles this correctly by reading them as headerless CSVs. A `wc -l` on these files reports 97 lines, all of which are data rows.
+:::
+
+The `theta_estimates_{race,gender}.csv` files contain 97 firms (one row per firm) with 17 columns including the firm identifier, callback rates, standard errors, and industry codes. The `theta_names_estimates.csv` file contains 76 first names with 11 columns of analogous name-level statistics. The four `theta_estimates_matlab_*.csv` files contain the **same 97 firms** as their headered counterparts, but in a headerless 3-column format (firm identifier, estimate, standard error) produced by `outsheet ..., nonames`. No firm is dropped at this stage; the apparent row difference from a naive `head` inspection is purely a header artifact.
+
+
+## Software Requirements {#sec-software-requirements}
+
+The archive uses five languages and two commercial optimizers. Not all are required for every use case. The table below defines three installation tiers:
+
+| Tier | Name | Software | What You Can Do |
+|:----:|:-----|:---------|:----------------|
+| 1 | Essential | Python 3.11+, R 4.3+, Quarto | Read the companion book with cached renders; run Python and R code blocks live |
+| 2 | Recommended | Tier 1 + Gurobi 9.0+ | Re-run the grade-optimization pipeline (Parts 4--5) |
+| 3 | Full | Tier 2 + Stata 16+, Matlab R2023a+, Mosek | Full end-to-end replication of all 8 parts |
+
+: Software installation tiers. {#tbl-software-tiers}
+
+::: {.callout-tip}
+### Academic Licenses
+Gurobi and Mosek both offer free academic licenses. Matlab academic licenses are typically available through university site licenses. Stata is the most restrictive commercially, but Tier 1 readers can follow the full companion without it since all Stata outputs are pre-cached.
+:::
+
+**Python packages** (installed via `requirements.txt`): `gurobipy`, `numpy`, `scipy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `joblib`, `rpy2`, `patsy`, `tqdm`. The archive uses iPython for interactive execution.
+
+**R packages:** `foreign`, `tidyverse`, `REBayes` (which requires `Rmosek` and the Mosek optimizer).
+
+**Stata packages** (installed via `setup.do`): `estout`, `distinct`, `egenmore`.
+
+**Matlab toolboxes:** Optimization Toolbox (for `lsqnonlin`). No additional toolboxes required.
+
+A Docker image maintained by the AEA Data Editor is available for replicators who prefer a pre-configured environment.
+
+
+## DRrank: Two Versions {#sec-drrank-versions}
+
+A critical fact about the replication archive is that it ships a **frozen copy** of the `drrank` package in `code/drrank/` that differs from the pip-installable library version available on GitHub. The `execute-part1.sh` script explicitly warns: "do not install drrank from pip to use source code in repo." All replication scripts import via path manipulation (`sys.path.append`), never via `pip install drrank`.
+
+The table below documents the key differences:
+
+| Feature | Library (pip) | Replication (archive) | Why It Matters |
+|:--------|:-------------|:---------------------|:---------------|
+| `clean_data()` diagonal | `np.eye(n)` (mathematically correct) | `0.5*np.eye(n)` (mathematically wrong; fires a spurious warning on every valid antisymmetric input) | After the diagonal is zeroed inside the function, the only correction that satisfies `p_ij + c·I == (1-p_ij).T` on the diagonal is $c = 1$. The archive uses $c = 0.5$, so the diagnostic warning fires on every run; outputs are unaffected. See @sec-clean-data (Ch. 5) for the full derivation. |
+| `warmstart` in `fit()` | Boolean only | Accepts float for intermediate-$\lambda$ warmstart | Enables efficient grid search over penalty values in grade computation |
+| `fig_ranks()` parameters | Minimal interface | Adds `reverse_labels`, `addvline`; different sort/reset logic | Replication figures cannot be reproduced from the library version |
+| `tqdm` progress bars | Present | Absent | The replication copy runs in batch mode where progress bars are unnecessary |
+| `simul_pij.py` module | Present | Absent | Pairwise-probability simulation utilities not needed for published results |
+
+: Differences between the pip library and the replication archive copy of `drrank`. {#tbl-drrank-versions}
+
+::: {.callout-important}
+### Which Version Does This Companion Document?
+This book documents the **replication copy** throughout. When the library version differs in a way that affects interpretation, we note it explicitly. Chapter 5 provides a detailed module-by-module comparison, and Chapter 30 serves as an API reference for the replication version.
+:::
+
+The most consequential difference is in `clean_data()`. The library checks `np.allclose(p_ij + np.eye(n), (1-p_ij).T)`, while the replication checks `np.allclose(p_ij + 0.5*np.eye(n), (1-p_ij).T)`. Both versions zero the diagonal of `p_ij` immediately before this check, which means the diagonal of `(1 - p_ij).T` is `1`. For the equality to hold on the diagonal, the correction matrix must add `1` to each diagonal entry — i.e. `np.eye(n)` is the **mathematically correct** identity correction. The archive's `0.5*np.eye(n)` leaves a residual mismatch of `0.5` on the diagonal, which exceeds `np.allclose`'s default tolerance, so the archive `clean_data()` prints a "Warrning" (sic) on every valid antisymmetric input. **Outputs are unaffected** — the warning is purely diagnostic and the matrix passed to Gurobi is identical in either version. See @sec-clean-data in Chapter 5 for the full derivation, and @sec-api-clean-data in Chapter 30 for the API consequences.
+
+
+## Intermediate Output Catalog {#sec-intermediate-outputs}
+
+The `dump/` directory serves as the central staging area for intermediate results passed between pipeline stages. After a complete run, it contains **66 items** (65 CSV files plus one subdirectory) and 606 files inside the subdirectory.
+
+### Reference Files (pre-shipped)
+
+These files are part of the original archive, not generated by the pipeline:
+
+| File | Description |
+|:-----|:-----------|
+| `formatted_firm_names.csv` | Human-readable firm names (97 firms) |
+| `federal_contractors.csv` | Federal contractor status indicators |
+| `sic_updates.csv` | Firm-to-updated-SIC mapping |
+| `formatted_sic_names.csv` | SIC code labels |
+| `centralization.csv` | Firm centralization scores |
+
+: Pre-shipped reference files in `dump/`. {#tbl-dump-reference}
+
+::: {.callout-note}
+### UTF-8 BOM
+Three reference files (`sic_updates.csv`, `federal_contractors.csv`, `formatted_sic_names.csv`) include a UTF-8 byte-order mark. Python readers should use `encoding='utf-8-sig'` to avoid a spurious `\ufeff` prefix in the first column name.
+:::
+
+### Deconvolution Outputs (Part 2)
+
+Produced by `decons.m` and consumed by downstream Python and Stata scripts:
+
+| Category | Count | Size Range | Description |
+|:---------|:-----:|:-----------|:-----------|
+| Pi matrices (`Pi_*.csv`) | 19 | 70--94 KB | Pairwise posterior probability matrices across specifications |
+| Density estimates (`g_xi_*.csv`, `g_theta_*.csv`) | 12 | 4--34 KB | Estimated prior densities on the deconvolution grid |
+| Posteriors (`posteriors_*.csv`) | 9 | 2.3--3.4 KB | Posterior means, second moments, and credible intervals |
+| Grid results (`grid_results_*.csv`) | 5 | 1--4.6 KB | Log-likelihood values across the deconvolution grid search |
+
+: Deconvolution intermediate files in `dump/`. {#tbl-dump-deconv}
+
+### NPMLE Validation (Part 3)
+
+Produced by `npmle.R` and `npmle_names.R`:
+
+| Category | Count | Size Range | Description |
+|:---------|:-----:|:-----------|:-----------|
+| NPMLE estimates (`npmle_*.csv`, `names_decon.csv`) | 4 | 1.8--202 KB | Nonparametric MLE prior estimates |
+| Marginal theta (`marg_theta_*.csv`, `supp_theta_*.csv`) | 4 | 3.3--6.1 KB | Support points and masses from NPMLE |
+
+: NPMLE validation files in `dump/`. {#tbl-dump-npmle}
+
+### Ranking Results (Parts 4--5)
+
+| Category | Count | Size Range | Description |
+|:---------|:-----:|:-----------|:-----------|
+| Aggregate rankings (`ranking_results_*.csv`) | 8 | 6--29 KB | Consolidated grade assignments across models/demographics (3 models x 2 demographics, plus 2 `_orig_sic` variants for `industry_rfe`) |
+| Name rankings (`ranking_names.csv`) | 1 | 30 KB | Grade assignments for the 76 first names |
+
+: Ranking output files in `dump/`. {#tbl-dump-ranking}
+
+### Per-Iteration Grade Files: `dump/rankresults/`
+
+This subdirectory contains **606 CSV files** produced by `generate_grades.py` (Part 4). The naming convention is:
+
+```
+ranking_results_{method}_binary_{demographic}_{lambda_index}.csv
+```
+
+where **method** $\in$ `{btwn, industry_rfe, log_dif}` (3 specifications), **demographic** $\in$ `{race, gender}`, and **lambda_index** $\in$ `{0, 1, \ldots, 100}` is the integer SLURM array index, which `generate_grades.py:17` converts to the loss-function parameter $\lambda = \texttt{lambda\_index}/100 \in \{0.00, 0.01, \ldots, 1.00\}$ (see Chapter 3 for the loss function). This yields $3 \times 2 \times 101 = 606$ files, which `combine_grades.py` aggregates into the 8 top-level `ranking_results_*.csv` files (6 main: 3 models × 2 demographics, plus 2 `_orig_sic` variants for `industry_rfe`); `ranking_names.csv` is listed separately above.
+
+
+## SLURM/PBS Notes {#sec-slurm-notes}
+
+Four scripts are designed for distributed-computing environments:
+
+| Script | Scheduler | Array Range | Target |
+|:-------|:----------|:------------|:-------|
+| `run_decons.sh` | SLURM | Single job | `decons.m` |
+| `run_grades.sh` | SLURM | 0--100 | `generate_grades.py` |
+| `run_mcs_decons.sh` | SLURM | 1--250 | `monte_carlos.m` |
+| `run_mcs_grades.sh` | SLURM | 1--250 | `monte_carlos_grades.py` |
+
+: SLURM batch scripts and their array ranges. {#tbl-slurm-scripts}
+
+PBS Pro alternatives (`run_mcs_decons_pbs.sh`, `run_mcs_grades_pbs.sh`) are provided for clusters using that scheduler.
+
+::: {.callout-warning}
+### Hard-Coded Paths and Job IDs
+Several SLURM scripts contain hard-coded paths (e.g., `cd /path/to/replication/`) and job-dependency IDs (e.g., `--dependency=afterok:454380` in `run_grades.sh`). Replicators must update these values for their environment. The files that reference SLURM or PBS environment variables and require adaptation are:
+
+- `code/matlab_support/estimate_lsqnonlin.m`
+- `code/matlab_support/get_posteriors.m`
+- `code/matlab_support/spline_basis.R`
+- `code/monte_carlos.m`
+- `code/monte_carlos_grades.py`
+:::
+
+For replicators without access to a cluster, each batch job can be run interactively. For example, instead of submitting `run_decons.sh` to SLURM:
+
+```bash
+matlab -nodesktop -nodisplay < code/decons.m > logs/decons.log
+```
+
+This approach is functionally equivalent but may require 1.5 days or more for the deconvolution and grading stages. The Monte Carlo stages (250 draws each for deconvolution and grading) are particularly slow without parallelization.
+
+::: {.callout-tip}
+### Selective Replication
+Readers who want to verify specific results without running the full pipeline can use the pre-computed intermediate files shipped in `dump/`. Parts 5 and 8 (analysis and figure generation) can run directly on these cached outputs, requiring only Python and Stata. Matlab `parfor` with different core counts may produce slightly different numerical results due to floating-point summation order --- this is expected behavior, particularly for Table F4.
+:::

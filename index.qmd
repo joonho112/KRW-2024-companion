@@ -1,0 +1,138 @@
+---
+title: "Preface"
+---
+
+This book is a code-level companion to @KRW2024, "A Discrimination Report Card," published in the *American Economic Review* 114(8), 2472--2525. It walks through every script in the publicly available replication archive --- 39 programs in Stata, Python, Matlab, and R, plus the 5-module `drrank` package and 14 shell scripts --- connecting each computational step to the paper's theoretical framework. The goal is to make fully transparent the pipeline that transforms 83,643 fictitious job applications to Fortune 500 firms into employer-level discrimination report cards for 97 firms and 76 first names.
+
+## Motivation
+
+Why does this particular paper warrant a dedicated code companion? Three features of the @KRW2024 pipeline make the bridge from published page to executable code unusually demanding.
+
+**The empirical Bayes ranking framework is novel.** The paper develops a decision-theoretic approach to grading employers and applicant names on the basis of estimated discrimination, drawing on the broader empirical Bayes tradition of @Efron2016 but introducing custom loss functions, a social-choice-inspired transitivity constraint, and the discrimination report card itself. There is no off-the-shelf textbook treatment. Readers who want to understand the grading algorithm must read the code, but the code only makes sense with the theory in hand. This companion holds both simultaneously.
+
+**The multi-language pipeline is complex.** Stata prepares the experimental data. Matlab estimates log-spline deconvolution priors and computes posteriors. R provides an independent NPMLE validation via @KoenkerMizera2014. Python, through the `drrank` package, solves the grade-optimization problem using Gurobi. Shell scripts orchestrate execution across stages. No single-language reader can follow the full pipeline without guidance on the handoffs --- matrix dimensions, index conventions, NaN-handling differences --- that occur at every language boundary.
+
+**The theoretical--computational bridge is non-trivial.** The paper's 12 numbered equations, Propositions 1--3, and Online Appendices A--F contain substantial derivations --- weighted-loss extensions (Online Appendix A), proposition proofs (Online Appendix B), posterior computation and between-grade variance decompositions (Online Appendix C/C.2), hierarchical log-spline theory (Online Appendix D), Monte Carlo evaluation designs (Online Appendix E), and supplementary figures and tables (Online Appendix F) --- that map onto specific code blocks in ways that are far from transparent. Why an L2 penalty rather than L2-squared? Why does the archive's internal `drrank` copy differ from the published package? Why do the precision-dependence GMM moment conditions take the form they do? These are questions that only emerge when working through the code line by line, and this companion records the answers in a structured, reproducible format so that other researchers need not repeat the archaeology.
+
+## What This Book Does
+
+The book covers all 39 main scripts (11 Stata, 7 Python, 18 Matlab, 3 R), the 5 internal `drrank` modules, and 14 shell scripts. Content is organized into seven parts that mirror the paper's logical flow:
+
+- **Part 1 --- Introduction and Overview** (Chapters 1--2): Orients the reader to the replication archive's directory structure, execution pipeline, data sources, software requirements, and the experimental design underlying @KRW2022 and @KRW2024.
+
+- **Part 2 --- The Decision Problem** (Chapters 3--5): Walks through loss functions, Bayes risk, and the penalty parameter $\lambda$ (Equations 1--7); documents the `drrank` Python package architecture and the archive-specific variant; and traces the social-choice and transitivity arguments through Propositions 1--3 and Example 1.
+
+- **Part 3 --- Ranking Names** (Chapters 6--11): Provides an end-to-end single-sitting walkthrough of the names pipeline, then dives into detailed chapters covering data preparation from callback rates, log-spline deconvolution of name effects, grade assignment, analysis of name-level report cards, and verification against published Table 1 and Figures 1--3.
+
+- **Part 4 --- Ranking Firms: Data and Estimation** (Chapters 12--15): Covers firm-level data preparation, summary statistics (Tables 2 and F3), the precision-dependence model and moments (Equations 8--10), and collects Matlab support functions and shell scripts into an infrastructure reference chapter.
+
+- **Part 5 --- Deconvolution and Prior Estimation** (Chapters 16--20): Documents posterior computation and between-grade variance (Online Appendix C/C.2), develops the log-spline deconvolution theory (Online Appendix D), annotates the baseline and industry-effects estimation in Matlab, and validates against the R-based NPMLE of @KoenkerMizera2014.
+
+- **Part 6 --- Report Cards** (Chapters 21--27): Covers the grade-optimization algorithm, the information-reliability frontier (Figures 6--9), baseline and industry report cards, the weighted/square-weighted loss variant (Online Appendix A), diagnostics, and concludes with a firms-module verification chapter.
+
+- **Part 7 --- Monte Carlo and Conclusion** (Chapters 28--31): Documents the Monte Carlo simulation design and results (Online Appendix E, Table E1), provides a complete `drrank` API reference, and closes with a replication scorecard and lessons learned.
+
+## Notation and the Estimation Pipeline {#sec-notation-pipeline}
+
+The companion uses one consistent set of symbols throughout. This table is the canonical reference; individual chapters do not redefine these.
+
+| Symbol | Meaning |
+|:--|:--|
+| $\hat\theta_i,\ \theta_i$ | estimated / latent contact penalty (log contact-rate gap) of firm or name $i$ |
+| $s_i$ | standard error of $\hat\theta_i$ |
+| $p_i$ | contact (callback) probability; related to $\theta$ by the arcsine variance-stabilizing transform $\theta=\arcsin\sqrt{p}$ |
+| $G,\ \hat G$ | mixing (prior) distribution of $\theta$ and its log-spline estimate |
+| $\beta$ | precision-dependence exponent in $\theta_i = s_i^{\beta}\,v_i$ |
+| $v_i$ | precision-adjusted effect, $v_i=\theta_i/s_i^{\beta}$ |
+| $\eta_k,\ \xi_i$ | between-industry effect (industry $k$) and within-industry firm effect |
+| $\sigma_\eta,\ \sigma_\xi$ | SD of the between-industry ($\eta$) and within-industry ($\xi$) components |
+| $\pi_{ij}$ | posterior probability that firm $i$ is more biased than firm $j$ |
+| $d_i^*,\ D_{ij}$ | optimal grade of firm $i$; pairwise ranking indicator |
+| $\lambda$ | loss parameter trading discordance against rank information, $\lambda\in[0,1]$ |
+| $\bar\tau(\mathbf d)$ | expected rank correlation (Kendall's $\tau$) between grades and latent ranks |
+| $DR(\mathbf d)$ | discordance rate --- expected share of misordered firm pairs |
+| $R^2$ | between-grade share of the bias-corrected variance of $\theta$ |
+
+: Canonical notation used throughout the companion. {#tbl-notation}
+
+### The pipeline at a glance {#sec-pipeline}
+
+The pipeline transforms raw application data into report-card grades through four language-specific stages. Each arrow is a file handoff, labelled with the language and script that performs it.
+
+```{mermaid}
+flowchart TD
+  A["data.dta<br>(83,643 applications)"] -->|"Stata: generate_estimates*.do"| B["firm / name estimates<br>theta-hat, s"]
+  B -->|"Matlab: decons.m / R: npmle.R"| C["log-spline + NPMLE<br>prior G-hat"]
+  C -->|"Matlab: get_posteriors.m"| D["EB posteriors<br>and pairwise Pi(i,j)"]
+  D -->|"Python + Gurobi: generate_grades.py"| E["lambda-optimal grades<br>d*(lambda)"]
+  E -->|"generate_figures.py / print_results.do"| F["report cards<br>(Figs 7-9, Tables F5-F6)"]
+```
+
+### How the parts depend on one another {#sec-dependency}
+
+The names module (Part 3) is a self-contained proof of concept that previews the machinery the firm module (Parts 4--6) develops in full. The solid arrows are the logical build order; the dashed edge marks where the names walkthrough previews report-card concepts.
+
+```{mermaid}
+flowchart LR
+  P2["Part 2<br>Decision problem<br>(Ch. 3-5)"] --> P3["Part 3<br>Names<br>(Ch. 6-11)"]
+  P2 --> P45["Parts 4-5<br>Firm data + deconvolution<br>(Ch. 12-20)"]
+  P45 --> P6["Part 6<br>Report cards<br>(Ch. 21-27)"]
+  P3 -.->|previews| P6
+  P6 --> P7["Part 7<br>MC + conclusion<br>(Ch. 28-31)"]
+```
+
+## How to Use This Book
+
+::: {.callout-tip}
+### Three Ways to Read
+
+You do not need to read every chapter. The table below maps each part to its core topics, primary software, and approximate reading time. Choose the path that fits your goal: a quick orientation (Parts 1--2), a deep dive into the names module (Part 3), or the full firm-level pipeline (Parts 4--7).
+:::
+
+| Part | Topics | Software | ~Time |
+|:-----|:-------|:---------|:-----:|
+| 1. Introduction & Overview | Archive structure, data, experiment design | --- | 1 hr |
+| 2. Decision Problem | Loss, risk, $\lambda$, DRrank, social choice | Python | 3--5 hrs |
+| 3. Ranking Names | End-to-end walkthrough, deconvolution, grading, verification | Stata, Python, R, Matlab | 6--10 hrs |
+| 4. Firms --- Data | Data prep, summary stats, precision dependence, infrastructure | Stata, Matlab, Shell | 4--6 hrs |
+| 5. Deconvolution | Theory, baseline, industry, posteriors, NPMLE validation | Matlab, R | 6--10 hrs |
+| 6. Report Cards | Grade optimization, frontier, report cards, diagnostics, verification | Python (Gurobi), Stata | 6--10 hrs |
+| 7. MC, Conclusion, Appendix | MC design, results, DRrank API, lessons | Matlab, Python | 3--5 hrs |
+
+: Reading guide by part. Times assume Tier 1 (deep) reading; Tier 2 reading takes roughly half. {#tbl-reading-guide}
+
+::: {.callout-note}
+### Annotation Tiers
+
+Not every script receives the same depth of treatment. Approximately 10 core scripts --- the deconvolution engine, the grading optimizer, key data-preparation routines --- receive **Tier 1 (Deep)** line-by-line annotation. Roughly 15 scripts receive **Tier 2 (Summary)** block-level commentary that explains the logic of each major section. The remaining ~33 utility and shell scripts receive **Tier 3 (Brief)** descriptions of purpose, inputs, outputs, and cross-references to where their results are consumed.
+:::
+
+::: {.callout-note}
+### Reproducibility Modes
+
+Each chapter is tagged with one of three execution modes:
+
+1. **Author-full-render.** Re-executes the entire pipeline from raw data. Requires Stata, Matlab, Python, R, Gurobi, and substantial compute time.
+2. **Reader-cached-render.** Renders the Quarto book using shipped intermediate artifacts. Requires only Python, R, and Quarto --- Stata and Matlab outputs are pre-cached via `freeze: auto` so they are re-executed only when their source changes.
+3. **Source-audit-only.** Read the annotated source code and commentary without executing anything. No software installation required.
+
+The book uses the `knitr` engine with live execution for Python and R code blocks. Stata and Matlab outputs are pre-computed externally and read as cached artifacts.
+:::
+
+## Target Audience
+
+This book is written for graduate students and researchers in economics, statistics, and related fields who have training in econometrics or mathematical statistics and working familiarity with at least one of the archive's languages (Stata, Python, Matlab, R). It assumes comfort with matrix algebra, maximum likelihood estimation, and Bayesian posterior computation, but does not assume prior exposure to empirical Bayes ranking, nonparametric deconvolution, or the `drrank` package. The companion is not a substitute for @KRW2024 itself --- readers should have the paper and its Online Appendix at hand.
+
+## Figure Provenance
+
+All figures in this companion are generated from the replication code using the shipped data and intermediate artifacts. No figures are reproduced from the published article. When a chapter displays a figure, the code that produced it is shown and --- in `reader-cached-render` or `author-full-render` mode --- executed in the same document. This ensures that every visual element is traceable to a specific script and can be independently verified.
+
+## Recommended Citation
+
+This companion is a study aid, not a substitute for the original research. If you find it useful, please cite the original paper:
+
+> Kline, P., Rose, E. K., & Walters, C. R. (2024). A discrimination report card. *American Economic Review*, 114(8), 2472--2525. <https://doi.org/10.1257/aer.20230700>
+
+## Acknowledgments
+
+I am grateful to Patrick Kline, Evan K. Rose, and Christopher R. Walters for making their replication archive publicly available and for a paper whose methodological ambition --- bridging decision theory, nonparametric estimation, and large-scale field experiment data --- rewards the close reading that this book attempts to provide. Any errors in annotation or interpretation are my own.

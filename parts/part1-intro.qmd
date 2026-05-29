@@ -1,0 +1,5 @@
+# Introduction and Overview
+
+This first part orients you before any code runs. It maps the replication archive --- its directories, the execution pipeline, the data sources, and the software each stage needs --- and summarizes the paper whose results the rest of the book reproduces.
+
+You leave Part 1 knowing two things: *what* the pipeline ultimately produces (discrimination report cards for 97 firms and 76 first names) and *where* every script that produces them lives. The estimation engine that turns the raw applications into grades is opened in Part 2.

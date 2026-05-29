@@ -1,0 +1,162 @@
+---
+title: "NPMLE Validation"
+---
+
+## Overview {#sec-npmle-overview}
+
+This chapter documents the Nonparametric Maximum Likelihood Estimator (NPMLE) validation step described in Section 5.2 of @KRW2024. After the log-spline deconvolution of Chapters 17--18 recovers the prior distribution of latent discrimination parameters, the NPMLE provides an independent, fully nonparametric check on those estimates. If the two approaches --- one parametric (log-spline with penalty), the other nonparametric (NPMLE via convex optimization) --- produce similar density estimates, then the deconvolution results are robust to the choice of estimation method.
+
+| Item | Detail |
+|------|--------|
+| Scripts | `npmle.R` (~50 lines), `code/matlab_support/spline_basis.R` (~20 lines) |
+| Paper section | Section 5.2 of @KRW2024 |
+| Outputs | `dump/marg_theta_npmle_{race,gender}.csv`, `dump/supp_theta_npmle_{race,gender}.csv` |
+| Execution status | `generated-from-precomputed` |
+
+: Chapter metadata {#tbl-npmle-meta}
+
+The NPMLE estimation is carried out entirely in R using the `REBayes` package. The `spline_basis.R` helper serves a different purpose --- it generates the spline basis matrix that Matlab's deconvolution routine consumes --- but is documented here as the third R file in the codebase.
+
+
+## The NPMLE Approach {#sec-npmle-approach}
+
+The log-spline deconvolution of Chapter 17 models the prior density $g(\theta)$ as the exponential of a natural cubic spline, with the spline coefficients and a roughness penalty estimated via penalized maximum likelihood. This approach is semiparametric: it imposes smoothness through the spline basis and the penalty parameter, but does not assume a specific parametric family for the prior.
+
+The NPMLE takes a different path. Rather than constraining the density to lie in a smooth function class, it searches over the space of all discrete probability distributions to find the one that maximizes the marginal likelihood of the observed data. The solution is a Kiefer--Wolfowitz maximum likelihood estimator [@KoenkerMizera2014], computed via convex optimization. No spline basis is needed, no penalty parameter must be selected, and no smoothness is imposed on the estimated distribution.
+
+In the context of @KRW2024, the NPMLE serves as a validation tool. If the log-spline deconvolution has correctly recovered the prior, then the NPMLE --- approaching the same estimation problem from a completely different angle --- should produce a similar density. Agreement between the two methods provides evidence that the estimated prior is not an artifact of the particular regularization choices made in the log-spline approach.
+
+### GLVmix: Gaussian Location-Variance Mixture
+
+The specific NPMLE implementation used in the archive is `REBayes::GLVmix()`, which fits a Gaussian Location-Variance mixture model. Unlike a standard location mixture (where only $\theta$ varies across the mixing distribution), `GLVmix` allows both the location parameter $\theta$ and the variance parameter $\sigma^2$ to vary jointly. This is a dependent mixture model: it estimates a joint distribution $G(\theta, \sigma)$ over the latent discrimination parameter and its associated variance, rather than treating the variance as fixed or known.
+
+This joint estimation is important because of precision dependence (Chapter 14). If firms with different standard errors tend to have systematically different latent parameters, then a model that allows $\theta$ and $\sigma$ to co-vary will produce a more accurate marginal distribution of $\theta$ than one that conditions on fixed standard errors. The `GLVmix` approach handles this naturally by placing support points on a two-dimensional grid over $(\theta, \sigma)$ and estimating the joint probability mass at each grid point.
+
+The underlying optimization is a convex program solved by the Mosek interior-point solver. Convexity guarantees that the solution is a global maximum, avoiding the local-optima concerns that can arise with EM-based approaches to mixture models.
+
+
+## Code Walkthrough --- `npmle.R` {#sec-npmle-code}
+
+The script `npmle.R` has two nearly identical blocks, one for race and one for gender. Each block loads the firm-level estimates, fits the NPMLE via `GLVmix`, extracts the marginal density over $\theta$, and writes the results to CSV files.
+
+### Data loading
+
+Each block reads the firm-level estimates produced by the first stage of the pipeline:
+
+```r
+vars <- read.csv("data/theta_estimates_race.csv", header=TRUE)
+est <- vars$log_dif       # log contact penalties theta_hat_i
+se <- vars$log_dif_se     # standard errors
+m <- vars$njobs           # number of jobs (precision measure)
+```
+
+The three key variables are the point estimates `est` (the $\hat\theta_i$ values), the standard errors `se` (the $s_i$ values), and the sample sizes `m` (the number of job postings per firm, which serves as a precision measure in the `GLVmix` parameterization).
+
+### NPMLE estimation via GLVmix
+
+The core estimation call is a single line:
+
+```r
+gldens <- GLVmix(est, se^2*m, m=m, u=300, v=100, rtol=10e-10)
+```
+
+The arguments to `GLVmix` deserve careful explanation:
+
+- **First argument (`est`):** the vector of point estimates $\hat\theta_i$. These are the observed data that the mixture model explains.
+
+- **Second argument (`se^2*m`):** the variance times the sample size. This is a consequence of the `GLVmix` parameterization, which models the observation as $\hat\theta_i \sim N(\theta_i, \sigma^2 / m_i)$ where $\sigma^2$ is the variance parameter in the mixture. Passing `se^2 * m` ensures that when `GLVmix` divides by $m_i$ internally, it recovers $s_i^2$ as the observation-level variance.
+
+- **`m`:** the sample sizes (number of jobs per firm). These determine the precision of each observation within the `GLVmix` framework.
+
+- **`u=300`:** the number of support points for the location parameter $\theta$. The NPMLE places mass on a grid of 300 equally spaced points spanning the range of the data. Finer grids yield more detailed density estimates at the cost of increased computation.
+
+- **`v=100`:** the number of support points for the variance parameter $\sigma$. Together with the 300 location points, this creates a $300 \times 100$ grid over the joint $(\theta, \sigma)$ space, for a total of 30,000 potential support points.
+
+- **`rtol=10e-10`:** the convergence tolerance for the interior-point solver. This tight tolerance ensures that the solution is close to the true optimum.
+
+The output `gldens` is an object containing the estimated joint density on the $300 \times 100$ grid, along with the support point locations.
+
+### Marginal extraction
+
+The joint density over $(\theta, \sigma)$ must be marginalized over $\sigma$ to produce the density of $\theta$ alone:
+
+```r
+marg_theta = rowSums(dens)  # marginalize over sigma to get theta distribution
+```
+
+Because the joint density is stored as a $300 \times 100$ matrix (rows indexed by $\theta$, columns indexed by $\sigma$), summing across columns yields the marginal density at each of the 300 $\theta$ support points. This marginal is the object that gets compared to the log-spline density estimate.
+
+### Output files
+
+Each block writes two CSV files:
+
+- **`dump/marg_theta_npmle_{race,gender}.csv`** --- the marginal $\theta$ density, a vector of 300 probability values that sum to one.
+
+- **`dump/supp_theta_npmle_{race,gender}.csv`** --- the 300 support points at which the density is evaluated.
+
+Together, these files define a discrete probability distribution over $\theta$ that can be plotted alongside the log-spline estimate for visual comparison.
+
+
+## `spline_basis.R` --- Spline Basis Helper {#sec-spline-basis}
+
+The file `code/matlab_support/spline_basis.R` is the third R script in the codebase. Although unrelated to the NPMLE, it is documented here for completeness as it supports the log-spline deconvolution pipeline.
+
+This script serves as a bridge between R's spline infrastructure and the Matlab optimization code. Matlab's `estimate_lsqnonlin.m` calls `spline_basis.R` via `system()` to generate the natural cubic spline basis matrix that defines the log-spline density.
+
+The workflow is:
+
+1. Matlab writes `spline_info<it>.csv` (under `code/matlab_support/`) containing the support points, the desired spline degrees of freedom, and a standardization flag, where `<it>` is the SLURM/PBS array-task index.
+2. Matlab calls the R script via the system shell. The exact invocation, at `code/matlab_support/estimate_lsqnonlin.m:339` (and again at line 343), is `system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout')` --- it uses `R CMD BATCH`, not `Rscript`, and routes the R session log to `logs/spline_basis.Rout`.
+3. The R script reads its array-task index from `Sys.getenv('SLURM_ARRAY_TASK_ID')` (with `Sys.getenv('PBS_ARRAYID')` as a fallback at line 4 of the script), reads `spline_info<it>.csv`, generates the natural cubic spline basis matrix $Q$ using `splines::ns()`, and writes the result to `Q<it>.csv`.
+4. Matlab reads `Q<it>.csv` and uses the basis matrix in the penalized likelihood optimization.
+
+The only cluster-environment dependency in this script is `SLURM_ARRAY_TASK_ID` (with the `PBS_ARRAYID` fallback already wired in at line 4); a repo-wide grep finds **no `SLURM_TMPDIR`** reference anywhere in `code/`, `code/matlab_support/`, or `code/drrank/`. For local execution, set `SLURM_ARRAY_TASK_ID` in the shell before launching Matlab (e.g., `SLURM_ARRAY_TASK_ID=1 matlab -nodesktop -nodisplay < code/decons.m`, matching `run_decons.sh:10`), or wrap the call in a shell loop. See @sec-slurm-adaptation in Chapter 15 for the canonical adaptation table.
+
+::: {.callout-note}
+### Why use R for the spline basis?
+R's `splines::ns()` function provides a well-tested implementation of natural cubic spline bases with boundary constraints. Rather than reimplementing this in Matlab, the authors use a cross-language call to leverage R's existing infrastructure. This is a pragmatic design choice: the spline basis only needs to be generated once per estimation, so the overhead of a system call is negligible.
+:::
+
+
+## Comparison: Log-Spline vs. NPMLE {#sec-comparison}
+
+The density plots in the paper --- Figures 1, 4, and 11 of @KRW2024 --- overlay the log-spline and NPMLE density estimates on the same axes. These comparisons are the primary output of the validation exercise.
+
+### Sources of agreement
+
+Both methods estimate the same underlying object: the marginal distribution of $\theta$ in the population of firms. When the log-spline deconvolution has selected an appropriate penalty parameter (via the moment-based procedure of Chapter 17) and the NPMLE grid is sufficiently fine, the two estimates should agree closely. Agreement indicates that:
+
+1. **The prior is well-identified.** The data contain enough information to pin down $G(\theta)$, regardless of the estimation method.
+
+2. **The penalty parameter is not distorting the density.** If the log-spline penalty were too large (over-smoothing) or too small (under-smoothing), the NPMLE --- which imposes no penalty --- would disagree.
+
+3. **The spline basis is flexible enough.** If the natural cubic spline basis were too restrictive to capture the true density shape, the unconstrained NPMLE would reveal this.
+
+### Sources of minor differences
+
+Some differences between the two estimates are expected and do not indicate a problem:
+
+- **Smoothness.** The log-spline density is smooth by construction (it is the exponential of a cubic spline), while the NPMLE density is a discrete distribution that may exhibit local irregularities. The NPMLE may show small bumps or steps that the log-spline smooths over.
+
+- **Precision dependence handling.** The NPMLE via `GLVmix` jointly estimates the distribution of $(\theta, \sigma)$, explicitly modeling the dependence between latent parameters and their precision. The log-spline deconvolution handles precision dependence through the power-law transformation $v_i = \theta_i / s_i^\beta$ (Chapter 14), which is a different modeling strategy. Minor differences in the marginal $\theta$ density may reflect these distinct approaches to the same phenomenon.
+
+- **Tail behavior.** The log-spline and NPMLE may differ slightly in the tails of the distribution, where data are sparse and regularization choices matter most. The log-spline's penalty pulls the density toward a Gaussian in the tails, while the NPMLE may place isolated mass points at extreme values.
+
+### What disagreement would mean
+
+Substantial disagreement between the two methods would call the deconvolution results into question. If the log-spline produced a unimodal density while the NPMLE showed clear bimodality, for example, this would suggest that the spline basis or penalty parameter was suppressing important features of the distribution. In practice, Figures 1, 4, and 11 show good agreement, validating the log-spline approach.
+
+
+## Summary {#sec-npmle-summary}
+
+The NPMLE validation step provides an essential robustness check on the log-spline deconvolution that underpins the entire grading pipeline. The key points are:
+
+1. **Independent estimation method.** The NPMLE via `REBayes::GLVmix()` is a fully nonparametric estimator based on convex optimization. It does not use a spline basis, does not require a penalty parameter, and makes no smoothness assumptions about the prior density.
+
+2. **Joint location-variance model.** `GLVmix` estimates a joint distribution over $(\theta, \sigma)$, naturally accommodating precision dependence without the power-law parameterization of Chapter 14. Marginalizing over $\sigma$ produces the density of $\theta$ that is compared to the log-spline estimate.
+
+3. **Kiefer--Wolfowitz MLE.** The NPMLE is computed by solving a convex program (via the Mosek solver), guaranteeing a global optimum [@KoenkerMizera2014]. The 300 location support points and 100 variance support points provide a fine grid for the joint density.
+
+4. **Agreement validates the deconvolution.** The close correspondence between the log-spline and NPMLE densities in Figures 1, 4, and 11 of @KRW2024 confirms that the estimated prior is robust to the choice of estimation method. This gives confidence that the posterior computation (Chapter 19) and grading optimization (Chapter 21) rest on a well-estimated prior.
+
+5. **`spline_basis.R` bridges R and Matlab.** The helper script generates the natural cubic spline basis matrix via `splines::ns()`, which Matlab's deconvolution code consumes. This cross-language design leverages R's spline infrastructure without reimplementing it in Matlab.

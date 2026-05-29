@@ -1,0 +1,5 @@
+# Deconvolution and Prior Estimation
+
+Empirical Bayes needs a prior: the mixing distribution $G$ that describes how discrimination is spread across firms. This part estimates it. It develops the log-spline deconvolution theory, annotates the baseline and industry-effects estimation in Matlab, computes the empirical-Bayes posteriors and the pairwise contrast probabilities $\pi_{ij}$ that the grade optimizer consumes, and validates the whole construction against an independent R implementation of the NPMLE.
+
+The output is a set of firm posteriors and a $\Pi$ matrix. Part 6 feeds these into the integer program of Part 2 to produce the report cards.

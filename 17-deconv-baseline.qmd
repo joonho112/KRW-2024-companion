@@ -1,0 +1,453 @@
+---
+title: "Deconvolution: Baseline Model"
+---
+
+## Overview {#sec-deconv-baseline}
+
+This chapter walks through the baseline (no industry effects) deconvolution pipeline in `decons.m` and its workhorse function `estimate_lsqnonlin.m`. The baseline model estimates three structural parameters via GMM, recovers the full distribution of latent discrimination parameters via log-spline deconvolution, and transforms the result from the precision-adjusted $v$ scale back to the original $\theta$ scale. The theoretical foundations were developed in Chapter 16; this chapter is the implementation companion.
+
+| Item | Detail |
+|------|--------|
+| Script | `code/decons.m` (baseline section, ~100 lines) |
+| Workhorse | `code/matlab_support/estimate_lsqnonlin.m` (~550 lines) |
+| Support functions | `moment_conditions.m`, `moment_conditions_w.m`, `gmm_obj.m`, `get_moments.m`, `get_moments_gmm.m`, `likelihood.m`, `get_g_theta.m` |
+| Paper section | Section 5.2 of @KRW2024 |
+| Outputs | Table 3 (baseline columns), Figure 4 (contact penalty distributions), prior density files |
+| Execution status | `documented-not-rerun` --- Matlab, approximately 18--24 hours on cluster |
+
+: Chapter metadata {#tbl-deconv-baseline-meta}
+
+
+## Pipeline Overview {#sec-pipeline-overview}
+
+The baseline deconvolution proceeds in three stages, each building on the previous:
+
+1. **GMM estimation** of structural parameters $(\beta, \mu_v, \sigma_v)$. The precision dependence parameter $\beta$ and the first two moments of the mixing distribution are estimated by two-step efficient GMM using the moment conditions from Chapter 14. This stage identifies *how much* to adjust for precision dependence and provides bias-corrected target moments for the deconvolution.
+
+2. **Log-spline deconvolution** of the $\hat{v}_i$ distribution. Using the estimated $\beta$ to construct precision-adjusted residuals, the code fits a log-spline density to the mixing distribution $G_v$ via penalized maximum likelihood. The penalty parameter is chosen by moment matching (the `minimgap` criterion from Chapter 16).
+
+3. **Change of variables** from the $v$ distribution to the $\theta$ distribution. The estimated $G_v$ is transformed back to the original parameter scale using the firm-specific standard errors, producing the prior $G_\theta$ that feeds into the posterior computations of Chapter 19.
+
+The driver script `decons.m` calls `estimate_lsqnonlin` with `group_fx=0` to execute the baseline model, then exports the estimated densities and posterior inputs as CSV files.
+
+
+## Stage 1: GMM Estimation {#sec-gmm-estimation}
+
+### Data loading and setup
+
+The pipeline begins in `decons.m` by loading the firm-level estimates:
+
+```matlab
+% Load the data for race
+data = csvread('data/theta_estimates_matlab_race.csv');
+
+% Estimate model with and without industry FE, save results
+for group_fx = 0:1;
+    [results_xi results_psi results_theta tab3 tab4 grid_results] = ...
+        estimate_lsqnonlin(data,group_fx,'race','spline');
+```
+
+The data matrix has three columns: industry indicator $d_i$, estimated contact penalty $\hat\theta_i$, and standard error $s_i$. With `group_fx=0`, the baseline model ignores industry indicators and estimates three parameters: $\mu_v$ (mean of the mixing distribution), $\log(\sigma_v)$ (log within-industry SD, exponentiated internally), and $\beta$ (precision dependence).
+
+### First-step GMM: identity weighting
+
+Inside `estimate_lsqnonlin.m`, the GMM estimation begins with identity-weighted moment conditions:
+
+```matlab
+%GMM estimates;
+n_params=3+group_fx;
+n_moments=length(moment_conditions(zeros(n_params,1),data,0,group_fx,characteristic));
+
+%First-step equally weighted;
+if isempty(it) == 0
+    "Doing `one-step' limited GMM"
+    opts=struct('Display','off','MaxFunEvals',100000,'MaxIter',10,...
+                'GradObj','off','TolFun',1e-6,'UseParallel',false);
+    if group_fx == 0
+        startp = [-1.1789, -1.5761, 0.5099]'
+    end
+    [delta_hat J_hat]=lsqnonlin(@(x)moment_conditions_w(x,data,0,...
+        group_fx,characteristic,eye(n_moments)),startp,[],[],opts);
+else
+    opts = options_fmin;
+    delta_hat=[];
+    J_hat=Inf;
+    for j=1:1000;
+        [delta_hat_temp J_hat_temp]=lsqnonlin(@(x)moment_conditions_w(x,...
+            data,0,group_fx,characteristic,eye(n_moments)),randn(n_params,1),[],[],opts);
+        if J_hat_temp<J_hat;
+            J_hat=J_hat_temp;
+            delta_hat=delta_hat_temp;
+        end;
+    end;
+end
+```
+
+The code branches on whether a SLURM array task ID is detected. On the cluster, it uses a single start from fixed starting values with a limited number of iterations (`MaxIter=10`). When running locally (no SLURM), it performs 1000 random starts from standard normal draws and retains the solution with the lowest objective value. The wrapper `moment_conditions_w` pre-multiplies the moment vector by the weighting matrix $W$ --- here the identity --- so that `lsqnonlin` minimizes the sum of squared (weighted) moments.
+
+::: {.callout-note}
+### Why `lsqnonlin` instead of `fminsearch`?
+The GMM objective $J = N \cdot \bar{g}' W \bar{g}$ is a sum of squared terms when written as $\|W^{1/2} \bar{g}\|^2$. Matlab's `lsqnonlin` is a specialized least-squares solver that exploits this structure, computing the Jacobian of the residual vector $W^{1/2} \bar{g}$ rather than the gradient of the scalar objective. This is more efficient and numerically stable than minimizing $J$ directly with a general-purpose optimizer.
+:::
+
+### Efficient GMM: optimal weighting
+
+The first-step estimates provide a consistent (but inefficient) parameter vector $\hat\delta_1$. The code then constructs the optimal weighting matrix and re-estimates:
+
+```matlab
+%Get cov matrix of moment conditions;
+[g1 Omega1]=moment_conditions(delta_hat,data,1,group_fx,characteristic);
+W = chol(inv(Omega1));
+
+%Second-step optimally weighted;
+[delta_hat_2 J_hat_2] = lsqnonlin(@(x)moment_conditions_w(x,data,0,...
+    group_fx,characteristic,W),delta_hat,[],[],opts);
+```
+
+The call to `moment_conditions` with `get_cov=1` returns $\hat\Omega_1$, the estimated variance-covariance matrix of the moment conditions evaluated at the first-step estimates. The optimal weighting matrix is $W = \text{chol}(\hat\Omega_1^{-1})$, so that the `lsqnonlin` objective becomes $\|W \bar{g}\|^2 = \bar{g}' \hat\Omega_1^{-1} \bar{g}$, the efficient GMM criterion.
+
+### Standard errors
+
+After the second step, the code computes sandwich standard errors:
+
+```matlab
+%Compute standard errors;
+[g2 Omega2]=moment_conditions(delta_hat_2,data,1,group_fx,characteristic);
+[~,~,~,~,~,~,G]=lsqnonlin(@(x)moment_conditions(x,data,0,group_fx,...
+    characteristic),delta_hat_2,[],[],optimset('Display','off',...
+    'MaxIter',0,'MaxFunEvals',0));
+C=inv(G'*inv(Omega2)*G)/length(s);
+SE=sqrt(diag(C));
+```
+
+The Jacobian $G = \partial \bar{g}/\partial \delta'$ is extracted from `lsqnonlin` by running it with zero iterations at the optimum. The sandwich formula $C = (G' \hat\Omega_2^{-1} G)^{-1} / N$ gives the asymptotic variance-covariance matrix of $\hat\delta$, and the standard errors are its diagonal square roots.
+
+### GMM-implied moments
+
+The estimated parameters are transformed into interpretable quantities via `get_moments_gmm`:
+
+```matlab
+%Moments to match in deconvolution;
+m_hat=get_moments_gmm(delta_hat_2,data,group_fx,characteristic,0);
+[~,~,~,~,~,~,dm]=lsqnonlin(@(x)get_moments_gmm(x,data,group_fx,...
+    characteristic,0),delta_hat_2,[],[],optimset('MaxIter',0,'MaxFunEvals',0));
+V_m=dm*C*(dm');
+```
+
+The function `get_moments_gmm` computes the mean and standard deviation of the mixing distribution from the raw parameter vector. The Jacobian `dm` is used to construct $V_m$, the variance-covariance matrix of these moments, via the delta method. The vector `m_hat` and matrix `V_m` are the target moments and their precision weights for the penalty calibration in Stage 2.
+
+For the baseline race model, `m_hat` contains two elements: $\mu_v$ (the mean of the $v$ distribution, exponentiated for race) and $\sigma_v$ (the within-firm standard deviation). With `extra_moments=1`, the function additionally computes $E[\theta]$ and $\text{SD}(\theta)$ for Table 3 reporting.
+
+
+## Stage 2: Spline Deconvolution {#sec-spline-deconvolution}
+
+### Constructing precision-adjusted residuals
+
+With the GMM estimates in hand, the code constructs the data that the deconvolution will operate on:
+
+```matlab
+%Construct standardized resid to deconvolve;
+v_hat=theta_hat./(s.^(beta));
+if isequal(characteristic,'gender')==1;
+    v_hat=(theta_hat - mu)./(s.^(beta));
+end;
+s_v=s.^(1-beta);
+data_decon=[d v_hat s_v];
+```
+
+For race, the residual is $\hat{v}_i = \hat\theta_i / s_i^\beta$ (multiplicative). For gender, the mean is subtracted first: $\hat{v}_i = (\hat\theta_i - \mu) / s_i^\beta$ (additive). In both cases, the adjusted standard error is $s_v = s_i^{1-\beta}$, as derived in Chapter 14. The deconvolution data matrix `data_decon` replaces the original $(\hat\theta_i, s_i)$ with $(\hat{v}_i, s_v)$.
+
+### Determining the support
+
+The support grid for the $v$ distribution must be wide enough to cover the true density but narrow enough for computational tractability. The code uses a conservative heuristic:
+
+```matlab
+%%%Support limits;
+if isequal(characteristic,'race')==1;
+    mu_xi_hat=m_hat(1);
+    sigma_xi_hat=m_hat(2);
+    supp_xi_min_1=0;
+    supp_xi_min_2=0;
+    supp_xi_min_cap=0;
+    supp_xi_max_1=max(xi_hat);
+    supp_xi_max_2=mu_xi_hat+5*sigma_xi_hat;
+    supp_xi_max_cap=mu_xi_hat+7*sigma_xi_hat;
+end;
+supp_xi_min=max(min(supp_xi_min_1,supp_xi_min_2),supp_xi_min_cap);
+supp_xi_max=min(max(supp_xi_max_1,supp_xi_max_2),supp_xi_max_cap);
+```
+
+The logic computes two candidate bounds --- one from the data range and one from the GMM-implied $\pm 5\sigma$ interval --- then takes the tighter of the two, capped at $\pm 7\sigma$ to prevent extreme extrapolation. For race, the lower bound is always zero (contact penalties are non-negative). For gender, symmetric bounds around zero are used.
+
+The baseline model uses $M = 1000$ support points (set by `supp_pts=1000` when `group_fx==0`), providing fine resolution for the density estimate.
+
+### Spline basis construction
+
+The natural cubic spline basis is computed by calling R from within Matlab:
+
+```matlab
+%Calculate Q matrix using R natural spline basis command;
+T_xi_curr=T_xi_grid(k);
+spline_info=[supp_xi T_xi_curr*ones(M_xi,1) ones(M_xi,1)];
+csvwrite(['code/matlab_support/spline_info' num2str(it) '.csv'],spline_info);
+status=system('R CMD BATCH --no-save code/matlab_support/spline_basis.R logs/spline_basis.Rout');
+Q_xi_curr=csvread(['code/matlab_support/Q' num2str(it) '.csv']);
+```
+
+The code writes the support grid and desired degrees of freedom to a CSV file, calls R's `splines::ns()` function via a batch script, and reads back the resulting $M \times T$ basis matrix $Q$. The baseline uses $T = 5$ degrees of freedom. As discussed in Chapter 16, the basis functions are natural cubic splines --- piecewise cubics that are linear beyond the boundary knots --- providing flexibility to capture asymmetric or multimodal shapes while maintaining smoothness.
+
+### Penalty grid search and parallel optimization
+
+The penalty parameter $c_\xi$ is selected by searching over a grid and choosing the value that minimizes the moment-matching gap:
+
+```matlab
+%Penalization parameter (can be grid);
+if isequal(characteristic,'race')==1;
+    if group_fx==0;
+        c_xi_grid=0.001:0.001:0.2;
+        c_psi_grid=0;
+    end;
+end;
+if (isequal(characteristic,'gender')==1);
+    if group_fx==0;
+        c_xi_grid=0.00025:0.00025:0.01;
+        c_psi_grid=0;
+    end;
+end;
+```
+
+For the baseline race model, the grid spans $c_\xi \in \{0.001, 0.002, \ldots, 0.200\}$ --- 200 candidate values. For gender, the grid is finer and narrower: $c_\xi \in \{0.00025, 0.00050, \ldots, 0.01000\}$ --- 40 candidates. In both cases, $c_\psi = 0$ because the baseline model has no industry component.
+
+The optimization runs in parallel across penalty values using `parfor`:
+
+```matlab
+parfor comb=1:length(combs)
+    %Define current parameter values;
+    c_xi_curr=combs(comb,1);
+    c_psi_curr=combs(comb,2);
+
+    %Maximize likelihood;
+    alpha_0=starts(:,comb);
+    [alpha_curr logL]=fminunc(@(x)likelihood(x,data_decon,Q_xi_curr,...
+        supp_xi,c_xi_curr,Q_psi_curr,supp_psi,c_psi_curr,group_fx,...
+        characteristic),alpha_0,options_fmin);
+
+    %Calculate fit of moments;
+    [logL_curr g_xi_curr g_psi_curr]=likelihood(alpha_curr,data,...
+        Q_xi_curr,supp_xi,c_xi_curr,Q_psi_curr,supp_psi,c_psi_curr,...
+        group_fx,characteristic);
+    m_hat_curr=get_model_moments(supp_xi,g_xi_curr,0);
+    Js(comb)=((m_hat - m_hat_curr)')*inv(V_m)*(m_hat - m_hat_curr);
+end;
+```
+
+For each penalty value, `fminunc` minimizes the penalized negative log-likelihood (the `likelihood` function from Chapter 16, @eq-penalized-likelihood). The resulting density's moments are then compared to the GMM-implied target moments via the Wald-statistic gap:
+
+$$
+J(c) = (\hat{m} - m(c))' \hat{V}_m^{-1} (\hat{m} - m(c))
+$$
+
+The penalty $c^*$ that minimizes $J(c)$ is selected. This is the `minimgap` criterion from Chapter 16 (@eq-minimgap), implemented as a grid search rather than scalar optimization.
+
+::: {.callout-important}
+### Computational cost
+With 200 penalty values for race and a 1000-point support grid, this stage is the computational bottleneck. Each penalty evaluation requires a full log-spline optimization with `fminunc`, which involves repeated evaluation of the $N \times M$ convolution matrix. The `parfor` loop distributes these across available cores, but the total wall time is still substantial --- typically 18--24 hours on a multi-core cluster node.
+:::
+
+### The `likelihood` function
+
+The objective minimized at each penalty value is the penalized negative log-likelihood. The `likelihood` function constructs the log-spline density from the coefficient vector $\alpha$, computes the convolution with normal noise for each observation, and adds the L2-norm penalty:
+
+```matlab
+%%%%Calculate mixing densities;
+g_xi=exp(Q_xi*alpha_xi - logsumexp(Q_xi*alpha_xi));
+
+%%%%Compute final objective;
+logL=-(sum(log(P_tilde)) - c_xi*sqrt(alpha_xi'*alpha_xi) - c_psi*sqrt(alpha_psi'*alpha_psi));
+```
+
+For the baseline model ($c_\psi = 0$), the second penalty term vanishes, but it is present in the source code for the industry-effects model discussed in Chapter 18.
+
+The density is computed in the log-spline form $g_m = \exp(Q_m' \alpha - A(\alpha))$ where the normalizing constant $A(\alpha) = \text{logsumexp}(Q \alpha)$ ensures the density sums to one. The penalty is $c_\xi \|\alpha\|_2$ --- the unsquared L2 norm discussed in Chapter 16. The objective is negated because `fminunc` minimizes, while the log-likelihood is to be maximized.
+
+For the baseline model with `group_fx=0`, the likelihood simplifies considerably: there is no $\psi$ component, so the convolution matrix $P$ connects observations directly to the $\xi$ support grid without integrating over industry effects.
+
+
+## Stage 3: Change of Variables {#sec-change-of-variables}
+
+The estimated density $g_v$ lives on the precision-adjusted scale. To obtain the prior over the original $\theta$ parameters, the code applies a change of variables via `get_g_theta`:
+
+```matlab
+%%%%Change of variables to get distribution of theta;
+[supp_theta g_theta]=get_g_theta(supp_xi,g_xi,supp_psi,g_psi,s,mu,...
+    beta,characteristic);
+```
+
+For the baseline model (no industry effects), the transformation is straightforward. Each firm has its own mapping from $v$ to $\theta$:
+
+- **Race:** $\theta_i = s_i^\beta \cdot v_i$, so the conditional distribution of $\theta$ given $s_i$ is a scaled version of $g_v$.
+- **Gender:** $\theta_i = \mu + s_i^\beta \cdot v_i$, a location-scale transformation.
+
+The function `get_g_theta` constructs a common $\theta$ support grid, maps each $v$ support point to a $\theta$ value for each firm $i$, assigns the corresponding probability mass to the nearest $\theta$ grid point, and averages across firms to obtain the marginal $g_\theta$:
+
+```matlab
+%Compute conditional distributions of theta for each value of s;
+G=zeros(length(supp_theta),length(s));
+for t=1:length(s);
+    for m=1:length(supp_xi);
+        for l=1:length(supp_psi);
+            if isequal(characteristic,'race')==1;
+                val=(s(t)^beta)*supp_xi(m)*supp_psi(l);
+            end;
+            diffs=abs(val-supp_theta);
+            mindiff=min(diffs);
+            G(:,t)=G(:,t)+g_xi(m)*g_psi(l)*(diffs==mindiff);
+        end;
+    end;
+end;
+
+%Average to get marginal;
+g_theta=mean(G,2);
+```
+
+The output `g_theta` is the marginal prior distribution of $\theta$ across all firms in the sample. Because different firms have different $s_i$ values, the same $v$ distribution produces different $\theta$ distributions for each firm --- the averaging over firms gives the population-level prior.
+
+
+## Log-Normal Alternative {#sec-lognormal}
+
+After estimating the spline-based model, `decons.m` also fits a parametric log-normal model for the race specification:
+
+```matlab
+% Save log-normal race estimates for use in MC evaluations
+[results_xi results_psi results_theta tab3 tab4] = ...
+    estimate_lsqnonlin(data,0,'race','lognormal');
+```
+
+Inside `estimate_lsqnonlin`, the log-normal branch bypasses the spline deconvolution entirely and constructs the density analytically from the GMM-estimated moments:
+
+```matlab
+if isequal(model, 'lognormal')==1;
+    %%%Log normal
+    logmean = log(m_hat(1)^2/(m_hat(2)^2 + m_hat(1)^2)^0.5);
+    sig = (log(m_hat(2)^2/m_hat(1)^2 + 1))^0.5;
+    pd = makedist('Lognormal','mu',logmean,'sigma',sig);
+    g_xi = pdf(pd,supp_xi);
+```
+
+The log-normal parameters are computed from the method-of-moments formulas: given mean $m_1$ and standard deviation $m_2$ of the mixing distribution, the log-normal parameters are $\mu_{\ln} = \log(m_1^2 / \sqrt{m_2^2 + m_1^2})$ and $\sigma_{\ln} = \sqrt{\log(m_2^2 / m_1^2 + 1)}$.
+
+::: {.callout-note}
+### Role of the log-normal model
+The log-normal fit is used exclusively as the data-generating process (DGP) for the Monte Carlo calibration exercise in Chapter 28. It is not part of the main results. The paper's primary estimates use the nonparametric log-spline density, which can capture distributional features --- such as heavier tails or asymmetry --- that the log-normal cannot.
+:::
+
+
+## Figure 4 --- Contact Penalty Distributions {#sec-figure4}
+
+Figure 4 of @KRW2024 displays the estimated prior densities for racial discrimination, comparing the log-spline deconvolution to the log-normal parametric alternative.
+
+::: {#fig-figure4 layout-ncol=2}
+
+![Spline density (transformed scale)](figures/figure4ai.png){#fig-figure4ai}
+
+![Spline density (original scale)](figures/figure4aii.png){#fig-figure4aii}
+
+![Log-normal density (transformed scale)](figures/figure4bi.png){#fig-figure4bi}
+
+![Log-normal density (original scale)](figures/figure4bii.png){#fig-figure4bii}
+
+Pre-computed Figure 4 from @KRW2024. Panels (a) show the log-spline deconvolution; panels (b) show the log-normal alternative. Left panels display the density on the precision-adjusted $v$ scale; right panels show the implied $\theta$ distribution with a histogram of the raw estimates overlaid.
+:::
+
+The key features visible in Figure 4 are:
+
+- The distribution is **unimodal and right-skewed** for race. Most firms have a small positive contact penalty (mild discrimination against Black applicants), with a right tail extending to firms with larger penalties.
+- The histogram of raw $\hat\theta_i$ is wider than the estimated prior density, reflecting the noise in the individual estimates. The deconvolution separates signal from noise, producing a tighter distribution.
+- The log-spline and log-normal densities are qualitatively similar for race, though the spline allows for more flexibility in the tail behavior.
+- Panels on the transformed ($v$) scale versus the original ($\theta$) scale illustrate the effect of the precision-dependent change of variables: the $\theta$ distribution is a mixture of differently-scaled copies of the $v$ distribution, one for each firm's $s_i$.
+
+
+## Table 3 Verification --- Baseline Columns {#sec-table3}
+
+Table 3 of @KRW2024 reports the GMM estimates and implied moments for both the baseline and industry-effects models. The baseline columns correspond to `group_fx=0`. The pre-computed results are stored in `tables/table3.csv`.
+
+```{r}
+#| label: tbl-table3-baseline
+#| tbl-cap: "Table 3 baseline columns (pre-computed). Columns 1 and 3 are the baseline (no industry effects) estimates for race and gender respectively."
+#| echo: false
+
+tab3 <- read.csv("tables/table3.csv", header = FALSE)
+
+row_labels <- c(
+  "beta", "SE(beta)",
+  "mu", "SE(mu)",
+  "sigma_v", "SE(sigma_v)",
+  "sigma_eta", "SE(sigma_eta)",
+  "sigma_xi", "SE(sigma_xi)",
+  "J statistic",
+  "E[theta]", "SE(E[theta])",
+  "SD(theta)", "SE(SD(theta))",
+  "Within share", "SE(Within share)"
+)
+
+df <- data.frame(
+  Parameter = row_labels,
+  `Race baseline` = round(tab3[, 1], 4),
+  `Race industry` = round(tab3[, 2], 4),
+  `Gender baseline` = round(tab3[, 3], 4),
+  `Gender industry` = round(tab3[, 4], 4)
+)
+
+knitr::kable(df, col.names = c("Parameter", "Race (baseline)", "Race (industry)",
+                                "Gender (baseline)", "Gender (industry)"),
+             align = "lrrrr")
+```
+
+Key results from the baseline columns:
+
+- **Precision dependence ($\beta$).** The race estimate is $\hat\beta \approx 0.51$ (SE $\approx 0.19$), indicating substantial precision dependence: firms with larger standard errors tend to have larger contact penalties. The gender estimate is $\hat\beta \approx 1.26$ (SE $\approx 0.24$).
+- **Mean ($\mu$).** For race, $\hat\mu \approx 0.31$ on the raw scale (exponentiated from the GMM parameterization). This reflects the average contact penalty ratio across firms. For gender, $\hat\mu \approx -0.009$, close to zero.
+- **Standard deviation ($\sigma_v$).** For race, $\hat\sigma_v \approx 0.21$, indicating meaningful heterogeneity in the mixing distribution. For gender, $\hat\sigma_v \approx 1.23$.
+- **$J$ statistic.** The over-identification test statistics are $J \approx 0.10$ (race) and $J \approx 0.01$ (gender), both small, suggesting the moment conditions are not rejected.
+- **Implied $\theta$ moments.** The mean and standard deviation of the implied $\theta$ distribution --- computed via the delta method in `get_moments_gmm` with `extra_moments=1` --- appear in the lower rows.
+
+
+## Output Files {#sec-outputs}
+
+The baseline iteration of the `decons.m` loop produces the following files in the `dump/` directory:
+
+| File | Contents |
+|------|----------|
+| `g_xi_groupfx0_race.csv` | Support grid, density values, $\mu$, and $\beta$ for the $v$ distribution (race) |
+| `g_theta_groupfx0_race.csv` | Support grid and density for the $\theta$ distribution (race) |
+| `posteriors_groupfx0_race.csv` | Posterior means, second moments, and credible intervals (computed by `get_posteriors`, covered in Chapter 19) |
+| `Pi_groupfx0_race.csv` | Pairwise probability matrix $\Pi$ (covered in Chapter 19) |
+| `grid_results_groupfx0_race.csv` | Penalty grid search results: $(c_\xi, c_\psi, J, \log L)$ for each grid point |
+| `g_xi_groupfx_lognorm_race.csv` | Log-normal density for Monte Carlo calibration |
+
+: Baseline output files for race. Gender produces analogous files with `_gender` suffix. {#tbl-outputs}
+
+After both `group_fx=0` and `group_fx=1` loops complete for both race and gender, `decons.m` writes the consolidated Table 3 results:
+
+```matlab
+% Write Table 3 results
+csvwrite(['tables/table3.csv'],tab3_all);
+csvwrite(['tables/tableF4.csv'],tab4_all);
+```
+
+
+## Summary {#sec-deconv-baseline-summary}
+
+This chapter documented the baseline deconvolution pipeline --- the `group_fx=0` path through `decons.m` and `estimate_lsqnonlin.m`. The key elements are:
+
+1. **GMM estimation.** Two-step efficient GMM identifies three structural parameters $(\mu_v, \sigma_v, \beta)$ using four moment conditions derived from the precision dependence model (Chapter 14). The 1000 random starts (local mode) or fixed starting values (cluster mode) guard against local optima. Standard errors follow the sandwich formula.
+
+2. **Log-spline deconvolution.** With $\beta$ estimated, the code constructs precision-adjusted residuals $\hat{v}_i = \hat\theta_i / s_i^\beta$ and fits a log-spline density to the mixing distribution $G_v$. The density is evaluated on a 1000-point support grid with $T = 5$ spline basis functions. The penalty parameter $c_\xi$ is selected by minimizing the moment-matching gap $J(c)$ over a grid of 200 candidate values (race) or 40 candidates (gender).
+
+3. **Change of variables.** The estimated $g_v$ is transformed to the $\theta$ scale via `get_g_theta`, which maps each support point through the firm-specific scaling $\theta = s_i^\beta \cdot v$ (race) and averages across firms.
+
+4. **Key findings.** $\hat\beta \approx 0.51$ for race confirms significant precision dependence --- failing to account for the correlation between $\theta_i$ and $s_i$ would bias the posterior shrinkage estimates. The prior reveals meaningful heterogeneity, with a unimodal, right-skewed distribution of racial contact penalties.
+
+5. **Log-normal alternative.** A parametric log-normal fit is estimated separately for use in the Monte Carlo calibration (Chapter 28) but does not enter the main results.
+
+Chapter 18 extends this pipeline to the two-level model with industry effects (`group_fx=1`), and Chapter 19 uses the estimated priors to compute firm-level posterior distributions and the pairwise probability matrices that drive the grading optimization.

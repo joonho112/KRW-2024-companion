@@ -1,0 +1,3 @@
+# Appendices
+
+The machine-checked appendices close the loop: one re-derives the headline quantities directly from the shipped data at render time, and the other maintains the running register of every point at which the companion, the archive, and the published paper diverge.

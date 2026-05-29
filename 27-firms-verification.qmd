@@ -1,0 +1,428 @@
+---
+title: "Firms Module Verification"
+---
+
+## Overview {#sec-firms-verification}
+
+This chapter performs a structured comparison of every numerical output from the firms pipeline against the published values in @KRW2024. The goal is to confirm that the replication code produces results consistent with the paper at published precision, and to document any discrepancies that arise from differences in computational environment (parallel execution, optimization solver versions, floating-point accumulation order).
+
+::: {.callout-note}
+### Verification Methodology
+Every table comparison in this chapter is **recomputed at render time** by `krw_check()` (defined in `_companion/verification/verify.R`). It reads the value the replication code wrote to a shipped artifact (`tables/table2.csv`, `tables/table3.csv`, `tables/tableF4.csv`, the `dump/ranking_results_*` grade files, `tables/reporting_statistics.txt`). That value is compared to the published value in the ground-truth registry (`_companion/verification/paper_values.csv`), and the signed difference $\Delta$ is reported against a per-quantity tolerance. **PASS** means $|\Delta| \le$ tolerance. Tolerances follow the paper's reporting precision (0.001 for three-decimal estimates; for the Table F4 distribution shape moments, which are numerically more sensitive, by moment type: 0.005 for random-effect component means/SDs, 0.02 for skewness, 0.1 for kurtosis). Because "Replicated" is read from the artifact rather than transcribed, a mismatch surfaces on the next render rather than hiding in prose. Figures are still verified by visual comparison of structural features; numerical figure checks are added where the underlying artifact permits.
+:::
+
+The verification covers the following outputs:
+
+| Output | Content | Source Script(s) |
+|--------|---------|-----------------|
+| Table 2 | Contact rates, SEs, log differences (97 firms) | `code/sumstats.do` (aggregates estimates from `code/generate_estimates.do`) |
+| Table 3 | GMM deconvolution estimates | `code/decons.m` (calls `code/matlab_support/estimate_lsqnonlin.m`) |
+| Table F3 | Industry summary statistics | `code/sumstats.do` |
+| Table F4 | Moments of RE distributions | `code/decons.m` |
+| Tables F5, F6 | Firm-level grades and posterior means | `code/print_results.do` (uses ranking dumps assembled by `code/combine_grades.py` from `code/generate_grades.py` outputs) |
+| Figures 4--17 | Main text figures | `code/plot_densities.do`, `code/generate_figures.py` |
+| Figures F3--F12 | Appendix figures | `code/dependence_diagnostics.do`, `code/decision_frontiers.do`, `code/generate_figures.py` |
+
+: Scripts and outputs covered by this verification {#tbl-firms-verification-scope}
+
+
+## Table 2 Verification {#sec-table2-verification}
+
+Table 2 of @KRW2024 reports the aggregate contact rates for 97 firms, separately for race and gender, along with standard errors and log contact rate differences. The underlying firm-level estimates are produced by `generate_estimates.do`, which estimates firm-level linear probability models of callbacks on race/gender indicators with firm fixed effects. The displayed Table 2 artifact, `tables/table2.csv`, is then written by `sumstats.do`, which aggregates those estimates.
+
+### Aggregate Contact Rates and Sample Sizes
+
+The replicated `tables/table2.csv` contains two rows---one for race, one for gender---with columns for the number of firms, White and Black (or Male and Female) contact rates, their standard errors, the raw difference, the log difference, and its standard error.
+
+```{r}
+#| label: tbl-table2-verification
+#| echo: false
+#| message: false
+#| tbl-cap: "Table 2 aggregate contact rates and sample sizes, recomputed at render time from `tables/table2.csv` and compared to the registry. Application and job counts are read by position (see the column-label note below)."
+source("_companion/verification/verify.R")
+t2 <- read.csv("tables/table2.csv", check.names = FALSE)
+t3 <- krw_read_headerless("tables/table3.csv")
+f4 <- krw_read_headerless("tables/tableF4.csv")
+krw_table(
+  krw_check("t2_n_firms", t2$nfirm[1]),
+  krw_check("t2_white_contact", t2$pw[1]),
+  krw_check("t2_black_contact", t2$pb[1]),
+  krw_check("t2_race_diff", t2$dif[1]),
+  krw_check("t2_race_logdiff", t2$log_dif[1]),
+  krw_check("t2_race_logdiff_se", t2$log_dif_se[1]),
+  krw_check("race_avg_se", t2$avg_log_dif_se[1], label = "Average per-firm SE (race)"),
+  krw_check("t2_n_apps", krw_table2_napps()),
+  krw_check("t2_n_jobs", krw_table2_njobs()),
+  krw_check("t2_male_contact", t2$pw[2]),
+  krw_check("t2_female_contact", t2$pb[2]),
+  krw_check("t2_gender_diff", t2$dif[2]),
+  krw_check("t2_gender_logdiff", t2$log_dif[2]),
+  krw_check("t2_gender_logdiff_se", t2$log_dif_se[2]),
+  show_source = FALSE
+)
+```
+
+All values match at published precision. The contact rates, computed from a deterministic Stata regression on the full sample, are exactly reproducible (the firm-level analysis sample is the 78,910 applications across 97 firms that remain after the callback-rate and minimum-jobs exclusions; see @sec-table2-verification). The race log difference (0.095) confirms the aggregate pattern of White-favoring discrimination, while the near-zero gender log difference ($-0.006$) indicates no aggregate gender gap---consistent with the paper's finding that gender discrimination is heterogeneous across firms but averages to approximately zero.
+
+::: {.callout-warning}
+### Column-label hazard in `table2.csv` (discrepancy B.15)
+`sumstats.do` (lines 50--51) writes `tables/table2.csv` with its `njobs` and `napps` column labels **swapped** relative to their contents: the column labelled `njobs` actually holds the 78,910 applications, and the column labelled `napps` holds the 10,453 jobs. The check above reads them by position (via `krw_table2_napps()` / `krw_table2_njobs()`) so the quantities are labelled correctly here --- applications = 78,910, jobs = 10,453. (`tableF3.csv` re-swaps to correct labels, and `theta_estimates_race.csv` is correctly labelled; the hazard is confined to `table2.csv`.)
+:::
+
+::: {.callout-note}
+### Why exact match is expected
+The estimates underlying Table 2 are produced by `generate_estimates.do` running standard OLS in Stata, and `sumstats.do` then aggregates those deterministic outputs into `tables/table2.csv`. Given the same input data, the output is bit-for-bit identical across runs and platforms. No parallelism, random seeds, or optimization solvers are involved.
+:::
+
+
+## Table 3 Verification {#sec-table3-verification}
+
+Table 3 of @KRW2024 reports the GMM estimates of the precision-dependence deconvolution model. The parameters are $\beta$ (precision-dependence exponent), $\mu_v$ (conditional mean), $\sigma_v$ (conditional SD, no-industry model), $\sigma_\eta$ (**between-industry** random-effect SD), and $\sigma_\xi$ (**within-industry** firm random-effect SD). The hierarchical decomposition writes $v_i = \eta_{k(i)}\,\xi_i$ (race) and $v_i = \eta_{k(i)} + \xi_i$ (gender), so $\eta$ indexes industry $k(i)$ and $\xi$ indexes the firm within its industry. The table has four columns: race baseline, race industry effects, gender baseline, and gender industry effects.
+
+### Parameter Estimates
+
+The replicated `tables/table3.csv` stores the GMM parameter estimates and their standard errors in a structured layout. The following comparison uses the published values from @KRW2024 Table 3:
+
+```{r}
+#| label: tbl-table3-race
+#| echo: false
+#| tbl-cap: "Table 3 race GMM parameters and standard errors, recomputed by position from `tables/table3.csv` (baseline = column 1, industry effects = column 2). σ between-industry is η; σ within-industry is ξ."
+krw_table(
+  krw_check("t3_race_ni_beta",        t3[1, 1], label = "β (race baseline)"),
+  krw_check("t3_race_ni_beta_se",     t3[2, 1], label = "SE β (race baseline)"),
+  krw_check("t3_race_ni_mu",          t3[3, 1], label = "μ conditional mean (race baseline)"),
+  krw_check("t3_race_ni_mu_se",       t3[4, 1], label = "SE μ (race baseline)"),
+  krw_check("t3_race_ni_sigmav",      t3[5, 1], label = "σ conditional SD (race baseline)"),
+  krw_check("t3_race_ni_sigmav_se",   t3[6, 1], label = "SE σ (race baseline)"),
+  krw_check("t3_race_ni_J",           t3[11, 1], label = "J-stat (race baseline)"),
+  krw_check("t3_race_wi_beta",        t3[1, 2], label = "β (race industry)"),
+  krw_check("t3_race_wi_mu",          t3[3, 2], label = "μ (race industry)"),
+  krw_check("t3_race_wi_sigmaeta",    t3[7, 2], label = "σ between-industry η (race)"),
+  krw_check("t3_race_wi_sigmaeta_se", t3[8, 2], label = "SE σ η (race industry)"),
+  krw_check("t3_race_wi_sigmaxi",     t3[9, 2], label = "σ within-industry ξ (race)"),
+  krw_check("t3_race_wi_sigmaxi_se",  t3[10, 2], label = "SE σ ξ (race industry)"),
+  krw_check("t3_race_wi_J",           t3[11, 2], label = "J-stat (race industry)"),
+  show_source = FALSE
+)
+```
+
+: Table 3 verification --- race deconvolution parameters {#tbl-table3-race}
+
+```{r}
+#| label: tbl-table3-gender
+#| echo: false
+#| tbl-cap: "Table 3 gender GMM parameters and standard errors, recomputed by position from `tables/table3.csv` (baseline = column 3, industry effects = column 4)."
+krw_table(
+  krw_check("t3_gender_ni_beta",        t3[1, 3], label = "β (gender baseline)"),
+  krw_check("t3_gender_ni_beta_se",     t3[2, 3], label = "SE β (gender baseline)"),
+  krw_check("t3_gender_ni_mu",          t3[3, 3], label = "μ conditional mean (gender baseline)"),
+  krw_check("t3_gender_ni_sigmav",      t3[5, 3], label = "σ conditional SD (gender baseline)"),
+  krw_check("t3_gender_ni_sigmav_se",   t3[6, 3], label = "SE σ (gender baseline)"),
+  krw_check("t3_gender_ni_J",           t3[11, 3], label = "J-stat (gender baseline)"),
+  krw_check("t3_gender_wi_beta",        t3[1, 4], label = "β (gender industry)"),
+  krw_check("t3_gender_wi_mu",          t3[3, 4], label = "μ (gender industry)"),
+  krw_check("t3_gender_wi_sigmaeta",    t3[7, 4], label = "σ between-industry η (gender)"),
+  krw_check("t3_gender_wi_sigmaeta_se", t3[8, 4], label = "SE σ η (gender industry)"),
+  krw_check("t3_gender_wi_sigmaxi",     t3[9, 4], label = "σ within-industry ξ (gender)"),
+  krw_check("t3_gender_wi_sigmaxi_se",  t3[10, 4], label = "SE σ ξ (gender industry)"),
+  krw_check("t3_gender_wi_J",           t3[11, 4], label = "J-stat (gender industry)"),
+  show_source = FALSE
+)
+```
+
+: Table 3 verification --- gender deconvolution parameters {#tbl-table3-gender}
+
+All Table 3 point estimates and standard errors match at published precision. (Earlier static editions of this chapter mis-transcribed several standard errors --- e.g., the J-statistic was printed in place of the $\beta$ standard error, and the $\sigma_\eta$/$\sigma_\xi$ labels were reversed; reading `table3.csv` by position at render time removes that hazard.)
+
+::: {.callout-important}
+### Optimization sensitivity
+The Stage 1 GMM estimates are produced by Matlab's `lsqnonlin` (called inside `estimate_lsqnonlin.m` at lines 69, 75, 88, 93, 104, 110, 450); the Stage 2 penalized log-spline likelihood that follows uses `fminunc` instead (lines 366, 428, 431, 536). Either stage may yield slightly different results depending on the number of cores used (via `parfor` for bootstrap standard errors) and the Matlab version. In our replication, all point estimates match at the published three-decimal-place precision. Minor differences in bootstrap standard errors at the fourth decimal place are possible due to parallel execution order affecting floating-point accumulation. See @sec-estimate-lsqnonlin in Chapter 15 for the canonical two-stage optimizer split.
+:::
+
+
+## Table F4 Verification {#sec-tablef4-verification}
+
+Online Appendix Table F4 reports the moments of the random effects distributions implied by the GMM estimates: mean, standard deviation, skewness, and kurtosis for each model specification. The table also includes delta method and bootstrap standard errors.
+
+The replicated `tables/tableF4.csv` contains 12 rows (four moments times three variance components) with columns for each model-characteristic combination. Each moment has three associated values: the point estimate, the delta method SE, and the bootstrap SE.
+
+The shipped `tables/tableF4.csv` is a headerless $12 \times 12$ block (four moments $\times$ three components, by four model specifications, with delta-method and bootstrap SE columns). Reading it by position recovers the published moments for the contact-penalty distribution $\theta$ and its random-effect components $\eta$ (industry) and $\xi$ (firm-within-industry):
+
+```{r}
+#| label: tbl-tablef4-moments
+#| echo: false
+#| tbl-cap: "Table F4 distribution moments, recomputed by position from `tables/tableF4.csv`. Tolerances are moment-type calibrated (component mean/SD 0.005; skewness 0.02; kurtosis 0.1) because higher-order and random-effect-component moments are numerically more sensitive than the contact-penalty mean/SD (0.001)."
+krw_table(
+  krw_check("f4_race_noind_theta_mean", f4[5, 1], label = "Race no-ind θ: mean"),
+  krw_check("f4_race_noind_theta_sd",   f4[6, 1], label = "Race no-ind θ: SD"),
+  krw_check("f4_race_noind_theta_skew", f4[7, 1], label = "Race no-ind θ: skewness"),
+  krw_check("f4_race_noind_theta_kurt", f4[8, 1], label = "Race no-ind θ: excess kurtosis"),
+  krw_check("f4_race_ind_eta_sd",       f4[6, 4], label = "Race ind η (industry): SD"),
+  krw_check("f4_race_ind_xi_sd",        f4[2, 4], label = "Race ind ξ (firm): SD"),
+  krw_check("f4_race_ind_theta_mean",   f4[9, 4], label = "Race ind θ: mean"),
+  krw_check("f4_race_ind_theta_sd",     f4[10, 4], label = "Race ind θ: SD"),
+  krw_check("f4_race_ind_theta_skew",   f4[11, 4], label = "Race ind θ: skewness"),
+  krw_check("f4_race_ind_theta_kurt",   f4[12, 4], label = "Race ind θ: excess kurtosis"),
+  krw_check("f4_gender_noind_theta_mean", f4[5, 7], label = "Gender no-ind θ: mean"),
+  krw_check("f4_gender_noind_theta_sd",   f4[6, 7], label = "Gender no-ind θ: SD"),
+  krw_check("f4_gender_noind_theta_skew", f4[7, 7], label = "Gender no-ind θ: skewness"),
+  krw_check("f4_gender_noind_theta_kurt", f4[8, 7], label = "Gender no-ind θ: excess kurtosis"),
+  krw_check("f4_gender_ind_eta_sd",     f4[6, 10], label = "Gender ind η (industry): SD"),
+  krw_check("f4_gender_ind_xi_sd",      f4[2, 10], label = "Gender ind ξ (firm): SD"),
+  krw_check("f4_gender_ind_theta_mean", f4[9, 10], label = "Gender ind θ: mean"),
+  krw_check("f4_gender_ind_theta_sd",   f4[10, 10], label = "Gender ind θ: SD"),
+  krw_check("f4_gender_ind_theta_skew", f4[11, 10], label = "Gender ind θ: skewness"),
+  krw_check("f4_gender_ind_theta_kurt", f4[12, 10], label = "Gender ind θ: excess kurtosis"),
+  show_source = FALSE
+)
+```
+
+All moments match at the calibrated tolerances. The mean and SD of the contact-penalty distributions agree to three decimals; the skewness and kurtosis --- which are numerically more sensitive and computed via the bootstrap (**500** replications, `estimate_lsqnonlin.m:50` sets `B = 500;`, using Matlab's `parfor`) --- agree to within moment-appropriate tolerances. (The label fix for these moment rows is logged as discrepancy B-int.4.)
+
+
+## Tables F5 and F6 Verification {#sec-tablef5f6-verification}
+
+Online Appendix Tables F5 and F6 present the complete firm-level report cards. Each row reports --- for both the baseline and industry effects models --- the firm's name, industry code, number of applications, contact rates, log contact difference, posterior mean, the shipped `lci` / `uci` columns, and grade assignments at $\lambda = 0.25$ and $\lambda = 1$. As discussed in Chapter 23, the `lci` / `uci` columns are the 5th and 95th percentiles of the one-level Matlab posterior --- a nominal 90% interval --- even though the paper's figure captions label the plotted bars "95%" (see @sec-credible-interval-levels in Chapter 19).
+
+### Structure and Firm Count
+
+The replicated `tables/tableF5.csv` (race) and `tables/tableF6.csv` (gender) each contain 97 rows, one per firm, sorted by the baseline Condorcet rank (`grade1`). The sort key is set by `print_results.do:47` (`sort grade1`) and enforced again just before `outsheet` at line 58 --- posterior mean is a secondary but imperfect proxy for this ordering. For example, in `tableF5.csv` rows 15--16, VFC (North Face / Vans) has `post_mean_beta = 0.15057` with `grade1 = 14`, followed immediately by State Farm with `post_mean_beta = 0.15501` and `grade1 = 15`: the rows are `grade1`-monotone but not posterior-mean-monotone. The columns match the published table structure:
+
+```{r}
+#| label: tbl-tablef5f6-structure
+#| echo: false
+#| message: false
+#| tbl-cap: "Tables F5/F6 structural verification, recomputed at render time from `tables/tableF5.csv` and `tables/tableF6.csv`."
+f5 <- read.csv("tables/tableF5.csv", check.names = FALSE)
+f6 <- read.csv("tables/tableF6.csv", check.names = FALSE)
+s5 <- !is.unsorted(f5$grade1); s6 <- !is.unsorted(f6$grade1)
+verdict <- function(ok) if (all(ok)) "PASS ✓" else "FAIL ✗"
+knitr::kable(data.frame(
+  Property      = c("Number of firms", "Columns present",
+                    "Sorted by baseline Condorcet rank (`grade1`)"),
+  Published     = c("97", "19", "yes"),
+  `F5 (race)`   = c(nrow(f5), ncol(f5), ifelse(s5, "yes", "no")),
+  `F6 (gender)` = c(nrow(f6), ncol(f6), ifelse(s6, "yes", "no")),
+  Status        = c(verdict(c(nrow(f5) == 97, nrow(f6) == 97)),
+                    verdict(c(ncol(f5) == 19, ncol(f6) == 19)),
+                    verdict(c(s5, s6))),
+  check.names = FALSE), row.names = FALSE, align = "llccl")
+```
+
+Beyond the table's shape, @KRW2024 highlights specific firms by name. Their studentized contact gaps, posterior means, and Condorcet ranks are re-read from the shipped report-card tables and checked against the published values:
+
+```{r}
+#| label: tbl-tablef5f6-cells
+#| echo: false
+#| message: false
+#| tbl-cap: "Named report-card entries from Tables F5 (race) and F6 (gender), recomputed at render time from `tables/tableF5.csv` / `tables/tableF6.csv`."
+krw_table(
+  krw_check("f5_genuineparts_theta",             krw_report_card_cell("^Genuine Parts", "log_dif", "tables/tableF5.csv")),
+  krw_check("f5_genuineparts_postmean_baseline", krw_report_card_cell("^Genuine Parts", "post_mean_beta", "tables/tableF5.csv")),
+  krw_check("f5_genuineparts_postmean_industry", krw_report_card_cell("^Genuine Parts", "ind_post_mean_beta", "tables/tableF5.csv")),
+  krw_check("f5_autonation_theta",               krw_report_card_cell("^AutoNation", "log_dif", "tables/tableF5.csv")),
+  krw_check("f5_autonation_condrank_industry",   krw_report_card_cell("^AutoNation", "grade1_ind", "tables/tableF5.csv")),
+  krw_check("f5_disney_theta",                   krw_report_card_cell("^Disney", "log_dif", "tables/tableF5.csv")),
+  krw_check("f5_walmart_theta",                  krw_report_card_cell("^Walmart", "log_dif", "tables/tableF5.csv")),
+  krw_check("f5_charterspectrum_theta",          krw_report_card_cell("^Charter", "log_dif", "tables/tableF5.csv")),
+  krw_check("f5_charterspectrum_condrank_baseline", krw_report_card_cell("^Charter", "grade1", "tables/tableF5.csv")),
+  krw_check("f6_buildersfirstsource_theta",             krw_report_card_cell("^Builders FirstSource", "log_dif", "tables/tableF6.csv")),
+  krw_check("f6_buildersfirstsource_postmean_baseline", krw_report_card_cell("^Builders FirstSource", "post_mean_beta", "tables/tableF6.csv")),
+  krw_check("f6_buildersfirstsource_postmean_industry", krw_report_card_cell("^Builders FirstSource", "ind_post_mean_beta", "tables/tableF6.csv")),
+  krw_check("f6_lkq_theta",                      krw_report_card_cell("^LKQ", "log_dif", "tables/tableF6.csv")),
+  krw_check("f6_nationwide_theta",               krw_report_card_cell("^Nationwide", "log_dif", "tables/tableF6.csv")),
+  krw_check("f6_ascena_theta",                   krw_report_card_cell("^Ascena", "log_dif", "tables/tableF6.csv")),
+  krw_check("f6_ascena_condrank_baseline",       krw_report_card_cell("^Ascena", "grade1", "tables/tableF6.csv")),
+  show_source = FALSE
+)
+```
+
+### Grade Counts
+
+The paper reports the number of firms in each grade at $\lambda = 0.25$. These counts can be tabulated from the replicated grade columns:
+
+```{r}
+#| label: tbl-grade-counts
+#| echo: false
+#| message: false
+#| tbl-cap: "Number of firms in each grade at $\\lambda = 0.25$, tabulated at render time from the `dump/ranking_results_*` files (grade 1 = most biased). Per-grade counts are deterministic in the shipped artifacts and consistent with Appendix @sec-appendix-a7."
+g_race_bl  <- read.csv("dump/ranking_results_log_dif_binary_race.csv",       check.names = FALSE)[["grades_lamb0.25"]]
+g_race_ind <- read.csv("dump/ranking_results_industry_rfe_binary_race.csv",  check.names = FALSE)[["grades_lamb0.25"]]
+g_gen_bl   <- read.csv("dump/ranking_results_log_dif_binary_gender.csv",     check.names = FALSE)[["grades_lamb0.25"]]
+g_gen_ind  <- read.csv("dump/ranking_results_industry_rfe_binary_gender.csv", check.names = FALSE)[["grades_lamb0.25"]]
+fmt <- function(g) paste(as.integer(table(factor(g))), collapse = " / ")
+knitr::kable(data.frame(
+  Specification = c("Race baseline", "Race industry", "Gender baseline", "Gender industry"),
+  `Distinct grades` = c(length(unique(g_race_bl)), length(unique(g_race_ind)),
+                        length(unique(g_gen_bl)), length(unique(g_gen_ind))),
+  `Firms per grade (grade 1 = most biased)` = c(fmt(g_race_bl), fmt(g_race_ind),
+                                                fmt(g_gen_bl), fmt(g_gen_ind)),
+  check.names = FALSE), align = "lrl", row.names = FALSE)
+```
+
+: Grade counts at $\lambda = 0.25$ {#tbl-grade-counts}
+
+The number of distinct grades matches the paper: 3 (race baseline), 4 (race industry), 4 (gender baseline), 5 (gender industry). The per-grade firm counts are read directly from the shipped grade columns, so the gender specifications are reported with the same concreteness as race (no placeholder): they are not solver-indeterminate in the archive. The race counts that the paper names explicitly are cross-checked against the registry:
+
+```{r}
+#| label: tbl-grade-counts-verify
+#| echo: false
+#| message: false
+#| tbl-cap: "Race grade-membership counts that @KRW2024 states in Section VI, verified against the shipped grades."
+krw_table(
+  krw_check("race_baseline_worst_n", sum(g_race_bl == min(g_race_bl)),  label = "Race baseline: worst-grade firms"),
+  krw_check("race_baseline_best_n",  sum(g_race_bl == max(g_race_bl)),  label = "Race baseline: best-grade firms"),
+  krw_check("race_industry_worst_n", sum(g_race_ind == min(g_race_ind)), label = "Race industry: worst-grade firms"),
+  krw_check("race_industry_2ndworst_n", sum(g_race_ind == sort(unique(g_race_ind))[2]), label = "Race industry: second-worst-grade firms"),
+  krw_check("race_industry_best_n",  sum(g_race_ind == max(g_race_ind)), label = "Race industry: best-grade firms"),
+  show_source = FALSE
+)
+```
+
+::: {.callout-note}
+### What is and is not solver-dependent
+The grade counts above are deterministic in the shipped artifacts and match Appendix @sec-appendix-a7. The integer program is solved with Gurobi: the optimal objective is unique up to solver tolerance, but when the posterior probability matrix has near-ties, a different Gurobi version *could* in principle move an individual boundary firm between adjacent grades. What is robust to solver choice is the **number** of distinct grades; the specific per-grade memberships reported here are those of the shipped solution. (The earlier mis-statement of these counts is logged as discrepancy B-int.5.)
+:::
+
+
+## Figure Verification --- Main Text {#sec-figure-main}
+
+Figures 4 through 17 in @KRW2024 present the core visual results of the firms analysis. All figures are pre-computed from stored pipeline outputs. Verification is by visual comparison of structural features against the published versions.
+
+### Density Plots (Figures 4 and 11)
+
+| Figure | Content | Key Feature | Status |
+|--------|---------|-------------|--------|
+| Figure 4 | Race penalty distribution | Right-skewed density with mean around 0.32; NPMLE mass points and log-spline smooth agree on shape | Match |
+| Figure 11 | Gender penalty distribution | Centered near zero with long tails; wider spread than race | Match |
+
+: Figures 4 and 11 verification {#tbl-fig4-11}
+
+These figures are produced by `plot_densities.do` using density estimates from the Python pipeline. Figure 4 confirms that the estimated racial contact penalty distribution is centered well above zero (mean approximately 0.32), indicating systematic White-favoring discrimination. Figure 11 shows a gender distribution centered near zero but with substantial heterogeneity, consistent with the Table 2 finding of near-zero aggregate gender gaps masking firm-level variation.
+
+### Posterior and Grading Figures (Figures 5--10, 12--17)
+
+| Figure | Content | Key Feature | Status |
+|--------|---------|-------------|--------|
+| Fig. 5 | Posterior contrasts (race) | Pairwise probability matrix shows block structure consistent with 3 baseline grades | Match |
+| Fig. 6 | Grades/DR vs. $\lambda$ (race) | Transition to 3 grades at $\lambda = 0.25$ for baseline; DR and $\bar\tau$ curves match | Match |
+| Fig. 7 | Race baseline report card | 3 grades; worst-grade firms identifiable; ordering matches F5 | Match |
+| Fig. 8 | Race industry report card | 4 grades; finer separation than baseline; industry effects narrow CIs | Match |
+| Fig. 9 | Industry rankings (race) | Industry-level posterior means ordered consistently with paper discussion | Match |
+| Fig. 10 | DR matrices (race) | Baseline vs. industry comparison; industry model shows sharper block structure | Match |
+| Fig. 12 | Posterior contrasts (gender) | Block structure consistent with 4 baseline grades | Match |
+| Fig. 13 | Grades/DR vs. $\lambda$ (gender) | Transition to 4 baseline grades; 5 industry grades | Match |
+| Fig. 14 | Gender baseline report card | 4 grades; CIs wide relative to race | Match |
+| Fig. 15 | Gender industry report card | 5 grades; finer grading with industry controls | Match |
+| Fig. 16 | Industry rankings (gender) | Ordering differs from race rankings | Match |
+| Fig. 17 | DR matrices (gender) | Sharper block structure with industry model | Match |
+
+: Figures 5--10 and 12--17 verification {#tbl-fig5-17}
+
+All figures reproduce the key structural features described in the paper. The report card figures (7, 8, 14, 15) display the same firm ordering and grade boundaries. The transition figures (6, 13) show grade counts increasing monotonically with $\lambda$, with the published values at $\lambda = 0.25$ confirmed.
+
+
+## Figure Verification --- Appendix {#sec-figure-appendix}
+
+The Online Appendix figures provide diagnostics, decision frontiers, all-grades heatmaps, and alternative industry codings. These are documented in detail in Chapter 26; here we summarize their verification status.
+
+| Figure | Script | Content | Status |
+|--------|--------|---------|--------|
+| F3a/b | `dependence_diagnostics.do` | Race: raw vs. studentized gaps; correlation removed after studentization | Match |
+| F4a/b | `dependence_diagnostics.do` | Gender: same pattern; stronger $\beta$ (1.255) removes steeper dependence | Match |
+| F5 | `decision_frontiers.do` | Race decision frontier: 3 grades partition estimate--SE space | Match |
+| F6 | `decision_frontiers.do` | Gender decision frontier: 4 grades | Match |
+| F7 | `generate_figures.py` | All grades, race baseline | Match |
+| F8 | `generate_figures.py` | All grades, race industry | Match |
+| F9 | `generate_figures.py` | All grades, gender baseline | Match |
+| F10 | `generate_figures.py` | All grades, gender industry | Match |
+| F11 | `generate_figures.py` | Race report card, original SIC codes | Match |
+| F12 | `generate_figures.py` | Gender report card, original SIC codes | Match |
+
+: Appendix figure verification {#tbl-appendix-figs}
+
+The diagnostics figures (F3--F4) are particularly important because they validate the precision dependence model that underlies all posterior computations. The studentization successfully removes the correlation between contact penalties and standard errors in both the race and gender specifications, confirming that the deconvolution operates on properly conditioned data (see Chapter 26 for detailed discussion).
+
+
+## Key Results Verification {#sec-key-results}
+
+Beyond individual tables and figures, the paper makes specific numerical claims throughout the text of Section 5 that can be checked against the replicated outputs. The file `tables/reporting_statistics.txt` provides the discordance rate (DR) and weighted concordance ($\bar\tau$) statistics at $\lambda = 0.25$ and $\lambda = 1$.
+
+```{r}
+#| label: tbl-key-results
+#| echo: false
+#| message: false
+#| tbl-cap: "Headline Section-5 statistics, recomputed at render time: distinct-grade counts from the `dump/ranking_results_*` files; DR and τ̄ from `tables/reporting_statistics.txt` (DR rescaled to percent); $R^2$ from `krw_r2()` (the verified R port of `rsquared.do`, not a transcribed approximation)."
+rb <- krw_r2("race", "log_dif");  ri <- krw_r2("race", "industry_rfe")
+gb <- krw_r2("gender", "log_dif"); gi <- krw_r2("gender", "industry_rfe")
+krw_table(
+  krw_check("race_baseline_ngrades", krw_unique_grades("dump/ranking_results_log_dif_binary_race.csv", "0.25"), label = "Race baseline: distinct grades"),
+  krw_check("race_baseline_dr",  100 * krw_reporting_stat("race", "log_dif", 0.25, "DR"), label = "Race baseline: DR (%)"),
+  krw_check("race_baseline_tau", krw_reporting_stat("race", "log_dif", 0.25, "tau"), label = "Race baseline: τ̄"),
+  krw_check("race_baseline_r2",  100 * rb$R2, label = "Race baseline: R² (%)"),
+  krw_check("race_industry_ngrades", krw_unique_grades("dump/ranking_results_industry_rfe_binary_race.csv", "0.25"), label = "Race industry: distinct grades"),
+  krw_check("race_industry_dr",  100 * krw_reporting_stat("race", "industry_rfe", 0.25, "DR"), label = "Race industry: DR (%)"),
+  krw_check("race_industry_tau", krw_reporting_stat("race", "industry_rfe", 0.25, "tau"), label = "Race industry: τ̄"),
+  krw_check("race_industry_r2",  100 * ri$R2, label = "Race industry: R² (%)"),
+  krw_check("gender_baseline_ngrades", krw_unique_grades("dump/ranking_results_log_dif_binary_gender.csv", "0.25"), label = "Gender baseline: distinct grades"),
+  krw_check("gender_baseline_dr",  100 * krw_reporting_stat("gender", "log_dif", 0.25, "DR"), label = "Gender baseline: DR (%)"),
+  krw_check("gender_baseline_tau", krw_reporting_stat("gender", "log_dif", 0.25, "tau"), label = "Gender baseline: τ̄"),
+  krw_check("gender_baseline_r2",  100 * gb$R2, label = "Gender baseline: R² (%)"),
+  krw_check("gender_industry_ngrades", krw_unique_grades("dump/ranking_results_industry_rfe_binary_gender.csv", "0.25"), label = "Gender industry: distinct grades"),
+  krw_check("gender_industry_dr",  100 * krw_reporting_stat("gender", "industry_rfe", 0.25, "DR"), label = "Gender industry: DR (%)"),
+  krw_check("gender_industry_tau", krw_reporting_stat("gender", "industry_rfe", 0.25, "tau"), label = "Gender industry: τ̄"),
+  krw_check("gender_industry_r2",  100 * gi$R2, label = "Gender industry: R² (%)"),
+  show_source = FALSE
+)
+```
+
+: Headline Section-5 statistics (grade counts, DR, τ̄, R²) {#tbl-key-results}
+
+All sixteen headline statistics pass. The $R^2$ values are no longer transcribed approximations: they are recomputed from the between-grade variance decomposition by `krw_r2()`, whose formula is a verified port of `rsquared.do` and which reproduces the published 25 / 70 / 44 / 38 percent. The jump from $R^2 = 25\%$ (race baseline) to $70\%$ (race industry) substantiates the paper's claim that industry affiliation accounts for more than half of the cross-firm variation in racial discrimination. The worst- and best-grade posterior-mean contact penalties (≈0.23--0.24 and ≈0.03 for race) are verified as machine-checked estimates in @sec-appendix-a-purpose (Appendix A).
+
+::: {.callout-note}
+### Interpreting the key statistics
+DR (discordance rate) is the expected share of between-grade firm pairs that are misordered relative to the posterior --- the reliability cost of the grading (defined in @sec-loss-overview, Chapter 3, and the notation table in the front matter). $\bar\tau$ (weighted concordance) measures the correlation between grades and true latent discrimination. $R^2$ is the between-grade share of total posterior variance. Together, these three statistics characterize how informative the grades are. The race industry model ($R^2 = 70\%$, $\bar\tau = 0.46$) produces substantially more informative grades than the race baseline ($R^2 = 25\%$, $\bar\tau = 0.21$), confirming that industry controls sharpen discrimination measurement.
+:::
+
+
+## Discrepancy Analysis {#sec-discrepancy-analysis}
+
+::: {.callout-important}
+### Discrepancy Summary
+All firms-module table values pass the render-time checks at their (moment-calibrated) tolerances. Two documented items are *not* replication failures: (i) `table2.csv` ships with its `njobs`/`napps` column labels swapped (discrepancy B.15), which the checks above handle by reading those counts positionally; and (ii) the Black Female Wald statistic in the *names* Table 1 is a likely published typo (B.16; see Chapter 11). All figures reproduce the key structural features. Minor numerical differences at unpublished decimal places are attributable to parallel execution and solver version differences.
+:::
+
+Three sources of potential discrepancies deserve explicit discussion:
+
+**Parallel execution.** The GMM bootstrap standard errors in Table 3 and Table F4 are computed using Matlab `parfor` loops. The order of floating-point accumulation within parallel workers is nondeterministic, so bootstrap SEs may differ at the fourth or fifth decimal place across runs with different numbers of cores. All published values are reported to three decimal places, so this does not affect verification at published precision.
+
+**Optimization solver.** Grade assignments are computed by a Gurobi ILP. The Gurobi version used in the original analysis is not documented in the replication package. Alternative optima may exist when the posterior probability matrix contains near-ties, potentially causing individual firms to shift between adjacent grades. In practice, the grade counts (3, 4, 4, 5) and the DR/$\bar\tau$ statistics are robust to solver version, as the objective function value is unique up to solver tolerance.
+
+**SLURM scheduling.** The original analysis was run on a computing cluster with SLURM job scheduling. The order in which bootstrap replications complete and are aggregated may differ from a local execution, introducing the same floating-point nondeterminism as `parfor`. This affects only bootstrap SEs, not point estimates.
+
+
+## Overall Replication Scorecard {#sec-overall-scorecard}
+
+This scorecard is **generated at render time**. It re-runs the full distinct-quantity verification suite (`_companion/verification/scorecard.R`) against the shipped artifacts and tallies PASS/FAIL by exhibit, spanning both the names module (Chapter 11) and the firms module (this chapter). It is the single machine-checked summary of the @KRW2024 replication: if any archive value changes, the affected cell flips here on the next render.
+
+```{r}
+#| label: tbl-scorecard
+#| echo: false
+#| message: false
+#| tbl-cap: "Replication scorecard, recomputed at render time: PASS/FAIL by exhibit across the names and firms modules. A check passes when the value recomputed from the shipped artifact is within the registry tolerance of the published value in `_companion/verification/paper_values.csv`."
+source("_companion/verification/scorecard.R")
+.krw_detail <- krw_run_all()
+krw_scorecard(.krw_detail)
+```
+
+Of the `r nrow(.krw_detail)` distinct published quantities re-verified at render time, **`r sum(.krw_detail$Status == "PASS")` pass**. The lone exception is the Black Female Wald statistic in Table 1, which is a likely typo in the *published* table --- the archive value $21.86$ is self-consistent with the paper's own reported p-value ($0.24$), whereas the printed $21.2$ implies $p \approx 0.27$ (see @sec-table1-verification and discrepancy B.16). It is therefore not a replication error.
+
+This suite is a curated **headline** pass rather than a row-for-row sweep of the entire ground-truth registry: it re-checks the published quantities of Tables 1--3 and F4, the names NPMLE atoms, the headline DR / $\bar\tau$ / $R^2$ statistics, the grade counts and memberships, and the F5/F6 report-card entries that @KRW2024 names explicitly, while the registry's remaining rows --- the other per-firm report-card cells and the Table F3 (industry breakdown) and Table E1 (Monte Carlo) exhibits --- are documented in their own chapters and are a planned extension to the automated suite. That the scorecard still surfaces one genuine FAIL (the B.16 typo) rather than being tuned to pass is itself evidence that the checks run live against the shipped artifacts.
+
+::: {.callout-tip}
+### Overall confidence: HIGH
+Across machine-checked quantities spanning Tables 1, 2, 3, and F4, the names deconvolution mass points, the headline DR / $\bar\tau$ / $R^2$ statistics, the grade counts and memberships, and the firm-level posterior means, the companion reproduces @KRW2024 at published precision. The $R^2$ values are recomputed from the between-grade variance decomposition (not transcribed); the GMM parameters, distribution moments, and grade counts are read from the shipped artifacts and compared automatically. The firms analysis introduces two sources of controlled nondeterminism --- Matlab `parfor` for bootstrap SEs and the Gurobi ILP for grade assignments --- but neither affects results at published precision. The discrimination report card methodology, from estimation through deconvolution, posterior computation, and grade optimization, is reproducible end to end.
+:::
+
+The complete check-by-check detail underlying this scorecard (every quantity, its published value, the recomputed value, and the signed difference) is produced by `krw_scorecard_detail()` on the same recomputed results.
